@@ -10,8 +10,8 @@ Group=vintago
 WorkingDirectory=/opt/vintago/apps/api
 EnvironmentFile=/opt/vintago/.env.production
 Environment=NODE_ENV=production
-Environment=PORT=4000
-Environment=HOST=127.0.0.1
+Environment=API_PORT=4000
+Environment=API_HOST=127.0.0.1
 Environment=NODE_OPTIONS=--max-old-space-size=200
 ExecStart=/usr/bin/node /opt/vintago/apps/api/dist/index.js
 Restart=always

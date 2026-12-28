@@ -138,24 +138,33 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
       const next = getStoredUser();
       setUser(next);
       if (next) {
+        setFavoriteIds([]);
         apiFetch<{ success: boolean; data: Array<{ poiId: string }> }>('/my/favorites')
           .then((res) => {
             if (Array.isArray(res.data)) setFavoriteIds(res.data.map((f) => f.poiId));
           })
           .catch(() => {});
+      } else {
+        setFavoriteIds([]);
+        try {
+          window.localStorage.removeItem(LOCAL_FAVS_KEY);
+        } catch {}
       }
     };
     window.addEventListener('vg-auth-change', onAuthChange);
 
+    return () => {
+      window.removeEventListener('vg-auth-change', onAuthChange);
+    };
+  }, [syncBundleNow]);
+
+  useEffect(() => {
+    setPrayers(computeDailyPrayers(new Date(), userCoords.lat, userCoords.lng));
     const timer = setInterval(() => {
       setPrayers(computeDailyPrayers(new Date(), userCoords.lat, userCoords.lng));
     }, 60_000);
-
-    return () => {
-      window.removeEventListener('vg-auth-change', onAuthChange);
-      clearInterval(timer);
-    };
-  }, [syncBundleNow, userCoords.lat, userCoords.lng]);
+    return () => clearInterval(timer);
+  }, [userCoords.lat, userCoords.lng]);
 
   const setLocale = useCallback((loc: LocaleCode) => {
     setLocaleState(loc);
@@ -203,12 +212,15 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
   }, []);
 
   useEffect(() => {
-    if (!user && typeof window !== 'undefined') {
-      try {
+    if (!authReady || user || typeof window === 'undefined') return;
+    try {
+      if (favoriteIds.length === 0) {
+        window.localStorage.removeItem(LOCAL_FAVS_KEY);
+      } else {
         window.localStorage.setItem(LOCAL_FAVS_KEY, JSON.stringify(favoriteIds));
-      } catch {}
-    }
-  }, [favoriteIds, user]);
+      }
+    } catch {}
+  }, [authReady, favoriteIds, user]);
 
   return (
     <PreferencesContext.Provider

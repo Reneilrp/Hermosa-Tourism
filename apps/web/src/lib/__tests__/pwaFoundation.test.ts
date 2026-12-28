@@ -4,7 +4,9 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { getSwrEpoch, onSessionReset, readSwr, writeSwrScoped } from '../swrCache';
 import {
   clearOfflinePasses,
+  readGuestPasses,
   readOfflinePasses,
+  saveGuestPass,
   saveOfflinePasses,
   type OfflineTourPass,
 } from '../offlineSync';
@@ -61,11 +63,14 @@ describe('@vintago/web PWA Foundation & Cross-Session Safety Guardrails', () => 
     };
 
     saveOfflinePasses('user-A', [samplePass]);
+    saveGuestPass({ ...samplePass, bookingReference: 'PKG-2026-GUEST', guestAccessToken: 'secret-tok' });
     expect(readOfflinePasses('user-A')?.passes).toHaveLength(1);
+    expect(readGuestPasses()).toHaveLength(1);
     expect(readOfflinePasses('user-B')).toBeNull();
 
     clearOfflinePasses();
     expect(readOfflinePasses('user-A')).toBeNull();
+    expect(readGuestPasses()).toEqual([]);
 
     // Corrupt JSON self-heals to null
     globalThis.localStorage.setItem('vintago_offline_passes_v1', '{broken-json');
@@ -80,6 +85,19 @@ describe('@vintago/web PWA Foundation & Cross-Session Safety Guardrails', () => 
     expect(sw).toContain('/guide');
     expect(sw).toContain('/admin');
     expect(sw).toContain('url.search');
+    // shouldSkipCaching must guard before isStaticAsset so query-string/private assets are never cached
+    const skipIdx = sw.indexOf('if (shouldSkipCaching(url))');
+    const staticIdx = sw.indexOf('if (isStaticAsset)');
+    expect(skipIdx).toBeGreaterThan(-1);
+    expect(staticIdx).toBeGreaterThan(-1);
+    expect(skipIdx).toBeLessThan(staticIdx);
+
+    const mapboxSrc = fs.readFileSync(path.resolve(__dirname, '../../components/maps/MapboxView.tsx'), 'utf-8');
+    expect(mapboxSrc).toContain("mapbox-gl/dist/mapbox-gl.css");
+
+    const nginxConf = fs.readFileSync(path.resolve(__dirname, '../../../../../deploy/nginx/vintago.conf'), 'utf-8');
+    expect(nginxConf).toContain('location = /health');
+    expect(nginxConf).toContain('X-Frame-Options "DENY"');
 
     const manifest = JSON.parse(
       fs.readFileSync(path.resolve(__dirname, '../../../public/manifest.webmanifest'), 'utf-8')

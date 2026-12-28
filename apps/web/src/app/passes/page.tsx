@@ -40,24 +40,14 @@ export default function PassesPage() {
   const [recovering, setRecovering] = useState(false);
 
   useEffect(() => {
-    const guestPasses = readGuestPasses();
-    const cachedUserPasses = user ? readOfflinePasses(user.id)?.passes ?? [] : [];
-    const mergeUnique = (lists: OfflineTourPass[][]) => {
-      const map = new Map<string, OfflineTourPass>();
-      for (const list of lists) {
-        for (const p of list) {
-          if (!map.has(p.bookingReference)) map.set(p.bookingReference, p);
-        }
-      }
-      return Array.from(map.values());
-    };
-
-    setPasses(mergeUnique([cachedUserPasses, guestPasses]));
-
     if (!user) {
+      setPasses(readGuestPasses());
       setLoading(false);
       return;
     }
+
+    const cachedUserPasses = readOfflinePasses(user.id)?.passes ?? [];
+    setPasses(cachedUserPasses);
 
     apiFetch<{ success: boolean; data: ApiBookingItem[] }>('/my/bookings')
       .then((res) => {
@@ -74,7 +64,7 @@ export default function PassesPage() {
             leadTouristName: b.userName,
           }));
           saveOfflinePasses(user.id, mapped);
-          setPasses(mergeUnique([mapped, guestPasses]));
+          setPasses(mapped);
         }
       })
       .catch(() => {})

@@ -114,6 +114,13 @@ export default function PackageDetailPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!pkg || !canBook || submitting) return;
+    if (proofFile && !paymentReference.trim()) {
+      pushToast({
+        message: 'Please enter the GCash / Maya / LandBank Reference Number for your attached receipt.',
+        tone: 'error',
+      });
+      return;
+    }
     setSubmitting(true);
 
     try {
@@ -432,9 +439,10 @@ export default function PackageDetailPage() {
                     </p>
                     <input
                       type="text"
+                      required={Boolean(proofFile)}
                       value={paymentReference}
                       onChange={(e) => setPaymentReference(e.target.value)}
-                      placeholder="GCash / Maya / LandBank Ref No."
+                      placeholder={proofFile ? 'Reference No. required for attached receipt' : 'GCash / Maya / LandBank Ref No.'}
                       className="vg-input text-xs"
                     />
                     <input

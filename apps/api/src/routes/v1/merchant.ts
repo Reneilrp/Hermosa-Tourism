@@ -1,15 +1,20 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import {
+  isSafeAssetUrl,
   merchantDishSchema,
   merchantPoiPatchSchema,
   merchantSupplierSchema,
 } from '@vintago/shared';
 
+const safeUrl = z.string().trim().min(4).max(500).refine(isSafeAssetUrl, {
+  message: 'URL must be a safe HTTPS or local upload/image path',
+});
+
 const merchantPhotoSchema = z.object({
   category: z.enum(['facade', 'dining', 'musalla', 'kitchen', 'other']).default('dining'),
   title: z.string().trim().min(2).max(160),
-  url: z.string().trim().min(4).max(500),
+  url: safeUrl,
   isCover: z.boolean().default(false),
 });
 
@@ -17,7 +22,7 @@ const merchantCertSchema = z.object({
   certBody: z.string().trim().min(2).max(160),
   certNumber: z.string().trim().min(2).max(120),
   validUntil: z.string().optional(),
-  documentUrl: z.string().trim().min(4).max(500).optional(),
+  documentUrl: safeUrl.optional(),
 });
 
 export async function registerMerchantRoutes(app: FastifyInstance): Promise<void> {

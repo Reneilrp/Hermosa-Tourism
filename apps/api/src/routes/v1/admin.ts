@@ -22,8 +22,11 @@ function slugify(input: string): string {
     .slice(0, 80);
 }
 
-function escapeCsvCell(val: unknown): string {
-  const s = String(val ?? '');
+export function escapeCsvCell(val: unknown): string {
+  let s = String(val ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) {
+    s = `'${s}`;
+  }
   if (/[,"\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
   return s;
 }
@@ -74,7 +77,15 @@ export async function registerAdminRoutes(app: FastifyInstance): Promise<void> {
     };
   });
 
-  // Admin POI CRUD & RA 9593 Promotion Gate
+  // Admin POI List (includes active & inactive POIs) + CRUD & RA 9593 Promotion Gate
+  app.get('/api/v1/admin/pois', { preHandler: adminOnly }, async () => {
+    const pois = await app.prisma.poi.findMany({
+      include: { certificates: { where: { status: 'approved' }, take: 1 } },
+      orderBy: [{ isActive: 'desc' }, { isPromoted: 'desc' }, { name: 'asc' }],
+    });
+    return { success: true, count: pois.length, data: pois };
+  });
+
   app.post('/api/v1/admin/pois', { preHandler: adminOnly }, async (req, reply) => {
     const parsed = createPoiSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -110,14 +121,25 @@ export async function registerAdminRoutes(app: FastifyInstance): Promise<void> {
     const poi = await app.prisma.poi.findFirst({ where: { OR: [{ id: req.params.id }, { customId: req.params.id }] } });
     if (!poi) return reply.status(404).send({ success: false, error: 'NOT_FOUND' });
 
-    const nextAcc = parsed.data.accreditationNumber !== undefined ? parsed.data.accreditationNumber : poi.accreditationNumber;
-    const nextMay = parsed.data.mayorsPermitNumber !== undefined ? parsed.data.mayorsPermitNumber : poi.mayorsPermitNumber;
+    const nextAcc = (parsed.data.accreditationNumber !== undefined ? parsed.data.accreditationNumber : poi.accreditationNumber)?.trim() || '';
+    const nextMay = (parsed.data.mayorsPermitNumber !== undefined ? parsed.data.mayorsPermitNumber : poi.mayorsPermitNumber)?.trim() || '';
+
+    if ((poi.isPromoted || poi.promotionTier !== 'organic') && !nextAcc && !nextMay) {
+      return reply.status(422).send({
+        success: false,
+        error: 'RA_9593_COMPLIANCE_ERROR',
+        message:
+          'Cannot clear DOT Accreditation and Mayor\'s Business Permit while this establishment is actively promoted. Demote to organic first.',
+      });
+    }
 
     const updated = await app.prisma.poi.update({
       where: { id: poi.id },
       data: {
         ...parsed.data,
-        ra9593Compliant: Boolean(nextAcc?.trim() || nextMay?.trim()),
+        ...(parsed.data.accreditationNumber !== undefined ? { accreditationNumber: nextAcc || null } : {}),
+        ...(parsed.data.mayorsPermitNumber !== undefined ? { mayorsPermitNumber: nextMay || null } : {}),
+        ra9593Compliant: Boolean(nextAcc || nextMay),
       },
     });
     return reply.send({ success: true, data: updated });
@@ -245,7 +267,7 @@ export async function registerAdminRoutes(app: FastifyInstance): Promise<void> {
             cuisine: application.cuisineSpecialty || 'Authentic Muslim-Friendly Dining',
             priceRange: '₱',
             operatingHours: '08:00 AM - 08:00 PM Daily',
-            imageUrl: '/images/dish-satti.jpg',
+            imageUrl: application.photoAttachments?.[0] || '/images/dish-satti.jpg',
             description: application.kitchenPracticesDescription,
             hasPrayerRoom: application.hasPrayerCorner,
             supplierName: application.meatSupplierName,
@@ -277,6 +299,17 @@ export async function registerAdminRoutes(app: FastifyInstance): Promise<void> {
           claimTokenHash = sha256Hex(issuedClaimToken);
           claimExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
         }
+      } else if (parsed.data.status === 'rejected' && createdPoiId) {
+        await tx.poi.update({
+          where: { id: createdPoiId },
+          data: { isActive: false, isPromoted: false, promotionTier: 'organic' },
+        });
+        await tx.halalCertificate.updateMany({
+          where: { poiId: createdPoiId, certNumber: application.applicationNumber },
+          data: { status: 'rejected', reviewedByUserId: req.user.sub },
+        });
+        claimTokenHash = null;
+        claimExpiresAt = null;
       }
 
       const appRes = await tx.msmeApplication.update({
@@ -393,6 +426,14 @@ export async function registerAdminRoutes(app: FastifyInstance): Promise<void> {
     const booking = await app.prisma.packageBooking.findUnique({ where: { id: req.params.id }, include: { package: true } });
     if (!booking) return reply.status(404).send({ success: false, error: 'NOT_FOUND' });
 
+    if (parsed.data.decision === 'reject' && booking.paymentStatus === 'paid') {
+      return reply.status(409).send({
+        success: false,
+        error: 'ALREADY_PAID',
+        message: 'Cannot reject a booking whose payment has already been verified and issued a voucher.',
+      });
+    }
+
     const updated = await app.prisma.$transaction(async (tx) => {
       if (parsed.data.decision === 'approve') {
         let guideId = parsed.data.assignedGuideId ?? booking.assignedGuideId;
@@ -438,6 +479,7 @@ export async function registerAdminRoutes(app: FastifyInstance): Promise<void> {
       }
     });
 
+    const webOrigin = resolveWebPublicOrigin();
     await sendTransactionalEmail({
       to: updated.userEmail,
       subject:
@@ -446,7 +488,7 @@ export async function registerAdminRoutes(app: FastifyInstance): Promise<void> {
           : `VintaGo Payment Proof Needs Attention — ${updated.bookingReference}`,
       text:
         parsed.data.decision === 'approve'
-          ? `Your payment for ${updated.package.title} (${updated.bookingReference}) is verified! Voucher Code: ${updated.voucherCode}.`
+          ? `Your payment for ${updated.package.title} (${updated.bookingReference}) is verified! Voucher Code: ${updated.voucherCode}. Open your digital QR voucher at: ${webOrigin}/passes/${updated.bookingReference}`
           : `Your payment proof for ${updated.bookingReference} was returned: ${updated.adminNotes}. Use your booking access link to re-upload.`,
     });
 
@@ -487,11 +529,14 @@ export async function registerAdminRoutes(app: FastifyInstance): Promise<void> {
     const parsed = z.object({ moderationStatus: z.enum(['published', 'pending', 'hidden']) }).safeParse(req.body);
     if (!parsed.success) return reply.status(400).send({ success: false, error: 'VALIDATION_ERROR' });
 
-    const review = await app.prisma.review.update({
-      where: { id: req.params.id },
-      data: { moderationStatus: parsed.data.moderationStatus },
+    const review = await app.prisma.$transaction(async (tx) => {
+      const updated = await tx.review.update({
+        where: { id: req.params.id },
+        data: { moderationStatus: parsed.data.moderationStatus },
+      });
+      await recalculatePoiRating(tx, updated.poiId);
+      return updated;
     });
-    await recalculatePoiRating(app.prisma, review.poiId);
     return reply.send({ success: true, data: review });
   });
 
@@ -541,12 +586,33 @@ export async function registerAdminRoutes(app: FastifyInstance): Promise<void> {
       .safeParse(req.body);
     if (!parsed.success) return reply.status(400).send({ success: false, error: 'VALIDATION_ERROR' });
 
+    if (req.params.id === req.user.sub && (parsed.data.isActive === false || (parsed.data.role && parsed.data.role !== 'admin'))) {
+      return reply.status(400).send({
+        success: false,
+        error: 'SELF_MODIFICATION_BLOCKED',
+        message: 'Administrators cannot disable or demote their own account.',
+      });
+    }
+
     const user = await app.prisma.user.update({
       where: { id: req.params.id },
       data: parsed.data,
       select: { id: true, email: true, fullName: true, role: true, isActive: true },
     });
     return reply.send({ success: true, data: user });
+  });
+
+  app.delete<{ Params: { id: string } }>('/api/v1/admin/users/:id', { preHandler: adminOnly }, async (req, reply) => {
+    if (req.params.id === req.user.sub) {
+      return reply.status(400).send({ success: false, error: 'SELF_DELETE_BLOCKED', message: 'Cannot delete your own admin account.' });
+    }
+    await app.prisma.user.delete({ where: { id: req.params.id } });
+    return reply.send({ success: true, data: { deleted: true } });
+  });
+
+  app.get('/api/v1/admin/guides', { preHandler: adminOnly }, async () => {
+    const guides = await app.prisma.tourGuide.findMany({ orderBy: { createdAt: 'desc' } });
+    return { success: true, data: guides };
   });
 
   app.post('/api/v1/admin/guides', { preHandler: adminOnly }, async (req, reply) => {
@@ -565,6 +631,26 @@ export async function registerAdminRoutes(app: FastifyInstance): Promise<void> {
 
     const guide = await app.prisma.tourGuide.create({ data: parsed.data });
     return reply.status(201).send({ success: true, data: guide });
+  });
+
+  app.patch<{ Params: { id: string } }>('/api/v1/admin/guides/:id', { preHandler: adminOnly }, async (req, reply) => {
+    const parsed = z
+      .object({
+        status: z.enum(['available', 'on_tour', 'inactive']).optional(),
+        contactPhone: z.string().trim().max(40).optional(),
+        specialties: z.string().trim().max(300).optional(),
+        userId: z.string().cuid().nullable().optional(),
+      })
+      .safeParse(req.body);
+    if (!parsed.success) return reply.status(400).send({ success: false, error: 'VALIDATION_ERROR' });
+
+    const guide = await app.prisma.tourGuide.update({ where: { id: req.params.id }, data: parsed.data });
+    return reply.send({ success: true, data: guide });
+  });
+
+  app.delete<{ Params: { id: string } }>('/api/v1/admin/guides/:id', { preHandler: adminOnly }, async (req, reply) => {
+    await app.prisma.tourGuide.delete({ where: { id: req.params.id } });
+    return reply.send({ success: true, data: { deleted: true } });
   });
 
   // Admin Platform Settings (Treasury QR Ph & Payment Channels)

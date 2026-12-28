@@ -8,6 +8,7 @@ import {
   convertCurrency,
   HALAL_TIERS,
   haversineDistanceKm,
+  isSafeAssetUrl,
   packageInquireSchema,
   promotePoiSchema,
   VINTAGO_PALETTE,
@@ -112,6 +113,29 @@ describe('@vintago/shared booking pricing, currency & RA 9593 schemas', () => {
     expect(parsed.accreditationNumber).toBe('');
     expect(parsed.mayorsPermitNumber).toBe('');
     expect(VINTAGO_PALETTE.vintaCrimson).toBe('#BF1F46');
-    expect(HALAL_TIERS.tier1.color).toBe('#0B875B');
+  });
+
+  it('rejects unsafe javascript:/data: asset URLs and ensures WCAG AA >= 4.5:1 HalalBadge colors', () => {
+    expect(isSafeAssetUrl('javascript:alert(1)')).toBe(false);
+    expect(isSafeAssetUrl('data:text/html,<script>alert(1)</script>')).toBe(false);
+    expect(isSafeAssetUrl('/images/fort-pilar.jpg')).toBe(true);
+    expect(isSafeAssetUrl('/api/v1/uploads/local/proofs/receipt.png')).toBe(true);
+    expect(isSafeAssetUrl('https://vintago.ph/api/v1/uploads/local/pois/a.webp')).toBe(true);
+
+    const luminance = (hex: string) => {
+      const rgb = [hex.slice(1, 3), hex.slice(3, 5), hex.slice(5, 7)].map((c) => {
+        const v = parseInt(c, 16) / 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+    };
+    const contrast = (fg: string, bg: string) => {
+      const [l1, l2] = [luminance(fg), luminance(bg)].sort((a, b) => b - a);
+      return (l1 + 0.05) / (l2 + 0.05);
+    };
+
+    for (const tier of Object.values(HALAL_TIERS)) {
+      expect(contrast(tier.color, tier.bg)).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });

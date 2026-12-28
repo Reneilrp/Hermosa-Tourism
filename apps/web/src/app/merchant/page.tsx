@@ -454,7 +454,33 @@ export default function MerchantHubPage() {
                       <p className="text-xs font-extrabold text-[#0B875B]">₱{dish.pricePhp.toLocaleString()}</p>
                       {dish.description && <p className="text-xs text-[var(--vg-ink-muted)] mt-0.5">{dish.description}</p>}
                     </div>
-                    <InlineConfirmDelete label={`Delete ${dish.name}`} onConfirm={() => deleteDish(dish.id)} />
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={!canMutate}
+                        onClick={async () => {
+                          const nextAvail = !dish.isAvailable;
+                          await apiFetch(`/merchant/pois/${activePoi.id}/dishes/${dish.id}`, {
+                            method: 'PATCH',
+                            body: JSON.stringify({ isAvailable: nextAvail }),
+                          });
+                          setPois((prev) =>
+                            prev.map((p) =>
+                              p.id === activePoi.id
+                                ? { ...p, dishes: p.dishes.map((d) => (d.id === dish.id ? { ...d, isAvailable: nextAvail } : d)) }
+                                : p
+                            )
+                          );
+                          pushToast({ message: `${dish.name} marked ${nextAvail ? 'Available' : 'Sold Out'}.` });
+                        }}
+                        className={`min-h-[40px] px-3 rounded-xl text-[11px] font-extrabold cursor-pointer ${
+                          dish.isAvailable ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                        }`}
+                      >
+                        {dish.isAvailable ? 'Available' : 'Sold Out'}
+                      </button>
+                      <InlineConfirmDelete label={`Delete ${dish.name}`} onConfirm={() => deleteDish(dish.id)} />
+                    </div>
                   </div>
                 ))}
               </div>
@@ -523,7 +549,41 @@ export default function MerchantHubPage() {
                     </div>
                     <div className="p-2.5 flex items-center justify-between gap-2 text-xs">
                       <span className="font-bold truncate">{photo.title}</span>
-                      {photo.isCover && <span className="text-[10px] font-extrabold text-[#0B875B]">Cover</span>}
+                      <div className="flex items-center gap-1 shrink-0">
+                        {photo.isCover ? (
+                          <span className="text-[10px] font-extrabold text-[#0B875B]">Cover</span>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={!canMutate}
+                            onClick={async () => {
+                              await apiFetch(`/merchant/pois/${activePoi.id}/photos/${photo.id}/cover`, { method: 'PATCH' });
+                              setPois((prev) =>
+                                prev.map((p) =>
+                                  p.id === activePoi.id
+                                    ? { ...p, photos: p.photos.map((ph) => ({ ...ph, isCover: ph.id === photo.id })) }
+                                    : p
+                                )
+                              );
+                              pushToast({ message: 'Cover photo updated.', tone: 'success' });
+                            }}
+                            className="text-[10px] font-extrabold text-[#BF1F46] underline cursor-pointer px-1"
+                          >
+                            Set Cover
+                          </button>
+                        )}
+                        <InlineConfirmDelete
+                          label={`Delete photo ${photo.title}`}
+                          onConfirm={async () => {
+                            await apiFetch(`/merchant/pois/${activePoi.id}/photos/${photo.id}`, { method: 'DELETE' });
+                            setPois((prev) =>
+                              prev.map((p) =>
+                                p.id === activePoi.id ? { ...p, photos: p.photos.filter((ph) => ph.id !== photo.id) } : p
+                              )
+                            );
+                          }}
+                        />
+                      </div>
                     </div>
                   </div>
                 ))}

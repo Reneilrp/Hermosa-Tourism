@@ -5,21 +5,22 @@ import { createReviewSchema, haversineDistanceKm, poiFilterSchema } from '@vinta
 const VALID_CATEGORIES = new Set<string>(['worship', 'church', 'dining', 'market', 'cultural', 'lodging']);
 const VALID_TIERS = new Set<string>(['tier1', 'tier2', 'tier3', 'tier4']);
 
-export async function recalculatePoiRating(prisma: FastifyInstance['prisma'], poiId: string): Promise<void> {
+export async function recalculatePoiRating(
+  prisma: Pick<FastifyInstance['prisma'], 'review' | 'poi'>,
+  poiId: string
+): Promise<void> {
   const agg = await prisma.review.aggregate({
     where: { poiId, moderationStatus: 'published' },
     _avg: { rating: true },
     _count: { id: true },
   });
-  if (agg._count.id > 0 && agg._avg.rating !== null) {
-    await prisma.poi.update({
-      where: { id: poiId },
-      data: {
-        rating: Math.round(agg._avg.rating * 100) / 100,
-        reviewCount: agg._count.id,
-      },
-    });
-  }
+  await prisma.poi.update({
+    where: { id: poiId },
+    data: {
+      rating: agg._count.id > 0 && agg._avg.rating !== null ? Math.round(agg._avg.rating * 100) / 100 : 5.0,
+      reviewCount: agg._count.id,
+    },
+  });
 }
 
 export async function registerPoiRoutes(app: FastifyInstance): Promise<void> {
@@ -79,7 +80,16 @@ export async function registerPoiRoutes(app: FastifyInstance): Promise<void> {
       enriched = enriched.filter((p) => p.distanceKm <= radius_km);
     }
 
-    enriched.sort((a, b) => a.distanceKm - b.distanceKm);
+    const promotedFirst = (req.query as Record<string, unknown>)?.promotedFirst === 'true';
+    const promoWeight: Record<string, number> = { sponsored: 0, featured: 1, organic: 2 };
+    enriched.sort((a, b) => {
+      if (promotedFirst) {
+        const wa = a.isPromoted && a.ra9593Compliant ? (promoWeight[a.promotionTier] ?? 2) : 2;
+        const wb = b.isPromoted && b.ra9593Compliant ? (promoWeight[b.promotionTier] ?? 2) : 2;
+        if (wa !== wb) return wa - wb;
+      }
+      return a.distanceKm - b.distanceKm;
+    });
 
     reply.header('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
     return reply.send({

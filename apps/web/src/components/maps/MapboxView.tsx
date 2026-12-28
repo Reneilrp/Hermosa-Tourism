@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import 'mapbox-gl/dist/mapbox-gl.css';
 import Link from 'next/link';
 import { Compass, LocateFixed, MapPin, Navigation, Phone, ShieldCheck, Star, X } from 'lucide-react';
 import { HALAL_TIERS, type HalalTierCode } from '@vintago/shared';

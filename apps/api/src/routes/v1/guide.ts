@@ -11,6 +11,17 @@ export async function registerGuideRoutes(app: FastifyInstance): Promise<void> {
         where: { OR: [{ userId: req.user.sub }, { email: req.user.email }] },
       });
 
+      if (req.user.role === 'guide' && !guideProfile) {
+        return {
+          success: true,
+          data: {
+            guide: null,
+            stats: { totalBookings: 0, totalPax: 0, checkedInPax: 0, checkedInPct: 0 },
+            bookings: [],
+          },
+        };
+      }
+
       const bookings = await app.prisma.packageBooking.findMany({
         where: {
           status: { in: ['confirmed', 'checked_in', 'completed'] },

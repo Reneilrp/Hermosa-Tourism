@@ -262,25 +262,29 @@ export async function registerAuthRoutes(
         redirectUri,
       });
 
-      let user = await app.prisma.user.findFirst({
-        where: { OR: [{ googleSub: profile.googleId }, { email: profile.email }] },
-      });
+      let user = await app.prisma.user.findUnique({ where: { googleSub: profile.googleId } });
 
       if (!user) {
-        user = await app.prisma.user.create({
-          data: {
-            email: profile.email,
-            fullName: profile.name,
-            googleSub: profile.googleId,
-            passwordHash: `google:${crypto.randomBytes(24).toString('hex')}`,
-            role: pending.role,
-          },
-        });
-      } else if (!user.googleSub) {
-        user = await app.prisma.user.update({
-          where: { id: user.id },
-          data: { googleSub: profile.googleId },
-        });
+        const byEmail = await app.prisma.user.findUnique({ where: { email: profile.email } });
+        if (byEmail) {
+          if (!profile.emailVerified) {
+            return reply.redirect(`${webOrigin}/login?oauth_error=email_unverified`);
+          }
+          user = await app.prisma.user.update({
+            where: { id: byEmail.id },
+            data: { googleSub: profile.googleId },
+          });
+        } else {
+          user = await app.prisma.user.create({
+            data: {
+              email: profile.email,
+              fullName: profile.name,
+              googleSub: profile.googleId,
+              passwordHash: `google:${crypto.randomBytes(24).toString('hex')}`,
+              role: pending.role,
+            },
+          });
+        }
       }
 
       if (!user.isActive) {

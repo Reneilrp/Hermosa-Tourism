@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Heart, LogIn, LogOut, Moon, QrCode, ShieldCheck, Store, Sun, User as UserIcon } from 'lucide-react';
@@ -29,6 +29,14 @@ export default function ProfilePage() {
   const [phone, setPhone] = useState(user?.phone ?? '');
   const [nationality, setNationality] = useState(user?.nationality ?? 'Philippines / ASEAN');
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      setFullName(user.fullName);
+      setPhone(user.phone ?? '');
+      setNationality(user.nationality ?? 'Philippines / ASEAN');
+    }
+  }, [user]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();

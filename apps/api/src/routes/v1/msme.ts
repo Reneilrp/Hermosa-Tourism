@@ -99,6 +99,17 @@ export async function registerMsmeRoutes(app: FastifyInstance): Promise<void> {
     }
 
     const result = await app.prisma.$transaction(async (tx) => {
+      const claimGuard = await tx.msmeApplication.updateMany({
+        where: { id: application.id, claimedAt: null },
+        data: {
+          applicantUserId: req.user.sub,
+          claimedAt: new Date(),
+        },
+      });
+      if (claimGuard.count !== 1) {
+        return null;
+      }
+
       const currentUser = await tx.user.findUniqueOrThrow({ where: { id: req.user.sub } });
       const nextRole = currentUser.role === 'tourist' ? 'merchant' : currentUser.role;
 
@@ -124,14 +135,6 @@ export async function registerMsmeRoutes(app: FastifyInstance): Promise<void> {
         data: { ownerUserId: req.user.sub },
       });
 
-      await tx.msmeApplication.update({
-        where: { id: application.id },
-        data: {
-          applicantUserId: req.user.sub,
-          claimedAt: new Date(),
-        },
-      });
-
       await tx.auditLog.create({
         data: {
           actorUserId: req.user.sub,
@@ -144,6 +147,14 @@ export async function registerMsmeRoutes(app: FastifyInstance): Promise<void> {
 
       return { user: updatedUser, poi: updatedPoi };
     });
+
+    if (!result) {
+      return reply.status(409).send({
+        success: false,
+        error: 'ALREADY_CLAIMED',
+        message: 'This MSME listing has already been claimed.',
+      });
+    }
 
     const freshToken = app.jwt.sign({
       sub: result.user.id,

@@ -1,5 +1,39 @@
 import { z } from 'zod';
 
+export function isSafeAssetUrl(value: string): boolean {
+  const s = value.trim();
+  if (!s) return false;
+  if (s.startsWith('/api/v1/uploads/local/') || s.startsWith('/images/')) {
+    return !s.includes('..') && !/[\r\n]/.test(s);
+  }
+  try {
+    const parsed = new URL(s);
+    if (parsed.protocol === 'https:') return true;
+    if (parsed.protocol === 'http:' && (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')) {
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+const safeAssetUrlSchema = z
+  .string()
+  .trim()
+  .min(4)
+  .max(500)
+  .refine(isSafeAssetUrl, { message: 'Asset URL must be a safe HTTPS or local upload/image path' });
+
+const optionalSafeAssetUrlSchema = z
+  .string()
+  .transform((s) => s.trim())
+  .pipe(z.string().max(500))
+  .refine((s) => s === '' || isSafeAssetUrl(s), {
+    message: 'Asset URL must be a safe HTTPS or local upload/image path',
+  })
+  .optional();
+
 const trimmedOptionalString = (max: number) =>
   z
     .string()
@@ -69,7 +103,7 @@ export const createPoiSchema = z.object({
   cuisine: trimmedOptionalString(255),
   priceRange: z.string().trim().max(20).default('₱₱'),
   operatingHours: trimmedOptionalString(160),
-  imageUrl: trimmedOptionalString(500),
+  imageUrl: optionalSafeAssetUrlSchema,
   description: trimmedOptionalString(2500),
   popularItems: z.array(z.string().trim().max(120)).max(20).optional(),
   isMuslimFriendly: z.boolean().default(true),
@@ -120,7 +154,7 @@ export const msmeRegisterSchema = z.object({
   strictlyNoPorkAlcohol: z.boolean(),
   hasPrayerCorner: z.boolean().default(false),
   kitchenPracticesDescription: z.string().trim().min(10).max(2000),
-  photoAttachments: z.array(z.string().trim().max(500)).max(6).optional(),
+  photoAttachments: z.array(safeAssetUrlSchema).max(6).optional(),
 });
 
 export const msmeStatusSchema = z.object({
@@ -161,14 +195,14 @@ export const packageInquireSchema = z.object({
   specialRequests: trimmedOptionalString(1000),
   touristRoster: z.array(touristRosterMemberSchema).max(50).optional(),
   paymentChannel: manualPaymentChannelEnum.default('gcash'),
-  proofOfPaymentUrl: trimmedOptionalString(500),
+  proofOfPaymentUrl: optionalSafeAssetUrlSchema,
   paymentReference: trimmedOptionalString(120),
 });
 
 export const bookingProofSchema = z.object({
   paymentChannel: manualPaymentChannelEnum,
   paymentReference: z.string().trim().min(4).max(120),
-  proofOfPaymentUrl: z.string().trim().min(4).max(500),
+  proofOfPaymentUrl: safeAssetUrlSchema,
   guestAccessToken: trimmedOptionalString(200),
 });
 
@@ -226,7 +260,7 @@ export const merchantDishSchema = z.object({
   name: z.string().trim().min(2).max(160),
   pricePhp: z.coerce.number().min(0).max(50000),
   description: trimmedOptionalString(600),
-  imageUrl: trimmedOptionalString(500),
+  imageUrl: optionalSafeAssetUrlSchema,
   isAvailable: z.boolean().default(true),
   isSpecialty: z.boolean().default(false),
   tags: z.array(z.string().trim().max(40)).max(8).default([]),

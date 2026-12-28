@@ -255,7 +255,11 @@ export async function registerPackageRoutes(app: FastifyInstance): Promise<void>
 
     const authUser = await app.optionalAuth(req);
     const rawGuestToken = extractGuestToken(req, parsed.data.guestAccessToken);
-    const isOwner = Boolean(authUser && booking.userId && authUser.sub === booking.userId);
+    const isOwner = Boolean(
+      authUser &&
+        ((booking.userId && authUser.sub === booking.userId) ||
+          booking.userEmail.toLowerCase() === authUser.email.toLowerCase())
+    );
     const isAdmin = authUser?.role === 'admin';
     const hasValidGuestToken = Boolean(
       rawGuestToken && booking.lookupTokenHash && timingSafeEqualHex(sha256Hex(rawGuestToken), booking.lookupTokenHash)
@@ -310,13 +314,25 @@ export async function registerPackageRoutes(app: FastifyInstance): Promise<void>
 
     const authUser = await app.optionalAuth(req);
     const rawGuestToken = extractGuestToken(req);
-    const isOwner = Boolean(authUser && booking.userId && authUser.sub === booking.userId);
-    const isAdminOrGuide = authUser?.role === 'admin' || authUser?.role === 'guide';
+    const isOwner = Boolean(
+      authUser &&
+        ((booking.userId && authUser.sub === booking.userId) ||
+          booking.userEmail.toLowerCase() === authUser.email.toLowerCase())
+    );
+    const isAdmin = authUser?.role === 'admin';
+    let isAssignedGuide = false;
+    if (authUser?.role === 'guide' && booking.assignedGuideId) {
+      const guideProfile = await app.prisma.tourGuide.findFirst({
+        where: { OR: [{ userId: authUser.sub }, { email: authUser.email }] },
+        select: { id: true },
+      });
+      isAssignedGuide = Boolean(guideProfile && guideProfile.id === booking.assignedGuideId);
+    }
     const hasValidGuestToken = Boolean(
       rawGuestToken && booking.lookupTokenHash && timingSafeEqualHex(sha256Hex(rawGuestToken), booking.lookupTokenHash)
     );
 
-    if (!isOwner && !isAdminOrGuide && !hasValidGuestToken) {
+    if (!isOwner && !isAdmin && !isAssignedGuide && !hasValidGuestToken) {
       return reply.status(403).send({
         success: false,
         error: 'FORBIDDEN',

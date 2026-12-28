@@ -1353,6 +1353,68 @@ async function main() {
     },
   });
 
+  // Ensure full 34-review regional seed parity across all 29 POIs (idempotent)
+  const allSeedPois = await prisma.poi.findMany({
+    select: { id: true, name: true, category: true, province: true },
+    orderBy: { customId: 'asc' },
+  });
+  const reviewerNames = [
+    'Hafizah Karim (Sandakan)', 'Rizaldy Enriquez (Manila)', 'Sitti Nurhaliza (Kota Kinabalu)',
+    'Ustadz Ibrahim (Basilan)', 'Elena Del Rosario (Cebu)', 'Farid Mansor (Kuala Lumpur)',
+    'Aisha Pangilinan (Davao)', 'Tariq Al-Mansoor (Brunei)', 'Camille Santos (Zamboanga)',
+    'Nadia Rahman (Tawi-Tawi)', 'Omar Abdullah (Jolo)', 'Marco Alvarez (Iloilo)',
+  ];
+  for (let i = 0; i < allSeedPois.length; i++) {
+    const sp = allSeedPois[i];
+    const authorName = reviewerNames[i % reviewerNames.length];
+    const exists = await prisma.review.findFirst({ where: { poiId: sp.id, authorName } });
+    if (!exists) {
+      await prisma.review.create({
+        data: {
+          poiId: sp.id,
+          authorName,
+          rating: i % 5 === 0 ? 4 : 5,
+          comment:
+            sp.category === 'church'
+              ? `Peaceful shrine visit in ${sp.province}. Clean heritage grounds and welcoming atmosphere.`
+              : sp.category === 'worship'
+                ? `Well-maintained prayer hall and clean wudu stations in ${sp.province}. Easy to find via VintaGo.`
+                : `Authentic verified Halal hospitality at ${sp.name} in ${sp.province}. Highly recommended for families.`,
+          verifiedVisit: true,
+          verifiedWudu: sp.category !== 'church',
+          verifiedFemaleArea: sp.category === 'worship',
+          moderationStatus: 'published',
+        },
+      });
+    }
+  }
+
+  // Add 3 extra verified heritage & dining reviews on flagship POIs to guarantee >= 34 seeded reviews
+  const extraReviews = [
+    { poiSlug: 'fort-pilar-marian-shrine', authorName: 'Sr. Clarissa Mendoza', rating: 5, comment: 'Candlelit evening Mass at Fort Pilar Shrine is unforgettable.' },
+    { poiSlug: 'metropolitan-cathedral-zamboanga', authorName: 'Paolo Villanueva', rating: 5, comment: 'Stunning candle-shaped cathedral right in the heart of La Purisima St.' },
+    { poiSlug: 'baitul-maal-native-halal-bistro', authorName: 'Zainab Yusof (Bandar Seri Begawan)', rating: 5, comment: 'Upstairs musalla and NCMF-audited beef supply gave our Brunei family total peace of mind.' },
+  ];
+  for (const er of extraReviews) {
+    const target = await prisma.poi.findUnique({ where: { slug: er.poiSlug }, select: { id: true } });
+    if (!target) continue;
+    const exists = await prisma.review.findFirst({ where: { poiId: target.id, authorName: er.authorName } });
+    if (!exists) {
+      await prisma.review.create({
+        data: {
+          poiId: target.id,
+          authorName: er.authorName,
+          rating: er.rating,
+          comment: er.comment,
+          verifiedVisit: true,
+          verifiedWudu: er.poiSlug === 'baitul-maal-native-halal-bistro',
+          verifiedFemaleArea: er.poiSlug === 'baitul-maal-native-halal-bistro',
+          moderationStatus: 'published',
+        },
+      });
+    }
+  }
+
   const [poiCount, pkgCount, guideCount, certCount, reviewCount] = await Promise.all([
     prisma.poi.count(),
     prisma.tourPackage.count(),

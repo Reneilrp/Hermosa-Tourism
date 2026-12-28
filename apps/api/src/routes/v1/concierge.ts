@@ -163,13 +163,18 @@ export async function registerConciergeRoutes(
             };
             const rawText = payload.candidates?.[0]?.content?.parts?.[0]?.text;
             const decoded = rawText ? (JSON.parse(rawText) as Partial<ConciergeResponseData>) : null;
-            if (decoded && Array.isArray(decoded.stops) && decoded.stops.length > 0) {
+            const validIds = new Set(pois.map((p) => p.customId));
+            const verifiedStops = Array.isArray(decoded?.stops)
+              ? decoded.stops.filter((s) => typeof s?.poi_id === 'string' && validIds.has(s.poi_id))
+              : [];
+            if (decoded && verifiedStops.length > 0) {
               return reply.send({
                 success: true,
                 source: 'gemini-api',
                 model,
                 data: {
                   ...decoded,
+                  stops: verifiedStops,
                   response_type: decoded.response_type ?? (responseMode === 'direct' ? 'direct_answer' : 'itinerary'),
                 },
               });
@@ -287,7 +292,9 @@ export async function registerConciergeRoutes(
             ? 'Includes Fort Pilar Marian Shrine (daily Masses 6:00 AM, 12:15 PM, 5:30 PM) and Metropolitan Cathedral.'
             : persona === 'foreign_tourist'
               ? 'Balanced cross-cultural route spanning historic Spanish forts, mosques, shrines, and coastal cuisine.'
-              : 'All recommended Halal dining venues are Tier 1 NCMF-certified or Tier 2 Muslim-owned with nearby wudu facilities.',
+              : halalStrict
+                ? 'Strict Tier 1 NCMF-certified & Tier 2 Muslim-owned venues filtered with nearby wudu facilities.'
+                : 'Includes verified Region IX/BARMM Halal-friendly dining and cultural venues; enable Strict Halal filter for Tier 1–2 only.',
       };
 
       return reply.send({

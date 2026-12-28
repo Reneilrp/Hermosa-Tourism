@@ -43,9 +43,13 @@ describe('@vintago/api Core — Health, Vouchers, Mailer & Upload Security', () 
     expect(validateUploadMime('image/webp', 'proof.webp')).toBe(true);
     expect(validateUploadMime('image/jpeg', 'photo.jpg')).toBe(true);
 
+    const merchant = await prisma.user.findUniqueOrThrow({ where: { email: 'merchant@vintago.ph' } });
+    const merchantJwt = app.jwt.sign({ sub: merchant.id, email: merchant.email, role: 'merchant' });
+
     const bad = await app.inject({
       method: 'POST',
       url: '/api/v1/uploads/presign',
+      headers: { authorization: `Bearer ${merchantJwt}` },
       payload: { folder: 'pois', filename: 'evil.svg', contentType: 'image/svg+xml' },
     });
     expect(bad.statusCode).toBe(400);
@@ -53,6 +57,7 @@ describe('@vintago/api Core — Health, Vouchers, Mailer & Upload Security', () 
     const good = await app.inject({
       method: 'POST',
       url: '/api/v1/uploads/presign',
+      headers: { authorization: `Bearer ${merchantJwt}` },
       payload: { folder: 'pois', filename: 'mosque.webp', contentType: 'image/webp' },
     });
     expect(good.statusCode).toBe(200);

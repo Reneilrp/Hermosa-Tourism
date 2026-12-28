@@ -52,7 +52,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   // Never intercept or cache API payloads, OAuth callbacks, query URLs, or private role portals
-  if (url.pathname.startsWith('/api/') || url.pathname === '/health') return;
+  if (shouldSkipCaching(url)) {
+    return;
+  }
 
   const isStaticAsset =
     url.pathname.startsWith('/_next/static/') ||
@@ -75,10 +77,6 @@ self.addEventListener('fetch', (event) => {
         });
       })
     );
-    return;
-  }
-
-  if (shouldSkipCaching(url)) {
     return;
   }
 

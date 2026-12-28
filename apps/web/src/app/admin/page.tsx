@@ -236,7 +236,7 @@ export default function AdminConsolePage() {
     try {
       const [ov, p, m, b, c, pkg, rev, u, g, s, log] = await Promise.all([
         apiFetch<{ data: AdminOverview }>('/admin/overview'),
-        apiFetch<{ data: AdminPoi[] }>('/pois'),
+        apiFetch<{ data: AdminPoi[] }>('/admin/pois'),
         apiFetch<{ data: AdminMsmeApp[] }>('/admin/msme/applications'),
         apiFetch<{ data: AdminBooking[] }>('/admin/bookings'),
         apiFetch<{ data: AdminCert[] }>('/admin/certificates'),
@@ -364,9 +364,20 @@ export default function AdminConsolePage() {
     }
   };
 
+  const PROVINCE_CENTERS: Record<string, { lat: number; lng: number }> = {
+    'Zamboanga City': { lat: 6.9147, lng: 122.06 },
+    'Zamboanga del Norte': { lat: 8.5833, lng: 123.34 },
+    'Zamboanga del Sur': { lat: 7.825, lng: 123.437 },
+    'Zamboanga Sibugay': { lat: 7.7844, lng: 122.5847 },
+    Basilan: { lat: 6.7042, lng: 121.9715 },
+    Sulu: { lat: 6.0545, lng: 121.002 },
+    'Tawi-Tawi': { lat: 5.031, lng: 119.7735 },
+  };
+
   const handleCreatePoi = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!canMutate) return;
+    const center = PROVINCE_CENTERS[newPoiProv] ?? PROVINCE_CENTERS['Zamboanga City'];
     try {
       await apiFetch('/admin/pois', {
         method: 'POST',
@@ -377,8 +388,8 @@ export default function AdminConsolePage() {
           region: ['Basilan', 'Sulu', 'Tawi-Tawi'].includes(newPoiProv) ? 'BARMM' : 'Region IX',
           province: newPoiProv,
           cityMunicipality: newPoiProv,
-          latitude: 6.9147,
-          longitude: 122.06,
+          latitude: center.lat,
+          longitude: center.lng,
           address: newPoiAddr.trim(),
         }),
       });
@@ -823,7 +834,16 @@ export default function AdminConsolePage() {
                 <p className="text-sm font-extrabold">{c.poi.name} ({c.poi.province})</p>
                 <p className="text-xs text-[var(--vg-ink-muted)]">{c.certBody} · #{c.certNumber} · Status: <strong>{c.status}</strong></p>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
+                {c.documentUrl && (
+                  <button
+                    type="button"
+                    onClick={() => void openPrivateProof(c.documentUrl!)}
+                    className="min-h-[40px] px-3 rounded-xl border border-[var(--vg-border-strong)] text-xs font-extrabold cursor-pointer"
+                  >
+                    View Document
+                  </button>
+                )}
                 <button
                   type="button"
                   disabled={!canMutate}
@@ -963,9 +983,28 @@ export default function AdminConsolePage() {
                     <p className="font-extrabold">{u.fullName} <span className="uppercase text-[#BF1F46]">({u.role})</span></p>
                     <p className="text-[var(--vg-ink-muted)]">{u.email}</p>
                   </div>
-                  <span className={`font-extrabold ${u.isActive ? 'text-[#0B875B]' : 'text-rose-600'}`}>
-                    {u.isActive ? 'Active' : 'Disabled'}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className={`font-extrabold ${u.isActive ? 'text-[#0B875B]' : 'text-rose-600'}`}>
+                      {u.isActive ? 'Active' : 'Disabled'}
+                    </span>
+                    {u.id !== user?.id && (
+                      <button
+                        type="button"
+                        disabled={!canMutate}
+                        onClick={async () => {
+                          await apiFetch(`/admin/users/${u.id}`, {
+                            method: 'PATCH',
+                            body: JSON.stringify({ isActive: !u.isActive }),
+                          });
+                          pushToast({ message: `${u.fullName} ${u.isActive ? 'disabled' : 're-enabled'}.` });
+                          await refreshAll();
+                        }}
+                        className="min-h-[36px] px-2.5 rounded-xl border border-[var(--vg-border-strong)] font-bold cursor-pointer"
+                      >
+                        {u.isActive ? 'Disable' : 'Enable'}
+                      </button>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

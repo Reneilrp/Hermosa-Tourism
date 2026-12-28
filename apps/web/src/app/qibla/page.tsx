@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Compass, LocateFixed, MapPin, Moon, Navigation, ShieldCheck } from 'lucide-react';
 import {
@@ -26,6 +26,8 @@ export default function QiblaPage() {
   const [locating, setLocating] = useState(false);
   const [heading, setHeading] = useState<number | null>(null);
   const [compassState, setCompassState] = useState<OrientationPermissionState>('idle');
+  const listenerCleanupRef = useRef<(() => void) | null>(null);
+  const hasAbsoluteRef = useRef(false);
 
   const schedule = useMemo(
     () => computeDailyPrayers(new Date(), coords.lat, coords.lng),
@@ -50,26 +52,40 @@ export default function QiblaPage() {
     }
   }, [needle.isAligned, compassState]);
 
-  const attachOrientationListener = () => {
-    const handler = (event: Event) => {
+  const attachOrientationListener = useCallback(() => {
+    listenerCleanupRef.current?.();
+    hasAbsoluteRef.current = false;
+
+    const onAbsolute = (event: Event) => {
       const e = event as IOSDeviceOrientationEvent;
-      if (typeof e.webkitCompassHeading === 'number' && Number.isFinite(e.webkitCompassHeading)) {
-        setHeading(e.webkitCompassHeading);
-        setCompassState('active');
-      } else if (typeof e.alpha === 'number' && Number.isFinite(e.alpha)) {
-        // Android deviceorientationabsolute: alpha is counter-clockwise from North
+      if (typeof e.alpha === 'number' && Number.isFinite(e.alpha)) {
+        hasAbsoluteRef.current = true;
         setHeading((360 - e.alpha) % 360);
         setCompassState('active');
       }
     };
 
-    window.addEventListener('deviceorientationabsolute', handler, true);
-    window.addEventListener('deviceorientation', handler, true);
-    return () => {
-      window.removeEventListener('deviceorientationabsolute', handler, true);
-      window.removeEventListener('deviceorientation', handler, true);
+    const onOrientation = (event: Event) => {
+      const e = event as IOSDeviceOrientationEvent;
+      if (typeof e.webkitCompassHeading === 'number' && Number.isFinite(e.webkitCompassHeading)) {
+        setHeading(e.webkitCompassHeading);
+        setCompassState('active');
+      } else if (!hasAbsoluteRef.current && typeof e.alpha === 'number' && Number.isFinite(e.alpha)) {
+        setHeading((360 - e.alpha) % 360);
+        setCompassState('active');
+      }
     };
-  };
+
+    window.addEventListener('deviceorientationabsolute', onAbsolute, true);
+    window.addEventListener('deviceorientation', onOrientation, true);
+
+    const cleanup = () => {
+      window.removeEventListener('deviceorientationabsolute', onAbsolute, true);
+      window.removeEventListener('deviceorientation', onOrientation, true);
+    };
+    listenerCleanupRef.current = cleanup;
+    return cleanup;
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) {
@@ -79,11 +95,14 @@ export default function QiblaPage() {
     const maybeReq = (
       DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<'granted' | 'denied'> }
     ).requestPermission;
-    // Only auto-attach on non-iOS browsers that do not require an explicit user gesture
     if (typeof maybeReq !== 'function') {
-      return attachOrientationListener();
+      attachOrientationListener();
     }
-  }, []);
+    return () => {
+      listenerCleanupRef.current?.();
+      listenerCleanupRef.current = null;
+    };
+  }, [attachOrientationListener]);
 
   const handleEnableCompass = async () => {
     if (typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) {

@@ -32,9 +32,27 @@ export const authPlugin = fp(async (app: FastifyInstance) => {
     sign: { expiresIn: '7d' },
   });
 
+  async function resolveLiveUser(req: FastifyRequest): Promise<AuthJwtPayload | null> {
+    await req.jwtVerify();
+    const dbUser = await app.prisma.user.findUnique({
+      where: { id: req.user.sub },
+      select: { id: true, email: true, role: true, isActive: true },
+    });
+    if (!dbUser || !dbUser.isActive) return null;
+    req.user = { sub: dbUser.id, email: dbUser.email, role: dbUser.role };
+    return req.user;
+  }
+
   app.decorate('authenticate', async (req: FastifyRequest, reply: FastifyReply) => {
     try {
-      await req.jwtVerify();
+      const live = await resolveLiveUser(req);
+      if (!live) {
+        return reply.status(401).send({
+          success: false,
+          error: 'ACCOUNT_DISABLED',
+          message: 'Account is disabled or no longer active.',
+        });
+      }
     } catch {
       return reply.status(401).send({
         success: false,
@@ -48,8 +66,7 @@ export const authPlugin = fp(async (app: FastifyInstance) => {
     try {
       const authHeader = req.headers.authorization;
       if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
-      await req.jwtVerify();
-      return req.user;
+      return await resolveLiveUser(req);
     } catch {
       return null;
     }
@@ -58,7 +75,14 @@ export const authPlugin = fp(async (app: FastifyInstance) => {
   app.decorate('requireRole', (roles: UserRole[]) => {
     return async (req: FastifyRequest, reply: FastifyReply) => {
       try {
-        await req.jwtVerify();
+        const live = await resolveLiveUser(req);
+        if (!live) {
+          return reply.status(401).send({
+            success: false,
+            error: 'ACCOUNT_DISABLED',
+            message: 'Account is disabled or no longer active.',
+          });
+        }
       } catch {
         return reply.status(401).send({
           success: false,

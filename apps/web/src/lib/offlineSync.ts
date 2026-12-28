@@ -143,9 +143,15 @@ export function clearOfflinePasses(): void {
   if (!storage) return;
   try {
     storage.removeItem(PASSES_KEY);
+    storage.removeItem(GUEST_PASSES_KEY);
   } catch {
     // Ignore
   }
+}
+
+interface StoredGuestPassesPayload {
+  savedAt: number;
+  passes: OfflineTourPass[];
 }
 
 export function saveGuestPass(pass: OfflineTourPass): void {
@@ -154,7 +160,11 @@ export function saveGuestPass(pass: OfflineTourPass): void {
   try {
     const existing = readGuestPasses();
     const filtered = existing.filter((p) => p.bookingReference !== pass.bookingReference);
-    storage.setItem(GUEST_PASSES_KEY, JSON.stringify([pass, ...filtered].slice(0, 10)));
+    const payload: StoredGuestPassesPayload = {
+      savedAt: Date.now(),
+      passes: [pass, ...filtered].slice(0, 10),
+    };
+    storage.setItem(GUEST_PASSES_KEY, JSON.stringify(payload));
   } catch {
     // Ignore
   }
@@ -166,8 +176,20 @@ export function readGuestPasses(): OfflineTourPass[] {
   try {
     const raw = storage.getItem(GUEST_PASSES_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as OfflineTourPass[]) : [];
+    const parsed = JSON.parse(raw) as StoredGuestPassesPayload | OfflineTourPass[];
+    if (Array.isArray(parsed)) {
+      return parsed;
+    }
+    if (
+      !parsed ||
+      !Number.isFinite(parsed.savedAt) ||
+      Date.now() - parsed.savedAt > PASS_TTL_MS ||
+      !Array.isArray(parsed.passes)
+    ) {
+      storage.removeItem(GUEST_PASSES_KEY);
+      return [];
+    }
+    return parsed.passes;
   } catch {
     storage.removeItem(GUEST_PASSES_KEY);
     return [];

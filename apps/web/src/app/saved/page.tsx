@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { CloudDownload, Heart, MapPin, Phone, QrCode, RefreshCw, ShieldAlert } from 'lucide-react';
+import { EMERGENCY_CONTACTS } from '@vintago/shared';
 import { apiFetch, resolveAssetUrl } from '@/lib/api';
 import { HalalBadge } from '@/components/ui/HalalBadge';
 import { useToast } from '@/components/ui/ToastProvider';
@@ -46,10 +47,11 @@ export default function SavedPage() {
   };
 
   const contacts = offlineBundle?.emergencyContacts ?? {
-    'DOT Region IX Tourist Assistance': '+63 62 991-0218',
-    'Zamboanga City Tourism Office': '+63 62 992-0420',
-    'Philippine Coast Guard Zamboanga': '+63 62 991-2777',
-    'National Emergency Hotline': '911',
+    'DOT Region IX Tourist Assistance': EMERGENCY_CONTACTS.dot_region_9_tourism,
+    'Philippine Coast Guard (Zamboanga)': EMERGENCY_CONTACTS.philippine_coast_guard_zam,
+    'Philippine Coast Guard (Basilan)': EMERGENCY_CONTACTS.philippine_coast_guard_basilan,
+    'BARMM Tourism Office': EMERGENCY_CONTACTS.barmm_tourism_office,
+    'Zamboanga City Emergency Hotline': EMERGENCY_CONTACTS.zamboanga_city_emergency,
   };
 
   return (
