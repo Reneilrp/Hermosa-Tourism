@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\ConciergeController;
 use App\Http\Controllers\Api\V1\MsmeController;
 use App\Http\Controllers\Api\V1\PackageController;
 use App\Http\Controllers\Api\V1\PoiController;
@@ -41,6 +42,9 @@ Route::prefix('v1')->group(function () {
 
     // Qibla & Prayer Services
     Route::get('/prayers/today', [PrayerController::class, 'today']);
+
+    // Gemini AI Halal Trip Concierge
+    Route::post('/concierge', [ConciergeController::class, 'plan']);
 
     // MSME Vendor Self-Declaration & Onboarding
     Route::get('/msme/applications', [MsmeController::class, 'index']);

@@ -90,8 +90,8 @@ export default function ScrollShowcase({ landmarks = [], onViewRegistry }) {
           return (
             <article
               key={place.id}
-              className={`sticky overflow-hidden ${t.panel}`}
-              style={{ top: HEADER_OFFSET, height: `calc(100svh - ${HEADER_OFFSET})` }}
+              className={`sticky overflow-y-auto lg:overflow-hidden min-h-[calc(100svh-4.75rem)] lg:h-[calc(100svh-4.75rem)] ${t.panel}`}
+              style={{ top: HEADER_OFFSET }}
               aria-label={`${idx + 1} of ${total}: ${shortName}`}
             >
               <div className="mx-auto h-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 grid grid-rows-[minmax(0,42%)_minmax(0,1fr)] lg:grid-rows-1 lg:grid-cols-12 gap-4 lg:gap-14">
