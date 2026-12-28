@@ -7,6 +7,10 @@ import { Redis } from 'ioredis';
 import { authPlugin } from './plugins/auth.js';
 import { registerUploadRoutes } from './lib/uploads.js';
 import { registerAuthRoutes } from './routes/v1/auth.js';
+import { registerPoiRoutes } from './routes/v1/pois.js';
+import { registerPrayerRoutes } from './routes/v1/prayers.js';
+import { registerSyncRoutes } from './routes/v1/sync.js';
+import { registerConciergeRoutes } from './routes/v1/concierge.js';
 
 export interface BuildServerOptions {
   prisma: PrismaClient;
@@ -68,6 +72,10 @@ export async function buildServer(opts: BuildServerOptions): Promise<FastifyInst
   await app.register(authPlugin);
   await registerUploadRoutes(app);
   await registerAuthRoutes(app, { googleExchange: opts.googleExchange });
+  await registerPoiRoutes(app);
+  await registerPrayerRoutes(app);
+  await registerSyncRoutes(app);
+  await registerConciergeRoutes(app, { geminiFetcher: opts.geminiFetcher });
 
   // Health Check (both /health and /api/v1/health)
   const healthHandler = async () => {
