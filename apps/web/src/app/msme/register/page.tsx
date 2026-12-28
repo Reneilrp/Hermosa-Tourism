@@ -1,11 +1,17 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Building2, CheckCircle2, ShieldCheck, Upload } from 'lucide-react';
+import { Building2, Copy, ShieldCheck, Upload, X } from 'lucide-react';
 import { PROVINCES } from '@vintago/shared';
 import { apiFetch } from '@/lib/api';
+import {
+  computeMsmeGoalProgress,
+  validateEmailField,
+  validatePhoneField,
+} from '@/lib/interactiveHelpers';
 import { uploadImage } from '@/lib/upload';
+import { PeakCheckmark } from '@/components/ui/PeakCheckmark';
 import { ProgressButton } from '@/components/ui/ProgressButton';
 import { useToast } from '@/components/ui/ToastProvider';
 import { usePreferences } from '@/components/layout/PreferencesContext';
@@ -32,6 +38,31 @@ export default function MsmeRegisterPage() {
   const [uploadPct, setUploadPct] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{ phone?: string; email?: string }>({});
+
+  const goalProgress = useMemo(
+    () =>
+      computeMsmeGoalProgress({
+        businessName,
+        ownerName,
+        contactPhone,
+        cityMunicipality,
+        address,
+        kitchenPracticesDescription,
+        strictlyNoPorkAlcohol,
+        hasPhoto: Boolean(photoFile),
+      }),
+    [
+      businessName,
+      ownerName,
+      contactPhone,
+      cityMunicipality,
+      address,
+      kitchenPracticesDescription,
+      strictlyNoPorkAlcohol,
+      photoFile,
+    ]
+  );
 
   const regionForProvince = (prov: string) =>
     ['Basilan', 'Sulu', 'Tawi-Tawi'].includes(prov) ? 'BARMM' : 'Region IX';
@@ -39,6 +70,12 @@ export default function MsmeRegisterPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isOnline || submitting) return;
+    const phoneErr = validatePhoneField(contactPhone);
+    const emailErr = email.trim() ? validateEmailField(email) : null;
+    if (phoneErr || emailErr) {
+      setFieldErrors({ phone: phoneErr ?? undefined, email: emailErr ?? undefined });
+      return;
+    }
     setSubmitting(true);
     try {
       const photoAttachments: string[] = [];
@@ -83,22 +120,27 @@ export default function MsmeRegisterPage() {
   if (submittedRef) {
     return (
       <div className="max-w-xl mx-auto px-4 py-12 text-center space-y-4 vg-reveal">
-        <div className="w-16 h-16 rounded-full bg-emerald-100 text-[#0B875B] flex items-center justify-center mx-auto">
-          <CheckCircle2 className="w-9 h-9" />
-        </div>
+        <PeakCheckmark size="lg" className="mx-auto" />
         <h1 className="text-2xl font-extrabold">Application Received!</h1>
         <p className="text-sm text-[var(--vg-ink-muted)]">
-          Reference Number: <strong className="font-mono text-[#BF1F46]">{submittedRef}</strong>
+          Reference Number: <strong className="font-mono text-[#BE123C]">{submittedRef}</strong>
         </p>
         <p className="text-xs text-[var(--vg-ink-muted)] leading-relaxed">
           Zamboanga City Tourism &amp; NCMF reviewers will verify your declaration. Once approved, your business goes live on VintaGo and you&apos;ll receive a single-use Merchant Hub claim link.
         </p>
         <div className="flex flex-wrap justify-center gap-2 pt-2">
-          <Link href="/explore" className="min-h-[48px] px-5 rounded-2xl bg-[#BF1F46] text-white font-extrabold text-sm inline-flex items-center">
+          <button
+            type="button"
+            onClick={() => {
+              void navigator.clipboard?.writeText(submittedRef);
+              pushToast({ message: `Copied tracking reference ${submittedRef}`, tone: 'success' });
+            }}
+            className="min-h-[48px] px-5 rounded-2xl vg-btn-primary text-sm inline-flex items-center gap-2 cursor-pointer"
+          >
+            <Copy className="w-4 h-4" /> Copy Tracking Ref
+          </button>
+          <Link href="/explore" className="min-h-[48px] px-5 rounded-2xl vg-btn-secondary text-sm inline-flex items-center">
             Explore Directory
-          </Link>
-          <Link href="/msme/claim" className="min-h-[48px] px-5 rounded-2xl border border-[var(--vg-border-strong)] font-extrabold text-sm inline-flex items-center">
-            Have a Claim Token?
           </Link>
         </div>
       </div>
@@ -106,7 +148,7 @@ export default function MsmeRegisterPage() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-6 vg-reveal">
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-5 vg-reveal">
       <header className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--vg-surface)] border border-[var(--vg-border)] text-[var(--vg-ink)] px-3 py-1 text-xs font-extrabold">
@@ -122,6 +164,41 @@ export default function MsmeRegisterPage() {
         </p>
       </header>
 
+      {/* Goal-Gradient 3-Segment Progress Bar */}
+      <section
+        aria-label="Application progress"
+        className="vg-card rounded-2xl px-4 py-3 space-y-2"
+      >
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <span className="font-extrabold text-[var(--vg-ink)]">
+            Step {Math.min(3, goalProgress.completedSegments + 1)} of 3
+          </span>
+          <span className="font-bold text-[#076846] dark:text-emerald-400">
+            {goalProgress.helperText}
+          </span>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {[
+            { label: '1. Business Details', done: goalProgress.segments[0] },
+            { label: '2. Halal Attestation', done: goalProgress.segments[1] },
+            { label: '3. Storefront Photo', done: goalProgress.segments[2] },
+          ].map((seg) => (
+            <div key={seg.label} className="space-y-1">
+              <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all duration-300 ${
+                    seg.done ? 'w-full bg-[#076846]' : 'w-0 bg-[#BE123C]'
+                  }`}
+                />
+              </div>
+              <p className={`text-[10px] font-bold truncate ${seg.done ? 'text-[#076846] dark:text-emerald-400' : 'text-[var(--vg-ink-muted)]'}`}>
+                {seg.label}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <form onSubmit={handleSubmit} className="vg-card rounded-3xl p-6 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -134,11 +211,48 @@ export default function MsmeRegisterPage() {
           </div>
           <div>
             <label htmlFor="m-phone" className="block text-xs font-bold mb-1">Contact Phone *</label>
-            <input id="m-phone" required value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} className="vg-input" placeholder="+63 917..." />
+            <input
+              id="m-phone"
+              required
+              value={contactPhone}
+              onBlur={() => setFieldErrors((f) => ({ ...f, phone: validatePhoneField(contactPhone) ?? undefined }))}
+              onChange={(e) => {
+                const val = e.target.value;
+                setContactPhone(val);
+                if (fieldErrors.phone && !validatePhoneField(val)) {
+                  setFieldErrors((f) => ({ ...f, phone: undefined }));
+                }
+              }}
+              aria-invalid={Boolean(fieldErrors.phone)}
+              className={`vg-input ${fieldErrors.phone ? '!border-red-500' : ''}`}
+              placeholder="+63 917 882 2656"
+            />
+            {fieldErrors.phone && <p className="text-[11px] font-semibold text-red-600 mt-1">{fieldErrors.phone}</p>}
           </div>
           <div>
             <label htmlFor="m-email" className="block text-xs font-bold mb-1">Email (for Claim Link)</label>
-            <input id="m-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="vg-input" placeholder="owner@business.ph" />
+            <input
+              id="m-email"
+              type="email"
+              value={email}
+              onBlur={() =>
+                setFieldErrors((f) => ({
+                  ...f,
+                  email: email.trim() ? (validateEmailField(email) ?? undefined) : undefined,
+                }))
+              }
+              onChange={(e) => {
+                const val = e.target.value;
+                setEmail(val);
+                if (fieldErrors.email && (!val.trim() || !validateEmailField(val))) {
+                  setFieldErrors((f) => ({ ...f, email: undefined }));
+                }
+              }}
+              aria-invalid={Boolean(fieldErrors.email)}
+              className={`vg-input ${fieldErrors.email ? '!border-red-500' : ''}`}
+              placeholder="owner@business.ph"
+            />
+            {fieldErrors.email && <p className="text-[11px] font-semibold text-red-600 mt-1">{fieldErrors.email}</p>}
           </div>
           <div>
             <label htmlFor="m-prov" className="block text-xs font-bold mb-1">Province *</label>
@@ -212,15 +326,33 @@ export default function MsmeRegisterPage() {
         </div>
 
         <div>
-          <label className="block text-xs font-bold mb-1 flex items-center gap-1.5">
+          <span className="block text-xs font-bold mb-1.5 flex items-center gap-1.5">
             <Upload className="w-3.5 h-3.5 text-[#BE123C]" /> Storefront or Kitchen Photo (Optional)
-          </label>
-          <input
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)}
-            className="block w-full text-xs file:mr-3 file:rounded-xl file:border file:border-[var(--vg-border-strong)] file:bg-[var(--vg-surface)] file:px-3 file:py-2 file:text-xs file:font-bold file:text-[var(--vg-ink)] cursor-pointer"
-          />
+          </span>
+          {photoFile ? (
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-300 bg-emerald-50/70 dark:bg-emerald-950/30 px-3.5 py-2.5 text-xs">
+              <span className="font-bold truncate">{photoFile.name}</span>
+              <button
+                type="button"
+                aria-label="Remove storefront photo"
+                onClick={() => setPhotoFile(null)}
+                className="min-w-[32px] min-h-[32px] rounded-lg flex items-center justify-center hover:bg-black/5 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          ) : (
+            <label className="min-h-[48px] w-full rounded-xl border border-dashed border-[var(--vg-border-strong)] bg-[var(--vg-surface-tint)] hover:bg-slate-100 dark:hover:bg-[var(--vg-surface)] px-4 py-3 flex items-center justify-center gap-2 text-xs font-bold cursor-pointer">
+              <Upload className="w-4 h-4 text-[#BE123C]" />
+              <span>Upload Storefront or Kitchen Photo (JPG/PNG/WebP)</span>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)}
+                className="sr-only"
+              />
+            </label>
+          )}
         </div>
 
         <ProgressButton

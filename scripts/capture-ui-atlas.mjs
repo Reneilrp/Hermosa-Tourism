@@ -709,7 +709,11 @@ const VIEWS = [
     role: 'admin',
     devices: ['desktop', 'ios'],
     url: '/admin',
-    action: async (page) => {
+    action: async (page, dev) => {
+      if (dev !== 'desktop') {
+        await page.getByLabel('Open governance sections menu').click();
+        await page.waitForTimeout(250);
+      }
       await page.getByRole('button', { name: /^POIs & RA 9593/i }).click();
       await page.waitForTimeout(300);
       await page.getByRole('button', { name: /RA 9593 \/ Promote/i }).first().click();
@@ -727,7 +731,11 @@ const VIEWS = [
     role: 'admin',
     devices: ['desktop', 'ios'],
     url: '/admin',
-    action: async (page) => {
+    action: async (page, dev) => {
+      if (dev !== 'desktop') {
+        await page.getByLabel('Open governance sections menu').click();
+        await page.waitForTimeout(250);
+      }
       await page.getByRole('button', { name: /^MSME Queue/i }).click();
       await page.waitForTimeout(300);
     },
@@ -743,7 +751,11 @@ const VIEWS = [
     role: 'admin',
     devices: ['desktop', 'ios'],
     url: '/admin',
-    action: async (page) => {
+    action: async (page, dev) => {
+      if (dev !== 'desktop') {
+        await page.getByLabel('Open governance sections menu').click();
+        await page.waitForTimeout(250);
+      }
       await page.getByRole('button', { name: /^Bookings/i }).click();
       await page.waitForTimeout(300);
     },
@@ -759,7 +771,11 @@ const VIEWS = [
     role: 'admin',
     devices: ['desktop', 'ios'],
     url: '/admin',
-    action: async (page) => {
+    action: async (page, dev) => {
+      if (dev !== 'desktop') {
+        await page.getByLabel('Open governance sections menu').click();
+        await page.waitForTimeout(250);
+      }
       await page.getByRole('button', { name: /^Treasury/i }).click();
       await page.waitForTimeout(300);
     },
@@ -775,7 +791,11 @@ const VIEWS = [
     role: 'admin',
     devices: ['desktop', 'ios'],
     url: '/admin',
-    action: async (page) => {
+    action: async (page, dev) => {
+      if (dev !== 'desktop') {
+        await page.getByLabel('Open governance sections menu').click();
+        await page.waitForTimeout(250);
+      }
       await page.getByRole('button', { name: /^Audit Log/i }).click();
       await page.waitForTimeout(300);
     },

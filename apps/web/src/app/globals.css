@@ -26,6 +26,16 @@
   --vg-tier2: #1F6B2E;
   --vg-tier3: #BE123C;
   --vg-tier4: #0369A1;
+
+  /* Motion Physics & Asymmetric Timing Tokens */
+  --ease-spatial-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spatial-exit: cubic-bezier(0.4, 0, 1, 1);
+  --dur-enter-sm: 220ms;
+  --dur-enter-lg: 340ms;
+  --dur-exit-sm: 140ms;
+  --dur-exit-lg: 200ms;
+  --ease-effect: cubic-bezier(0.2, 0, 0, 1);
+  --dur-effect: 150ms;
 }
 
 .dark {
@@ -91,15 +101,32 @@ textarea {
     box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.08);
   }
 
-  /* Unified 4-Tier Button Hierarchy */
+  /* Unified 4-Tier Button Hierarchy + Platform-Adaptive Tactile Press */
   .vg-btn-primary {
     background-color: var(--vg-crimson);
     color: #FFFFFF;
     font-weight: 700;
-    transition: background-color 150ms ease, transform 120ms ease;
+    transition: background-color var(--dur-effect) var(--ease-effect), transform 100ms var(--ease-effect);
   }
   .vg-btn-primary:hover {
     background-color: var(--vg-crimson-dark);
+  }
+  .vg-btn-primary:active {
+    transform: scale(0.98);
+  }
+
+  .vg-btn-outline-crimson {
+    background-color: var(--vg-surface);
+    color: var(--vg-crimson);
+    border: 1.5px solid var(--vg-crimson);
+    font-weight: 700;
+    transition: background-color var(--dur-effect) var(--ease-effect), transform 100ms var(--ease-effect);
+  }
+  .vg-btn-outline-crimson:hover {
+    background-color: var(--vg-accent-tint);
+  }
+  .vg-btn-outline-crimson:active {
+    transform: scale(0.98);
   }
 
   .vg-btn-secondary {
@@ -107,22 +134,35 @@ textarea {
     color: var(--vg-ink);
     border: 1px solid var(--vg-border-strong);
     font-weight: 700;
-    transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+    transition: background-color var(--dur-effect) var(--ease-effect), border-color var(--dur-effect) var(--ease-effect), transform 100ms var(--ease-effect);
   }
   .vg-btn-secondary:hover {
-    background-color: var(--vg-surface-tint);
+    background-color: #F8FAFC;
     border-color: #94A3B8;
+  }
+  .dark .vg-btn-secondary:hover {
+    background-color: var(--vg-surface-tint);
+  }
+  .vg-btn-secondary:active {
+    background-color: #F1F5F9;
+    transform: scale(0.98);
+  }
+  .dark .vg-btn-secondary:active {
+    background-color: var(--vg-surface-tint);
   }
 
   .vg-btn-ghost {
     background-color: transparent;
     color: var(--vg-ink-muted);
     font-weight: 600;
-    transition: background-color 150ms ease, color 150ms ease;
+    transition: background-color var(--dur-effect) var(--ease-effect), color var(--dur-effect) var(--ease-effect), transform 100ms var(--ease-effect);
   }
   .vg-btn-ghost:hover {
     background-color: var(--vg-surface-tint);
     color: var(--vg-ink);
+  }
+  .vg-btn-ghost:active {
+    transform: scale(0.98);
   }
 
   .vg-btn-destructive {
@@ -130,10 +170,13 @@ textarea {
     color: #B91C1C;
     border: 1px solid #DC2626;
     font-weight: 700;
-    transition: background-color 150ms ease, transform 120ms ease;
+    transition: background-color var(--dur-effect) var(--ease-effect), transform 100ms var(--ease-effect);
   }
   .vg-btn-destructive:hover {
     background-color: #FEF2F2;
+  }
+  .vg-btn-destructive:active {
+    transform: scale(0.98);
   }
   .dark .vg-btn-destructive {
     color: #FCA5A5;
@@ -185,5 +228,86 @@ textarea {
 }
 
 .vg-reveal {
-  animation: vg-reveal 160ms ease-out;
+  animation: vg-reveal var(--dur-effect) var(--ease-effect);
+}
+
+/* Spatial Sheet & Modal Enter Animations */
+@keyframes vg-sheet-enter {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.vg-sheet-enter {
+  animation: vg-sheet-enter var(--dur-enter-lg) var(--ease-spatial-enter);
+}
+
+@keyframes vg-modal-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.vg-modal-enter {
+  animation: vg-modal-enter var(--dur-enter-sm) var(--ease-spatial-enter);
+}
+
+/* Peak-End Rule 280ms Animated SVG Checkmark Stroke + Status Ring */
+@keyframes vg-peak-ring {
+  0% {
+    transform: scale(0.86);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes vg-peak-check {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.vg-peak-ring {
+  animation: vg-peak-ring 240ms var(--ease-spatial-enter) both;
+}
+
+.vg-peak-check {
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+  animation: vg-peak-check 280ms var(--ease-spatial-enter) 60ms forwards;
+}
+
+/* Horizontal Scroll Fade Mask (auto-mirrored for Arabic RTL) */
+.vg-scroll-fade {
+  -webkit-mask-image: linear-gradient(to right, black 88%, transparent 100%);
+  mask-image: linear-gradient(to right, black 88%, transparent 100%);
+}
+
+[dir='rtl'] .vg-scroll-fade {
+  -webkit-mask-image: linear-gradient(to left, black 88%, transparent 100%);
+  mask-image: linear-gradient(to left, black 88%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

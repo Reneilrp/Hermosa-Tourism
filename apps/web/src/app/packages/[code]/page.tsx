@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import {
@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Upload,
   WifiOff,
+  X,
 } from 'lucide-react';
 import {
   computePackageBookingTotals,
@@ -22,6 +23,12 @@ import {
 import { apiFetch, resolveAssetUrl } from '@/lib/api';
 import { saveGuestPass } from '@/lib/offlineSync';
 import { uploadImage } from '@/lib/upload';
+import {
+  getReceiptUploadStageLabel,
+  validateEmailField,
+  validatePaxField,
+  validatePhoneField,
+} from '@/lib/interactiveHelpers';
 import { normalizePackageInclusion, type PackageInclusionItem } from '@/lib/uiFormatters';
 import { ACTIVE_V1_PAYMENT_CHANNELS, isMutationAllowedOffline } from '@/lib/workflowHelpers';
 import { ProgressButton } from '@/components/ui/ProgressButton';
@@ -84,11 +91,30 @@ export default function PackageDetailPage() {
   const [guideLanguagePreference, setGuideLanguagePreference] = useState('English');
   const [specialRequests, setSpecialRequests] = useState('');
 
-  // Optional immediate payment proof attachment
+  // Optional immediate payment proof attachment (progressive disclosure)
+  const [alreadyPaid, setAlreadyPaid] = useState(false);
   const [paymentReference, setPaymentReference] = useState('');
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  // Smart onBlur inline validation state
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; phone?: string; pax?: string }>({});
+
+  // Fitts's Law sticky mobile conversion bar observer
+  const checkoutFormRef = useRef<HTMLFormElement | null>(null);
+  const [checkoutInView, setCheckoutInView] = useState(false);
+
+  useEffect(() => {
+    const el = checkoutFormRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setCheckoutInView(entry.isIntersecting),
+      { threshold: 0.12 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [pkg]);
 
   useEffect(() => {
     if (user) {
@@ -123,7 +149,18 @@ export default function PackageDetailPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!pkg || !canBook || submitting) return;
-    if (proofFile && !paymentReference.trim()) {
+    const emailErr = validateEmailField(userEmail);
+    const phoneErr = validatePhoneField(userPhone);
+    const paxErr = validatePaxField(paxCount);
+    if (emailErr || phoneErr || paxErr) {
+      setFieldErrors({
+        email: emailErr ?? undefined,
+        phone: phoneErr ?? undefined,
+        pax: paxErr ?? undefined,
+      });
+      return;
+    }
+    if (alreadyPaid && proofFile && !paymentReference.trim()) {
       pushToast({
         message: 'Please enter the GCash / Maya / LandBank Reference Number for your attached receipt.',
         tone: 'error',
@@ -134,7 +171,7 @@ export default function PackageDetailPage() {
 
     try {
       let proofOfPaymentUrl: string | undefined;
-      if (proofFile && paymentReference.trim()) {
+      if (alreadyPaid && proofFile && paymentReference.trim()) {
         const uploaded = await uploadImage(proofFile, 'proofs', {
           onProgress: (pct) => setUploadProgress(pct),
         });
@@ -228,7 +265,7 @@ export default function PackageDetailPage() {
     .filter(Boolean);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-20 space-y-6 vg-reveal">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 lg:pb-20 space-y-6 vg-reveal">
       <Link
         href="/packages"
         className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full vg-btn-secondary text-xs"
@@ -341,7 +378,12 @@ export default function PackageDetailPage() {
 
         {/* Right: Booking Inquiry & Receipt Upload Form */}
         <section className="lg:col-span-2">
-          <form onSubmit={handleSubmit} className="vg-card rounded-3xl p-6 space-y-4 sticky top-20">
+          <form
+            id="checkout-form"
+            ref={checkoutFormRef}
+            onSubmit={handleSubmit}
+            className="vg-card rounded-3xl p-6 space-y-4 sticky top-20 scroll-mt-20"
+          >
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--vg-border)]">
               <div>
                 <p className="text-xs font-bold text-[var(--vg-ink-muted)]">Estimated Total ({paxCount} pax)</p>
@@ -370,11 +412,44 @@ export default function PackageDetailPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold mb-1" htmlFor="bk-email">Email (for QR Link)</label>
-                  <input id="bk-email" type="email" required value={userEmail} onChange={(e) => setUserEmail(e.target.value)} className="vg-input" placeholder="you@example.com" />
+                  <input
+                    id="bk-email"
+                    type="email"
+                    required
+                    value={userEmail}
+                    onBlur={() => setFieldErrors((f) => ({ ...f, email: validateEmailField(userEmail) ?? undefined }))}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setUserEmail(val);
+                      if (fieldErrors.email && !validateEmailField(val)) {
+                        setFieldErrors((f) => ({ ...f, email: undefined }));
+                      }
+                    }}
+                    aria-invalid={Boolean(fieldErrors.email)}
+                    className={`vg-input ${fieldErrors.email ? '!border-red-500' : ''}`}
+                    placeholder="you@example.com"
+                  />
+                  {fieldErrors.email && <p className="text-[11px] font-semibold text-red-600 mt-1">{fieldErrors.email}</p>}
                 </div>
                 <div>
                   <label className="block text-xs font-bold mb-1" htmlFor="bk-phone">Mobile / WhatsApp</label>
-                  <input id="bk-phone" required value={userPhone} onChange={(e) => setUserPhone(e.target.value)} className="vg-input" placeholder="+63 917..." />
+                  <input
+                    id="bk-phone"
+                    required
+                    value={userPhone}
+                    onBlur={() => setFieldErrors((f) => ({ ...f, phone: validatePhoneField(userPhone) ?? undefined }))}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setUserPhone(val);
+                      if (fieldErrors.phone && !validatePhoneField(val)) {
+                        setFieldErrors((f) => ({ ...f, phone: undefined }));
+                      }
+                    }}
+                    aria-invalid={Boolean(fieldErrors.phone)}
+                    className={`vg-input ${fieldErrors.phone ? '!border-red-500' : ''}`}
+                    placeholder="+63 917 882 2656"
+                  />
+                  {fieldErrors.phone && <p className="text-[11px] font-semibold text-red-600 mt-1">{fieldErrors.phone}</p>}
                 </div>
               </div>
 
@@ -395,9 +470,18 @@ export default function PackageDetailPage() {
                     max={50}
                     required
                     value={paxCount}
-                    onChange={(e) => setPaxCount(Math.max(1, Math.min(50, Number(e.target.value) || 1)))}
-                    className="vg-input"
+                    onBlur={() => setFieldErrors((f) => ({ ...f, pax: validatePaxField(paxCount) ?? undefined }))}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setPaxCount(val);
+                      if (fieldErrors.pax && !validatePaxField(val)) {
+                        setFieldErrors((f) => ({ ...f, pax: undefined }));
+                      }
+                    }}
+                    aria-invalid={Boolean(fieldErrors.pax)}
+                    className={`vg-input ${fieldErrors.pax ? '!border-red-500' : ''}`}
                   />
+                  {fieldErrors.pax && <p className="text-[11px] font-semibold text-red-600 mt-1">{fieldErrors.pax}</p>}
                 </div>
               </div>
 
@@ -448,28 +532,64 @@ export default function PackageDetailPage() {
                     ))}
                   </div>
 
-                  {/* Optional Immediate Proof Attachment */}
-                  <div className="rounded-2xl bg-[var(--vg-surface-tint)] border border-[var(--vg-border)] p-3.5 space-y-2">
-                    <p className="text-xs font-extrabold flex items-center gap-1.5">
-                      <Upload className="w-3.5 h-3.5 text-[#076846]" /> Already paid? Attach receipt now (optional)
-                    </p>
-                    <input
-                      type="text"
-                      required={Boolean(proofFile)}
-                      value={paymentReference}
-                      onChange={(e) => setPaymentReference(e.target.value)}
-                      placeholder={proofFile ? 'Reference No. required for attached receipt' : 'GCash / Maya / LandBank Ref No.'}
-                      className="vg-input text-xs"
-                    />
-                    <input
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp"
-                      onChange={(e) => setProofFile(e.target.files?.[0] ?? null)}
-                      className="block w-full text-xs file:mr-3 file:rounded-xl file:border file:border-[var(--vg-border-strong)] file:bg-[var(--vg-surface)] file:px-3 file:py-2 file:text-xs file:font-bold file:text-[var(--vg-ink)] cursor-pointer"
-                    />
-                    <p className="text-[11px] text-[var(--vg-ink-muted)]">
-                      You can also book now and upload your receipt later from your booking pass link.
-                    </p>
+                  {/* Progressive Disclosure: Collapse receipt upload until user confirms they already transferred */}
+                  <div className="rounded-2xl bg-[var(--vg-surface-tint)] border border-[var(--vg-border)] p-3.5 space-y-2.5">
+                    <label className="flex items-start gap-2.5 text-xs font-bold cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={alreadyPaid}
+                        onChange={(e) => {
+                          setAlreadyPaid(e.target.checked);
+                          if (!e.target.checked) {
+                            setProofFile(null);
+                            setPaymentReference('');
+                          }
+                        }}
+                        className="mt-0.5 w-4 h-4 accent-[#076846]"
+                      />
+                      <span>I&apos;ve already transferred via GCash / Maya / LandBank</span>
+                    </label>
+
+                    {alreadyPaid ? (
+                      <div className="space-y-2.5 pt-1">
+                        <input
+                          type="text"
+                          required={Boolean(proofFile)}
+                          value={paymentReference}
+                          onChange={(e) => setPaymentReference(e.target.value)}
+                          placeholder={proofFile ? 'Reference No. required for attached receipt' : 'GCash / Maya / LandBank Ref No.'}
+                          className="vg-input text-xs"
+                        />
+                        {proofFile ? (
+                          <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-300 bg-emerald-50/70 dark:bg-emerald-950/30 px-3 py-2 text-xs">
+                            <span className="font-bold truncate">{proofFile.name}</span>
+                            <button
+                              type="button"
+                              aria-label="Remove selected receipt"
+                              onClick={() => setProofFile(null)}
+                              className="min-w-[32px] min-h-[32px] rounded-lg flex items-center justify-center hover:bg-black/5 cursor-pointer"
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          </div>
+                        ) : (
+                          <label className="min-h-[44px] w-full rounded-xl border border-dashed border-[var(--vg-border-strong)] bg-[var(--vg-surface)] hover:bg-slate-50 dark:hover:bg-[var(--vg-surface-tint)] px-3 py-2.5 flex items-center justify-center gap-2 text-xs font-bold cursor-pointer">
+                            <Upload className="w-4 h-4 text-[#076846]" />
+                            <span>Attach Transfer Receipt (JPG/PNG/WebP)</span>
+                            <input
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp"
+                              onChange={(e) => setProofFile(e.target.files?.[0] ?? null)}
+                              className="sr-only"
+                            />
+                          </label>
+                        )}
+                      </div>
+                    ) : (
+                      <p className="text-[11px] text-[var(--vg-ink-muted)] pl-6">
+                        Book now to lock your slot — you can upload your transfer receipt anytime from your pass link.
+                      </p>
+                    )}
                   </div>
                 </div>
               )}
@@ -491,11 +611,13 @@ export default function PackageDetailPage() {
               type="submit"
               disabled={!canBook || submitting}
               progress={uploadProgress}
-              progressLabel="Uploading receipt…"
+              progressLabel={getReceiptUploadStageLabel(uploadProgress)}
               className="w-full vg-btn-primary text-sm"
             >
               {submitting
-                ? 'Creating Booking…'
+                ? uploadProgress !== null
+                  ? getReceiptUploadStageLabel(uploadProgress)
+                  : 'Creating Booking…'
                 : pkg.pricePhp === 0
                   ? 'Generate Instant Free DIY QR Pass'
                   : 'Confirm Booking & Get Pass Link'}
@@ -503,6 +625,28 @@ export default function PackageDetailPage() {
           </form>
         </section>
       </div>
+
+      {/* Fitts's Law Sticky Mobile Conversion Bar (hides once #checkout-form enters viewport) */}
+      {!checkoutInView && (
+        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#150F1E]/95 backdrop-blur-md border-t border-slate-200/80 dark:border-[#2E2A3F] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0.75rem))] shadow-[0_-6px_20px_-8px_rgba(15,23,42,0.16)]">
+          <div className="max-w-lg mx-auto flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-base font-extrabold text-[#BE123C] dark:text-[#FECB00] leading-tight">
+                {pkg.pricePhp === 0 ? 'FREE' : convertCurrency(pkg.pricePhp, currency).formatted}
+                {pkg.pricePhp > 0 && <span className="text-[11px] font-bold text-[var(--vg-ink-muted)] ml-1">/ person</span>}
+              </p>
+              <p className="text-[11px] font-bold text-[#076846] dark:text-emerald-400">₱0 platform fee · Offline QR pass</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => checkoutFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              className="min-h-[48px] px-5 rounded-xl vg-btn-primary text-xs shrink-0 cursor-pointer"
+            >
+              {pkg.pricePhp === 0 ? 'Claim Free Pass' : 'Book Package'}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

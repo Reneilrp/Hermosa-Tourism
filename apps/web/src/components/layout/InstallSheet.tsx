@@ -31,12 +31,12 @@ export function InstallSheet({
       onClick={onClose}
     >
       <div
-        className={`w-full max-w-lg bg-[var(--vg-surface)] text-[var(--vg-ink)] border-t border-[var(--vg-border)] p-6 pb-safe-bottom space-y-4 touch-pan-y overscroll-contain ${
+        className={`vg-sheet-enter w-full max-w-lg bg-[var(--vg-surface)] text-[var(--vg-ink)] border-t border-[var(--vg-border)] p-6 pt-2.5 pb-safe-bottom space-y-4 touch-pan-y overscroll-contain ${
           os === 'ios' ? 'rounded-t-3xl' : 'rounded-t-2xl'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto h-1 w-9 rounded-full bg-[var(--vg-border-strong)]" />
+        <div className="w-9 h-1 rounded-full bg-slate-300 dark:bg-slate-600 mx-auto mb-2" />
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Smartphone className="w-5 h-5 text-[#BE123C]" />

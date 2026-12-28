@@ -489,11 +489,8 @@ export default function MerchantHubPage() {
                         type="button"
                         disabled={!canMutate}
                         onClick={async () => {
-                          const nextAvail = !dish.isAvailable;
-                          await apiFetch(`/merchant/pois/${activePoi.id}/dishes/${dish.id}`, {
-                            method: 'PATCH',
-                            body: JSON.stringify({ isAvailable: nextAvail }),
-                          });
+                          const prevAvail = dish.isAvailable;
+                          const nextAvail = !prevAvail;
                           setPois((prev) =>
                             prev.map((p) =>
                               p.id === activePoi.id
@@ -501,7 +498,22 @@ export default function MerchantHubPage() {
                                 : p
                             )
                           );
-                          pushToast({ message: `${dish.name} marked ${nextAvail ? 'Available' : 'Sold Out'}.` });
+                          try {
+                            await apiFetch(`/merchant/pois/${activePoi.id}/dishes/${dish.id}`, {
+                              method: 'PATCH',
+                              body: JSON.stringify({ isAvailable: nextAvail }),
+                            });
+                            pushToast({ message: `${dish.name} marked ${nextAvail ? 'Available' : 'Sold Out'}.`, tone: 'success' });
+                          } catch {
+                            setPois((prev) =>
+                              prev.map((p) =>
+                                p.id === activePoi.id
+                                  ? { ...p, dishes: p.dishes.map((d) => (d.id === dish.id ? { ...d, isAvailable: prevAvail } : d)) }
+                                  : p
+                              )
+                            );
+                            pushToast({ message: `Couldn't update ${dish.name}. Check connection and retry.`, tone: 'error' });
+                          }
                         }}
                         className={`min-h-[40px] px-3 rounded-xl text-[11px] font-extrabold cursor-pointer ${
                           dish.isAvailable

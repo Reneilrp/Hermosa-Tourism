@@ -97,10 +97,21 @@ export default function PackagesPage() {
             const inclusions = (Array.isArray(pkg.inclusions) ? pkg.inclusions : [])
               .map(normalizePackageInclusion)
               .filter(Boolean);
+            const isPopular = pkg.packageCode === 'package_a';
+            const isFlexible = pkg.packageCode === 'package_b';
+            const ctaClass = isPopular
+              ? 'vg-btn-primary'
+              : isFlexible
+                ? 'vg-btn-outline-crimson'
+                : 'vg-btn-secondary';
             return (
               <article
                 key={pkg.id}
-                className="vg-card rounded-3xl p-6 flex flex-col justify-between gap-5 hover:border-[#BE123C]/50 transition-colors"
+                className={`vg-card rounded-3xl p-6 flex flex-col justify-between gap-5 transition-colors ${
+                  isPopular
+                    ? 'border-[#BE123C]/45 ring-1 ring-[#BE123C]/15'
+                    : 'hover:border-[#BE123C]/40'
+                }`}
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-2">
@@ -158,7 +169,7 @@ export default function PackagesPage() {
 
                 <Link
                   href={`/packages/${pkg.packageCode}`}
-                  className="w-full min-h-[48px] rounded-2xl vg-btn-primary text-sm inline-flex items-center justify-center gap-2"
+                  className={`w-full min-h-[48px] rounded-2xl ${ctaClass} text-sm inline-flex items-center justify-center gap-2`}
                 >
                   <span>{pkg.pricePhp === 0 ? 'Claim Free DIY Pass' : 'View Itinerary & Book'}</span>
                   <ArrowRight className="w-4 h-4" />

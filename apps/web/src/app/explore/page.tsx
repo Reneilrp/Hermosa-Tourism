@@ -195,9 +195,9 @@ export default function ExplorePage() {
         </div>
       </div>
 
-      {/* Single Clean Category Chip Row */}
+      {/* Single Clean Category Chip Row with Horizontal Scroll Fade Mask */}
       <div className="flex items-center justify-between gap-3">
-        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-0.5 flex-1">
+        <div className="vg-scroll-fade flex gap-2 overflow-x-auto no-scrollbar pb-0.5 pe-6 flex-1">
           {CATEGORIES.map((c) => (
             <button
               key={c.id}
@@ -322,10 +322,10 @@ export default function ExplorePage() {
           onClick={() => setFiltersOpen(false)}
         >
           <div
-            className="w-full max-w-lg rounded-t-3xl bg-[var(--vg-surface)] border-t border-[var(--vg-border)] p-5 pb-safe-bottom space-y-4 touch-pan-y overscroll-contain"
+            className="vg-sheet-enter w-full max-w-lg rounded-t-3xl bg-[var(--vg-surface)] border-t border-[var(--vg-border)] p-5 pt-2.5 pb-safe-bottom space-y-4 touch-pan-y overscroll-contain"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mx-auto h-1 w-9 rounded-full bg-[var(--vg-border-strong)]" />
+            <div className="w-9 h-1 rounded-full bg-slate-300 dark:bg-slate-600 mx-auto mb-2" />
             <div className="flex items-center justify-between">
               <h2 className="text-base font-extrabold">{t(locale, 'filters')}</h2>
               <button

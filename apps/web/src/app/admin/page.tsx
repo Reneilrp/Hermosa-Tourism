@@ -16,6 +16,7 @@ import {
   Award,
   Building2,
   CheckCircle2,
+  ChevronDown,
   ClipboardList,
   Copy,
   Download,
@@ -26,16 +27,21 @@ import {
   Settings,
   ShieldCheck,
   Ticket,
+  Upload,
   Users,
+  X,
   XCircle,
 } from 'lucide-react';
 import { PROVINCES } from '@vintago/shared';
 import { API_BASE, ApiError, apiFetch, getToken, resolveAssetUrl } from '@/lib/api';
+import { formatAuditActionMeta, formatShortAuditRef } from '@/lib/interactiveHelpers';
 import { uploadImage } from '@/lib/upload';
+import { useModalBackButton } from '@/lib/useModalBackButton';
 import { canAccessPortal, isMutationAllowedOffline } from '@/lib/workflowHelpers';
 import { HalalBadge } from '@/components/ui/HalalBadge';
 import { InlineConfirmDelete } from '@/components/ui/InlineConfirmDelete';
 import { ProgressButton } from '@/components/ui/ProgressButton';
+import { AuditLogRowSkeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/ToastProvider';
 import { usePreferences } from '@/components/layout/PreferencesContext';
 
@@ -226,6 +232,9 @@ export default function AdminConsolePage() {
   // QR Ph upload state
   const [qrFile, setQrFile] = useState<File | null>(null);
   const [qrProgress, setQrProgress] = useState<number | null>(null);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  useModalBackButton(mobileNavOpen, () => setMobileNavOpen(false), 'admin-mobile-nav');
 
   const allowed = canAccessPortal('/admin', user?.role);
   const canMutate = isMutationAllowedOffline(isOnline, 'admin_approve');
@@ -301,12 +310,22 @@ export default function AdminConsolePage() {
 
   if (!authReady || loading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-8 space-y-4">
-        <div className="h-14 w-1/3 rounded-2xl vg-skeleton" />
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {[1, 2, 3, 4].map((k) => (
-            <div key={k} className="h-28 rounded-3xl vg-skeleton" />
-          ))}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <div className="h-12 w-72 rounded-2xl vg-skeleton" />
+        <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-6">
+          <div className="hidden lg:block h-96 rounded-2xl vg-skeleton" />
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+              {[1, 2, 3, 4].map((k) => (
+                <div key={k} className="h-28 rounded-2xl vg-skeleton" />
+              ))}
+            </div>
+            <div className="space-y-2">
+              <AuditLogRowSkeleton />
+              <AuditLogRowSkeleton />
+              <AuditLogRowSkeleton />
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -554,11 +573,46 @@ export default function AdminConsolePage() {
         </div>
       )}
 
-      {/* Desktop 220px Persistent Left Sidebar + Mobile Single-Row Scrollable Tab Switcher */}
+      {/* Desktop 220px Persistent Left Sidebar + Mobile Single Full-Width Bottom-Sheet Trigger */}
       <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-6 items-start">
+        {/* Mobile Outlined Module Switcher (< lg) */}
+        {(() => {
+          const activeTabObj = TABS.find((tItem) => tItem.id === tab) ?? TABS[0];
+          const ActiveIcon = activeTabObj.icon;
+          const summaryBadge =
+            tab === 'overview'
+              ? `${pois.length} POIs`
+              : typeof activeTabObj.count === 'number'
+                ? String(activeTabObj.count)
+                : null;
+          return (
+            <div className="lg:hidden">
+              <button
+                type="button"
+                aria-label="Open governance sections menu"
+                aria-expanded={mobileNavOpen}
+                onClick={() => setMobileNavOpen(true)}
+                className="w-full min-h-[48px] px-4 rounded-xl vg-btn-secondary text-xs flex items-center justify-between gap-2 cursor-pointer"
+              >
+                <span className="inline-flex items-center gap-2 font-extrabold">
+                  <ActiveIcon className="w-4 h-4 text-[#BE123C]" />
+                  <span>{activeTabObj.label}</span>
+                  {summaryBadge && (
+                    <span className="rounded-full bg-[var(--vg-surface-tint)] border border-[var(--vg-border)] px-2 py-0.5 text-[10px] font-bold text-[var(--vg-ink-muted)]">
+                      {summaryBadge}
+                    </span>
+                  )}
+                </span>
+                <ChevronDown className="w-4 h-4 text-[var(--vg-ink-muted)]" />
+              </button>
+            </div>
+          );
+        })()}
+
+        {/* Desktop Persistent 220px Left Sidebar */}
         <nav
           aria-label="Admin Governance Sections"
-          className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 lg:flex-col lg:overflow-visible lg:pb-2 lg:sticky lg:top-20 lg:bg-[var(--vg-surface)] lg:border lg:border-[var(--vg-border)] lg:rounded-2xl lg:p-2"
+          className="hidden lg:flex lg:flex-col gap-1 lg:sticky lg:top-20 bg-[var(--vg-surface)] border border-[var(--vg-border)] rounded-2xl p-2"
         >
           {TABS.map((tItem) => {
             const Icon = tItem.icon;
@@ -568,10 +622,10 @@ export default function AdminConsolePage() {
                 key={tItem.id}
                 type="button"
                 onClick={() => setTab(tItem.id)}
-                className={`shrink-0 min-h-[42px] px-3.5 lg:px-3 rounded-full lg:rounded-xl text-xs font-bold inline-flex items-center justify-between gap-2 transition-colors cursor-pointer lg:w-full ${
+                className={`min-h-[42px] px-3 rounded-xl text-xs font-bold inline-flex items-center justify-between gap-2 transition-colors cursor-pointer w-full ${
                   active
-                    ? 'bg-[#BE123C] text-white lg:bg-[var(--vg-accent-tint)] lg:text-[#BE123C] lg:dark:text-[#FECB00] lg:border lg:border-[#FECDD3] lg:dark:border-[#BE123C]/40 font-extrabold'
-                    : 'bg-[var(--vg-surface)] lg:bg-transparent border border-[var(--vg-border-strong)] lg:border-transparent text-[var(--vg-ink)] hover:bg-[var(--vg-surface-tint)]'
+                    ? 'bg-[var(--vg-accent-tint)] text-[#BE123C] dark:text-[#FECB00] border border-[#FECDD3] dark:border-[#BE123C]/40 font-extrabold'
+                    : 'bg-transparent border border-transparent text-[var(--vg-ink)] hover:bg-[var(--vg-surface-tint)]'
                 }`}
               >
                 <span className="inline-flex items-center gap-2 truncate">
@@ -582,7 +636,7 @@ export default function AdminConsolePage() {
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums ${
                       active
-                        ? 'bg-white/20 text-white lg:bg-[#BE123C] lg:text-white'
+                        ? 'bg-[#BE123C] text-white'
                         : 'bg-[var(--vg-surface-tint)] text-[var(--vg-ink-muted)]'
                     }`}
                   >
@@ -593,6 +647,70 @@ export default function AdminConsolePage() {
             );
           })}
         </nav>
+
+        {/* Mobile Governance Modules Bottom Sheet */}
+        {mobileNavOpen && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Select Governance Section"
+            className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end justify-center lg:hidden touch-none"
+            onClick={() => setMobileNavOpen(false)}
+          >
+            <div
+              className="vg-sheet-enter w-full max-w-lg rounded-t-3xl bg-[var(--vg-surface)] border-t border-[var(--vg-border)] p-5 pt-2.5 pb-safe-bottom max-h-[82dvh] overflow-y-auto touch-pan-y overscroll-contain space-y-3"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="w-9 h-1 rounded-full bg-slate-300 dark:bg-slate-600 mx-auto mb-1" />
+              <div className="flex items-center justify-between">
+                <h2 className="text-base font-extrabold">Governance Modules</h2>
+                <button
+                  type="button"
+                  onClick={() => setMobileNavOpen(false)}
+                  aria-label="Close governance modules"
+                  className="min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <div className="space-y-1">
+                {TABS.map((tItem) => {
+                  const Icon = tItem.icon;
+                  const active = tab === tItem.id;
+                  return (
+                    <button
+                      key={tItem.id}
+                      type="button"
+                      onClick={() => {
+                        setTab(tItem.id);
+                        setMobileNavOpen(false);
+                      }}
+                      className={`w-full min-h-[46px] px-3.5 rounded-xl text-xs font-bold flex items-center justify-between gap-2 cursor-pointer ${
+                        active
+                          ? 'bg-[var(--vg-accent-tint)] text-[#BE123C] dark:text-[#FECB00] border border-[#FECDD3] font-extrabold'
+                          : 'bg-[var(--vg-surface-tint)]/50 text-[var(--vg-ink)]'
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-2.5">
+                        <Icon className="w-4 h-4 shrink-0" />
+                        <span>{tItem.label}</span>
+                      </span>
+                      {typeof tItem.count === 'number' && (
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold tabular-nums ${
+                            active ? 'bg-[#BE123C] text-white' : 'bg-[var(--vg-surface)] border border-[var(--vg-border)] text-[var(--vg-ink-muted)]'
+                          }`}
+                        >
+                          {tItem.count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="min-w-0 space-y-6">
           {/* TAB 1: OVERVIEW */}
@@ -696,7 +814,13 @@ export default function AdminConsolePage() {
                   <option value="tier4">Tier 4</option>
                 </select>
                 <input required value={newPoiAddr} onChange={(e) => setNewPoiAddr(e.target.value)} placeholder="Street Address" className="vg-input text-xs sm:col-span-4" />
-                <button type="submit" disabled={!canMutate} className="min-h-[44px] px-4 rounded-xl vg-btn-primary text-xs sm:col-span-2 inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                <button
+                  type="submit"
+                  disabled={!canMutate}
+                  className={`min-h-[44px] px-4 rounded-xl text-xs sm:col-span-2 inline-flex items-center justify-center gap-1.5 cursor-pointer ${
+                    promoPoi ? 'vg-btn-secondary' : 'vg-btn-primary'
+                  }`}
+                >
                   <Plus className="w-4 h-4" /> Add Verified POI
                 </button>
               </form>
@@ -1159,13 +1283,31 @@ export default function AdminConsolePage() {
                   <input value={settings.tourismDeskHotline} onChange={(e) => setSettings({ ...settings, tourismDeskHotline: e.target.value })} className="vg-input text-xs" />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold mb-1">Official QR Ph Image (Optional)</label>
-                  <input
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    onChange={(e) => setQrFile(e.target.files?.[0] ?? null)}
-                    className="block w-full text-xs file:mr-2 file:rounded-xl file:border file:border-[var(--vg-border-strong)] file:bg-[var(--vg-surface)] file:px-3 file:py-2 file:text-xs file:font-bold file:text-[var(--vg-ink)] cursor-pointer"
-                  />
+                  <span className="block text-xs font-bold mb-1">Official QR Ph Image (Optional)</span>
+                  {qrFile ? (
+                    <div className="min-h-[44px] flex items-center justify-between gap-2 rounded-xl border border-emerald-300 bg-emerald-50/70 dark:bg-emerald-950/30 px-3 py-2 text-xs">
+                      <span className="font-bold truncate">{qrFile.name}</span>
+                      <button
+                        type="button"
+                        aria-label="Remove QR Ph image"
+                        onClick={() => setQrFile(null)}
+                        className="min-w-[32px] min-h-[32px] rounded-lg flex items-center justify-center hover:bg-black/5 cursor-pointer"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ) : (
+                    <label className="min-h-[44px] w-full rounded-xl border border-dashed border-[var(--vg-border-strong)] bg-[var(--vg-surface-tint)] hover:bg-slate-100 dark:hover:bg-[var(--vg-surface)] px-3.5 py-2.5 flex items-center justify-center gap-2 text-xs font-bold cursor-pointer">
+                      <Upload className="w-4 h-4 text-[#BE123C]" />
+                      <span>Upload QR Ph Image</span>
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        onChange={(e) => setQrFile(e.target.files?.[0] ?? null)}
+                        className="sr-only"
+                      />
+                    </label>
+                  )}
                 </div>
               </div>
 
@@ -1211,27 +1353,42 @@ export default function AdminConsolePage() {
                 </div>
               ) : (
                 <div className="space-y-2">
-                  {auditLogs.map((log) => (
-                    <div key={log.id} className="vg-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <div className="space-y-0.5">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-md bg-[var(--vg-accent-tint)] text-[#BE123C] dark:text-[#FECB00] px-2 py-0.5 font-mono font-extrabold text-[11px]">
-                            {log.action}
-                          </span>
-                          <span className="font-bold text-[var(--vg-ink)]">{log.targetType}</span>
-                          <span className="font-mono text-[var(--vg-ink-muted)]">{log.targetId}</span>
+                  {auditLogs.map((log) => {
+                    const meta = formatAuditActionMeta(log.action);
+                    const refLabel = formatShortAuditRef(log.targetId);
+                    return (
+                      <div key={log.id} className="vg-card rounded-2xl px-4 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div className="space-y-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className={`rounded-full px-2.5 py-0.5 font-extrabold text-[11px] ${meta.tone}`}>
+                              {meta.label}
+                            </span>
+                            <span className="font-bold text-[var(--vg-ink)]">{log.targetType}</span>
+                            <button
+                              type="button"
+                              title={`Click to copy full ID: ${log.targetId}`}
+                              onClick={() => {
+                                void navigator.clipboard?.writeText(log.targetId);
+                                pushToast({ message: `Copied ID: ${log.targetId}` });
+                              }}
+                              className="inline-flex items-center gap-1 rounded-md bg-[var(--vg-surface-tint)] hover:bg-slate-200 dark:hover:bg-slate-700 px-2 py-0.5 font-mono text-[11px] text-[var(--vg-ink-muted)] cursor-pointer"
+                            >
+                              <span>{refLabel}</span>
+                              <Copy className="w-3 h-3" />
+                            </button>
+                          </div>
+                          {log.actor && (
+                            <p className="text-[11px] text-[var(--vg-ink-muted)]">
+                              By {log.actor.fullName} ({log.actor.email})
+                            </p>
+                          )}
                         </div>
-                        {log.actor && (
-                          <p className="text-[11px] text-[var(--vg-ink-muted)]">
-                            By {log.actor.fullName} ({log.actor.email})
-                          </p>
-                        )}
+                        <span className="text-[11px] font-medium text-[var(--vg-ink-muted)] tabular-nums shrink-0">
+                          {new Date(log.createdAt).toLocaleString()}
+                        </span>
                       </div>
-                      <span className="text-[11px] font-medium text-[var(--vg-ink-muted)] tabular-nums">
-                        {new Date(log.createdAt).toLocaleString()}
-                      </span>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>

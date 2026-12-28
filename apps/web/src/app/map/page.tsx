@@ -39,8 +39,8 @@ export default function MapPage() {
 
   return (
     <div className="relative">
-      {/* Top Floating Category Pills — full width, zero collision with Near Me */}
-      <div className="absolute top-3 left-3 right-3 z-20 flex gap-1.5 overflow-x-auto no-scrollbar">
+      {/* Top Floating Category Pills — full width, scroll fade mask, zero collision with Near Me */}
+      <div className="vg-scroll-fade absolute top-3 left-3 right-3 z-20 flex gap-1.5 overflow-x-auto no-scrollbar pe-8">
         {[
           { id: 'all', label: `All (${pois.length})` },
           { id: 'dining', label: 'Halal Dining' },

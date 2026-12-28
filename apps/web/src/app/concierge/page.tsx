@@ -1,13 +1,55 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Compass, Send, ShieldCheck, Sparkles, Ticket, WifiOff } from 'lucide-react';
+import {
+  ArrowLeftRight,
+  Compass,
+  Heart,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  Ticket,
+  WifiOff,
+} from 'lucide-react';
 import { apiFetch } from '@/lib/api';
+import { pickAlternativeStopPoi } from '@/lib/interactiveHelpers';
 import { buildOfflineConciergeResponse, type OfflineConciergePlan } from '@/lib/touristHelpers';
 import { formatConciergeSourceLabel } from '@/lib/uiFormatters';
 import { HalalBadge } from '@/components/ui/HalalBadge';
+import { useToast } from '@/components/ui/ToastProvider';
 import { usePreferences, type TravelerPersona } from '@/components/layout/PreferencesContext';
+
+function StreamingSummary({ text }: { text: string }) {
+  const [shown, setShown] = useState(text);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setShown(text);
+      return;
+    }
+    const words = text.split(' ');
+    if (words.length <= 4) {
+      setShown(text);
+      return;
+    }
+    let idx = 3;
+    setShown(words.slice(0, idx).join(' '));
+    const timer = window.setInterval(() => {
+      idx += 3;
+      if (idx >= words.length) {
+        setShown(text);
+        window.clearInterval(timer);
+      } else {
+        setShown(words.slice(0, idx).join(' '));
+      }
+    }, 28);
+    return () => window.clearInterval(timer);
+  }, [text]);
+
+  return <p className="text-sm text-[var(--vg-ink-muted)] mt-1 leading-relaxed">{shown}</p>;
+}
 
 interface ConciergeTurn {
   id: string;
@@ -41,13 +83,78 @@ const QUICK_PROMPTS: Record<TravelerPersona, string[]> = {
 };
 
 export default function ConciergePage() {
-  const { persona, setPersona, isOnline, offlineBundle } = usePreferences();
+  const { user, persona, setPersona, isOnline, offlineBundle, favoriteIds, setFavoriteIds } = usePreferences();
+  const { pushToast } = useToast();
   const [prompt, setPrompt] = useState('');
   const [days, setDays] = useState(1);
   const [vibe, setVibe] = useState<'balanced' | 'cultural' | 'food' | 'mosque' | 'shrine'>('balanced');
   const [halalStrict, setHalalStrict] = useState(persona === 'halal_tourist');
   const [loading, setLoading] = useState(false);
   const [turns, setTurns] = useState<ConciergeTurn[]>([]);
+
+  const handleSwapStop = (turnId: string, stopIndex: number) => {
+    const catalog = offlineBundle?.pois ?? [];
+    const targetTurn = turns.find((tr) => tr.id === turnId);
+    if (!targetTurn) return;
+    const currentStop = targetTurn.plan.stops[stopIndex];
+    if (!currentStop) return;
+
+    const existingIds = targetTurn.plan.stops.map((s) => s.poi_id);
+    const alt = pickAlternativeStopPoi(catalog, currentStop, existingIds, halalStrict);
+    if (!alt) {
+      pushToast({ message: 'No other verified alternative in this category yet.' });
+      return;
+    }
+
+    setTurns((prev) =>
+      prev.map((tr) => {
+        if (tr.id !== turnId) return tr;
+        const nextStops = tr.plan.stops.map((s, i) =>
+          i === stopIndex
+            ? {
+                ...s,
+                poi_id: alt.customId,
+                poi_name: alt.name,
+                category: alt.category,
+                tier: alt.tier,
+                tip: alt.cuisine || alt.address || s.tip,
+              }
+            : s
+        );
+        return { ...tr, plan: { ...tr.plan, stops: nextStops } };
+      })
+    );
+    pushToast({ message: `Swapped stop to ${alt.name}`, tone: 'success' });
+  };
+
+  const handleToggleSaveStop = (stopPoiId: string, stopName: string) => {
+    const matched = (offlineBundle?.pois ?? []).find((p) => p.customId === stopPoiId || p.id === stopPoiId);
+    const targetId = matched?.id ?? stopPoiId;
+    const wasFav = favoriteIds.includes(targetId);
+    const nextFav = !wasFav;
+
+    const applyLocal = (val: boolean) => {
+      setFavoriteIds((prev) => (val ? Array.from(new Set([...prev, targetId])) : prev.filter((id) => id !== targetId)));
+    };
+
+    applyLocal(nextFav);
+    if (user && matched) {
+      apiFetch(`/my/favorites/${matched.id}`, { method: nextFav ? 'PUT' : 'DELETE' }).catch(() => {
+        applyLocal(wasFav);
+        pushToast({ message: 'Could not update saved place right now.', tone: 'error' });
+      });
+    }
+    pushToast({
+      message: nextFav ? `Saved ${stopName}` : `Removed ${stopName}`,
+      undoLabel: 'Undo',
+      onUndo: () => {
+        applyLocal(wasFav);
+        if (user && matched) {
+          apiFetch(`/my/favorites/${matched.id}`, { method: wasFav ? 'PUT' : 'DELETE' }).catch(() => {});
+        }
+      },
+    });
+  };
 
   const submitPrompt = async (text: string) => {
     const clean = text.trim();
@@ -155,7 +262,11 @@ export default function ConciergePage() {
           type="submit"
           disabled={loading || prompt.trim().length < 2}
           aria-label="Send concierge question"
-          className="min-w-[52px] min-h-[48px] px-5 rounded-xl vg-btn-primary text-sm inline-flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+          className={`min-w-[52px] min-h-[48px] px-5 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors ${
+            loading || prompt.trim().length < 2
+              ? 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed'
+              : 'vg-btn-primary cursor-pointer'
+          }`}
         >
           <Send className="w-4 h-4" />
           <span className="hidden sm:inline">{loading ? 'Planning…' : 'Ask'}</span>
@@ -244,30 +355,55 @@ export default function ConciergePage() {
 
             <div>
               <h2 className="text-xl font-extrabold">{turn.plan.title}</h2>
-              <p className="text-sm text-[var(--vg-ink-muted)] mt-1 leading-relaxed">{turn.plan.summary}</p>
+              <StreamingSummary text={turn.plan.summary} />
             </div>
 
             <div className="space-y-2.5">
-              {turn.plan.stops.map((stop, idx) => (
-                <Link
-                  key={`${stop.poi_id}-${idx}`}
-                  href={`/places/${stop.poi_id}`}
-                  className="block rounded-2xl bg-[var(--vg-surface-tint)] border border-[var(--vg-border)] hover:border-[#BE123C] p-4 transition-colors"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-extrabold text-[#BE123C] dark:text-[#FECB00]">{stop.time}</span>
-                    <HalalBadge tier={stop.tier} category={stop.category} compact />
-                  </div>
-                  <div className="flex items-center justify-between gap-3 mt-1">
-                    <div>
-                      <h3 className="text-base font-extrabold">{stop.poi_name}</h3>
-                      <p className="text-xs text-[#076846] dark:text-emerald-400 font-bold mt-0.5">{stop.prayer_note}</p>
-                      <p className="text-xs text-[var(--vg-ink-muted)] mt-1">{stop.tip}</p>
+              {turn.plan.stops.map((stop, idx) => {
+                const matched = (offlineBundle?.pois ?? []).find((p) => p.customId === stop.poi_id || p.id === stop.poi_id);
+                const isSaved = favoriteIds.includes(matched?.id ?? stop.poi_id);
+                return (
+                  <div
+                    key={`${stop.poi_id}-${idx}`}
+                    className="rounded-2xl bg-[var(--vg-surface-tint)] border border-[var(--vg-border)] hover:border-[#BE123C]/60 p-4 transition-colors"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-extrabold text-[#BE123C] dark:text-[#FECB00]">{stop.time}</span>
+                      <HalalBadge tier={stop.tier} category={stop.category} compact />
                     </div>
-                    <ArrowRight className="w-4 h-4 shrink-0 text-[var(--vg-ink-muted)]" />
+                    <div className="flex items-start justify-between gap-3 mt-1.5">
+                      <Link href={`/places/${stop.poi_id}`} className="min-w-0 flex-1 group">
+                        <h3 className="text-base font-extrabold group-hover:text-[#BE123C] transition-colors">
+                          {stop.poi_name}
+                        </h3>
+                        <p className="text-xs text-[#076846] dark:text-emerald-400 font-bold mt-0.5">{stop.prayer_note}</p>
+                        <p className="text-xs text-[var(--vg-ink-muted)] mt-1">{stop.tip}</p>
+                      </Link>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleSwapStop(turn.id, idx)}
+                          aria-label={`Swap ${stop.poi_name} for another verified stop`}
+                          title="Swap for alternative verified stop"
+                          className="min-w-[40px] min-h-[40px] rounded-xl vg-btn-secondary inline-flex items-center justify-center cursor-pointer"
+                        >
+                          <ArrowLeftRight className="w-4 h-4 text-[var(--vg-ink-muted)]" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleSaveStop(stop.poi_id, stop.poi_name)}
+                          aria-label={isSaved ? `Remove ${stop.poi_name} from saved` : `Save ${stop.poi_name}`}
+                          aria-pressed={isSaved}
+                          title={isSaved ? 'Saved' : 'Save place'}
+                          className="min-w-[40px] min-h-[40px] rounded-xl vg-btn-secondary inline-flex items-center justify-center cursor-pointer"
+                        >
+                          <Heart className={`w-4 h-4 ${isSaved ? 'fill-[#BE123C] text-[#BE123C]' : 'text-[var(--vg-ink-muted)]'}`} />
+                        </button>
+                      </div>
+                    </div>
                   </div>
-                </Link>
-              ))}
+                );
+              })}
             </div>
 
             <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800 p-3.5 flex items-start gap-2.5 text-xs">

@@ -14,6 +14,7 @@ export default function SavedPage() {
   const { user, offlineBundle, syncBundleNow, favoriteIds, setFavoriteIds } = usePreferences();
   const { pushToast } = useToast();
   const [syncing, setSyncing] = useState(false);
+  const [syncStage, setSyncStage] = useState<string | null>(null);
 
   const savedPois = useMemo(() => {
     const all = offlineBundle?.pois ?? [];
@@ -37,14 +38,24 @@ export default function SavedPage() {
 
   const handleSync = async () => {
     setSyncing(true);
+    setSyncStage('Connecting…');
+    const t1 = window.setTimeout(() => setSyncStage('Caching 29 POIs…'), 260);
+    const t2 = window.setTimeout(() => setSyncStage('Saving 7-day prayer times…'), 620);
     const ok = await syncBundleNow();
+    window.clearTimeout(t1);
+    window.clearTimeout(t2);
     setSyncing(false);
-    pushToast({
-      message: ok
-        ? 'Offline Zamboanga & BARMM pack updated.'
-        : 'You are offline — retaining your existing cached directory.',
-      tone: ok ? 'success' : 'default',
-    });
+    if (ok) {
+      const dateStamp = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      setSyncStage(`Offline pack ready (${dateStamp})`);
+      pushToast({ message: `Offline pack ready (${dateStamp}).`, tone: 'success' });
+    } else {
+      setSyncStage(null);
+      pushToast({
+        message: 'You are offline — retaining your existing cached directory.',
+        tone: 'default',
+      });
+    }
   };
 
   const rawContacts = offlineBundle?.emergencyContacts ?? EMERGENCY_CONTACTS;
@@ -82,10 +93,12 @@ export default function SavedPage() {
               ? `${offlineBundle.pois.length} POIs · ${offlineBundle.prayerSchedule.length}-day prayers cached`
               : 'Bundle not synced yet'}
           </p>
-          <p className="text-xs text-[var(--vg-ink-muted)]">
-            {offlineBundle?.syncedAt
-              ? `Last synced: ${new Date(offlineBundle.syncedAt).toLocaleString()}`
-              : 'Tap Sync Now while on Wi-Fi or mobile data.'}
+          <p className="text-xs text-[var(--vg-ink-muted)]" aria-live="polite">
+            {syncStage
+              ? syncStage
+              : offlineBundle?.syncedAt
+                ? `Offline pack ready (${new Date(offlineBundle.syncedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`
+                : 'Tap Sync Now while on Wi-Fi or mobile data.'}
           </p>
         </div>
         <button
@@ -95,7 +108,7 @@ export default function SavedPage() {
           className="min-h-[44px] px-4 rounded-xl vg-btn-secondary text-xs inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer"
         >
           <RefreshCw className={`w-4 h-4 text-[#BE123C] ${syncing ? 'animate-spin' : ''}`} />
-          {syncing ? 'Syncing…' : 'Sync Offline Pack Now'}
+          {syncing ? (syncStage ?? 'Connecting…') : 'Sync Offline Pack Now'}
         </button>
       </section>
 

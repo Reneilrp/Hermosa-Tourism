@@ -11,6 +11,7 @@ import { readGuestPasses, saveGuestPass } from '@/lib/offlineSync';
 import { uploadImage } from '@/lib/upload';
 import { ACTIVE_V1_PAYMENT_CHANNELS, formatVoucherQrSummary, isMutationAllowedOffline } from '@/lib/workflowHelpers';
 import { QrPassModal } from '@/components/features/packages/QrPassModal';
+import { PeakCheckmark } from '@/components/ui/PeakCheckmark';
 import { ProgressButton } from '@/components/ui/ProgressButton';
 import { useToast } from '@/components/ui/ToastProvider';
 import { usePreferences } from '@/components/layout/PreferencesContext';
@@ -208,10 +209,13 @@ function PassDetailInner() {
               <div className="p-3 rounded-2xl bg-white shadow-sm shrink-0">
                 <QRCodeSVG value={voucher.qrCodePayload} size={136} level="M" bgColor="#FFFFFF" fgColor="#111111" />
               </div>
-              <div className="space-y-2 text-center sm:text-left">
-                <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#076846]">
-                  <CheckCircle2 className="w-4 h-4" /> Verified &amp; Ready for Guide Check-In
-                </span>
+              <div className="space-y-2.5 text-center sm:text-left">
+                <div className="inline-flex items-center gap-2.5">
+                  <PeakCheckmark size="sm" />
+                  <span className="text-xs font-extrabold text-[#076846] dark:text-emerald-400">
+                    Verified &amp; Ready for Guide Check-In
+                  </span>
+                </div>
                 <p className="text-sm font-mono font-extrabold">{voucher.voucherCode}</p>
                 <p className="text-xs text-[var(--vg-ink-muted)]">{voucher.reminderAlert}</p>
                 <button
@@ -219,7 +223,7 @@ function PassDetailInner() {
                   onClick={() => setQrOpen(true)}
                   className="min-h-[44px] px-4 rounded-xl vg-btn-primary text-xs inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Maximize2 className="w-3.5 h-3.5" /> Enlarge QR Code (Offline Ready)
+                  <Maximize2 className="w-3.5 h-3.5" /> View Boarding Pass (Enlarge QR Code)
                 </button>
               </div>
             </div>

@@ -7,6 +7,7 @@ import { Heart, LogIn, LogOut, Moon, QrCode, ShieldCheck, Store, Sun, User as Us
 import type { CurrencyCode } from '@vintago/shared';
 import { apiFetch, clearAuthSession, getToken, setAuthSession, type AuthUser } from '@/lib/api';
 import type { LocaleCode } from '@/lib/i18n';
+import { ProfileSkeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/ToastProvider';
 import { usePreferences, type TravelerPersona } from '@/components/layout/PreferencesContext';
 
@@ -14,6 +15,7 @@ export default function ProfilePage() {
   const router = useRouter();
   const {
     user,
+    authReady,
     locale,
     setLocale,
     currency,
@@ -65,6 +67,10 @@ export default function ProfilePage() {
       setSaving(false);
     }
   };
+
+  if (!authReady) {
+    return <ProfileSkeleton />;
+  }
 
   if (!user) {
     return (

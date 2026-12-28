@@ -301,7 +301,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main Content Viewport — generous safe-area clearance above floating mobile dock */}
       <main
         className={`flex-1 ${showMobileDock ? 'lg:pb-10' : 'pb-safe-bottom'}`}
-        style={showMobileDock ? { paddingBottom: 'calc(6.5rem + env(safe-area-inset-bottom, 0px))' } : undefined}
+        style={showMobileDock ? { paddingBottom: 'calc(92px + env(safe-area-inset-bottom, 0px))' } : undefined}
       >
         {children}
       </main>
@@ -312,7 +312,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           aria-label="Mobile Bottom Navigation"
           className="lg:hidden fixed bottom-0 left-0 right-0 z-40 px-3 pb-[max(0.65rem,env(safe-area-inset-bottom,0.65rem))] pointer-events-none"
         >
-          <div className="pointer-events-auto mx-auto max-w-md rounded-full bg-[var(--vg-surface)]/95 backdrop-blur-xl border border-[var(--vg-border-strong)] shadow-[0_8px_24px_-8px_rgba(15,23,42,0.22)] px-2 py-1.5 grid grid-cols-5 items-center">
+          <div className="pointer-events-auto mx-auto max-w-md rounded-full bg-white/95 dark:bg-[#150F1E]/95 backdrop-blur-md border border-slate-200/80 dark:border-[#2E2A3F] shadow-[0_8px_24px_-8px_rgba(15,23,42,0.22)] px-2 py-1.5 grid grid-cols-5 items-center">
             {mobileTabs.map((item) => {
               const active = pathname === item.href || (item.href !== '/' && pathname.startsWith(`${item.href}/`));
               const Icon = item.icon;
@@ -356,13 +356,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           onClick={() => setMoreOpen(false)}
         >
           <div
-            className={`w-full max-w-lg bg-[var(--vg-surface)] text-[var(--vg-ink)] border-t border-[var(--vg-border)] p-5 pb-safe-bottom max-h-[85dvh] overflow-y-auto touch-pan-y overscroll-contain space-y-4 ${
+            className={`vg-sheet-enter w-full max-w-lg bg-[var(--vg-surface)] text-[var(--vg-ink)] border-t border-[var(--vg-border)] p-5 pt-2.5 pb-safe-bottom max-h-[85dvh] overflow-y-auto touch-pan-y overscroll-contain space-y-4 ${
               os === 'ios' ? 'rounded-t-3xl' : 'rounded-t-2xl'
             }`}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* iOS/Mobile 36x4px drag grabber */}
-            <div className="mx-auto h-1 w-9 rounded-full bg-[var(--vg-border-strong)]" />
+            {/* 36x4px drag grabber */}
+            <div className="w-9 h-1 rounded-full bg-slate-300 dark:bg-slate-600 mx-auto mb-2" />
             <div className="flex items-center justify-between">
               <h2 className="text-base font-extrabold">VintaGo Hub &amp; Settings</h2>
               <button

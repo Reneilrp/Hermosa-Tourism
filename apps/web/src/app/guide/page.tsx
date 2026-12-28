@@ -6,6 +6,7 @@ import { Award, CheckCircle2, Phone, QrCode, Users } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { canAccessPortal } from '@/lib/workflowHelpers';
 import { QrCameraScanner } from '@/components/features/guide/QrCameraScanner';
+import { PeakCheckmark } from '@/components/ui/PeakCheckmark';
 import { useToast } from '@/components/ui/ToastProvider';
 import { usePreferences } from '@/components/layout/PreferencesContext';
 
@@ -34,6 +35,7 @@ export default function GuideCockpitPage() {
   const [manifest, setManifest] = useState<GuideManifestData | null>(null);
   const [loading, setLoading] = useState(true);
   const [checkingIn, setCheckingIn] = useState(false);
+  const [lastCheckedInMsg, setLastCheckedInMsg] = useState<string | null>(null);
 
   const allowed = canAccessPortal('/guide', user?.role);
 
@@ -63,6 +65,7 @@ export default function GuideCockpitPage() {
         method: 'POST',
         body: JSON.stringify(payload),
       });
+      setLastCheckedInMsg(res.message);
       pushToast({ message: res.message, tone: 'success' });
       await loadManifest();
     } catch (err) {
@@ -124,6 +127,29 @@ export default function GuideCockpitPage() {
           />
         </div>
       </header>
+
+      {lastCheckedInMsg && (
+        <section
+          role="status"
+          aria-live="polite"
+          className="vg-card rounded-3xl p-5 border-emerald-300 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-950/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
+          <div className="flex items-center gap-3.5">
+            <PeakCheckmark size="md" />
+            <div>
+              <p className="text-sm font-extrabold text-[#076846] dark:text-emerald-300">Passenger Checked In</p>
+              <p className="text-xs text-[var(--vg-ink)] mt-0.5">{lastCheckedInMsg}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setLastCheckedInMsg(null)}
+            className="min-h-[44px] px-4 rounded-xl vg-btn-primary text-xs shrink-0 cursor-pointer"
+          >
+            Scan Next Guest
+          </button>
+        </section>
+      )}
 
       <QrCameraScanner
         busy={checkingIn}

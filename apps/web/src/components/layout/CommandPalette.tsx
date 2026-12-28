@@ -52,7 +52,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl rounded-3xl bg-[var(--vg-surface)] border border-[var(--vg-border-strong)] shadow-2xl overflow-hidden"
+        className="vg-modal-enter w-full max-w-xl rounded-3xl bg-[var(--vg-surface)] border border-[var(--vg-border-strong)] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 px-4 py-3 border-b border-[var(--vg-border)]">
