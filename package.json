@@ -11,6 +11,10 @@
     "test": "pnpm --filter @vintago/shared test && pnpm --filter @vintago/api test && pnpm --filter @vintago/web test",
     "db:migrate": "pnpm --filter @vintago/api prisma:migrate",
     "db:seed": "pnpm --filter @vintago/api prisma:seed",
-    "db:generate": "pnpm --filter @vintago/api prisma:generate"
+    "db:generate": "pnpm --filter @vintago/api prisma:generate",
+    "docs:capture": "node scripts/capture-ui-atlas.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
   }
 }

@@ -1,0 +1,972 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>VintaGo Complete Visual UI &amp; UX Atlas</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #2D223B; margin: 0; padding: 0; background: #FFF0F8; font-size: 10px; line-height: 1.42; }
+  .cover { background: linear-gradient(135deg, #433458 0%, #BF1F46 100%); color: #fff; padding: 54px 42px 42px; border-radius: 0 0 24px 24px; margin-bottom: 18px; }
+  .eyebrow { color: #FECB00; font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 8px; }
+  .cover h1 { font-size: 31px; line-height: 1.08; margin: 0 0 10px; font-weight: 900; }
+  .cover p { font-size: 12px; color: #FFF0F8; margin: 0 0 20px; max-width: 740px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .kpi { background: rgba(255,255,255,0.12); border: 1px solid rgba(254,203,0,0.35); border-radius: 12px; padding: 11px; }
+  .kpi .num { font-size: 21px; font-weight: 900; color: #FECB00; }
+  .kpi .lbl { font-size: 9px; color: #FFF0F8; margin-top: 2px; }
+  .wrap { padding: 0 22px 24px; }
+  h2 { font-size: 17px; color: #433458; margin: 12px 0 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.6px; margin-bottom: 14px; background: #fff; border-radius: 10px; overflow: hidden; }
+  th, td { border: 1px solid #FFDEF6; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #433458; font-weight: 800; text-transform: uppercase; font-size: 7.8px; color: #FECB00; }
+  .num-cell { text-align: center; white-space: nowrap; }
+  .page-break { page-break-before: always; }
+  .chapter-banner { background: linear-gradient(90deg, #433458 0%, #6D264C 100%); color: #fff; padding: 16px 20px; border-radius: 14px; margin: 8px 0 14px; }
+  .chapter-banner h2 { color: #FECB00; margin: 0 0 3px; font-size: 18px; }
+  .chapter-banner p { margin: 0; color: #FFF0F8; font-size: 9.8px; }
+  .atlas-card { border: 1px solid #F2C9E5; border-radius: 14px; padding: 12px; margin-bottom: 14px; page-break-inside: avoid; background: #fff; box-shadow: 0 4px 14px rgba(67,52,88,0.06); }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .card-head h3 { margin: 0; font-size: 12.8px; color: #433458; }
+  .route { margin: 2px 0 0; font-size: 8.6px; color: #6E5C82; }
+  .desc { margin: 5px 0 4px; color: #2D223B; font-size: 9.4px; }
+  .ux-note { margin: 0 0 8px; color: #076846; font-size: 8.8px; background: #E3FCEF; border: 1px solid #A7F3D0; border-radius: 8px; padding: 4px 8px; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 7.6px; font-weight: 800; text-transform: uppercase; white-space: nowrap; }
+  .badge-major { background: #FFF0F8; color: #BF1F46; border: 1px solid #F2C9E5; }
+  .badge-minor { background: #FEF3C7; color: #92400E; }
+  .shots-trio { display: grid; grid-template-columns: 2.1fr 0.95fr 0.95fr; gap: 8px; align-items: start; }
+  .shots-pair { display: grid; grid-template-columns: 2.35fr 1fr; gap: 10px; align-items: start; }
+  .shots-mobiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 520px; align-items: start; }
+  .shots-single-desktop { max-width: 820px; }
+  .shots-single-mobile { max-width: 260px; }
+  .shot { background: #fff; border: 1px solid #E9D0E2; border-radius: 8px; overflow: hidden; }
+  .shot-label { background: #FFF0F8; padding: 3px 8px; font-size: 7.6px; font-weight: 800; color: #433458; border-bottom: 1px solid #FFDEF6; }
+  .shot img { width: 100%; height: auto; display: block; max-height: 360px; object-fit: contain; background: #faf5f8; }
+  .desktop-shot img { object-fit: cover; object-position: top; }
+  code { background: #FFF0F8; color: #BF1F46; padding: 1px 4px; border-radius: 4px; font-size: 8.2px; font-weight: 700; }
+</style>
+</head>
+<body>
+  <div class="cover">
+    <p class="eyebrow">VintaGo (Hermosa Tourism System) · Multi-Device Product Reference</p>
+    <h1>VintaGo Visual UI &amp; UX Atlas</h1>
+    <p>Every major feature, route, modal, drawer, dark mode view, Arabic RTL view, QR voucher pass, Merchant Hub, DOT-IX Guide Scanner, and LGU/NCMF Admin Governance Console captured live across Desktop (1440×900), Phone iOS (390×844), and Phone Android (360×800).</p>
+    <div class="kpis">
+      <div class="kpi"><div class="num">37</div><div class="lbl">Feature &amp; Minor UI Views</div></div>
+      <div class="kpi"><div class="num">85</div><div class="lbl">Live Screenshots (D + iOS + Android)</div></div>
+      <div class="kpi"><div class="num">7</div><div class="lbl">Organized Chapters</div></div>
+      <div class="kpi"><div class="num">8fcb6b6</div><div class="lbl">Verified Git Commit</div></div>
+    </div>
+  </div>
+  <div class="wrap">
+    <h2>Table of Contents</h2>
+    <table>
+      <thead><tr><th>Chapter</th><th class="num-cell">Views</th><th>Included Features &amp; UI States</th></tr></thead>
+      <tbody>
+      <tr>
+        <td><strong>Ch 1 · Global Shell, Overlays, Dark Mode &amp; Arabic RTL</strong></td>
+        <td class="num-cell"><strong>6</strong></td>
+        <td>Command Palette (⌘K / Ctrl+K) — Live Search &amp; Quick Jump · Mobile &quot;More&quot; Bottom Sheet Drawer &amp; BIMP-EAGA Controls · Optimistic Favorite Toast + Gold Undo Pill (Clears Glassy Dock) · PWA Install Sheet (iOS Safari Add-to-Home-Screen Guide) · Dark Mode — Tourist Discovery (#150F1E Midnight Canvas) · Arabic RTL Localization (العربية · dir=&quot;rtl&quot;)</td>
+      </tr>
+
+      <tr>
+        <td><strong>Ch 2 · Landing, Auth &amp; Public Discovery</strong></td>
+        <td class="num-cell"><strong>7</strong></td>
+        <td>Editorial Zamboanga Landing Page — Above the Fold · Editorial Landing Page — Feature Pillars &amp; Heritage Showcase · Tourist Discovery Feed — 4-Tier Halal Cards &amp; Filters · Discovery — Live Search Filter (&quot;satti&quot;) · Interactive Full-Viewport Mapbox Explorer · Sign In — Split-Screen Auth + Google OAuth 2.0 PKCE · Create Account — Tourist or Merchant Registration Tab</td>
+      </tr>
+
+      <tr>
+        <td><strong>Ch 3 · Place Detail, Qibla Compass, AI Concierge &amp; Saved Pack</strong></td>
+        <td class="num-cell"><strong>6</strong></td>
+        <td>Place Detail — Baitul Maal Halal Bistro (Menu, Suppliers &amp; Thumb Dock) · Place Detail — Fort Pilar Marian Shrine (Interfaith Heritage) · Qibla Compass &amp; Dynamic MWL Astronomical Prayer Schedule · VintaGo AI Concierge — Prayer-Aligned Halal Trail Result · VintaGo AI Concierge — Christian Pilgrim Persona · Saved Places, 1-Tap Offline Pack &amp; Coast Guard Hotlines</td>
+      </tr>
+
+      <tr>
+        <td><strong>Ch 4 · Tour Packages, Treasury Checkout &amp; Offline QR Vouchers</strong></td>
+        <td class="num-cell"><strong>6</strong></td>
+        <td>Official Tour Packages Catalog, Comparison Matrix &amp; DOT-IX Guides · Package A Detail, Prayer Timeline &amp; Treasury Manual Checkout · My Digital Tour Vouchers Wallet &amp; Guest Link Recovery · Official Digital Boarding Pass (PKG-2026-8849) · Enlarged White-Plate QR Modal (Dark Mode Verified) · Traveler Profile &amp; BIMP-EAGA Preferences</td>
+      </tr>
+
+      <tr>
+        <td><strong>Ch 5 · MSME Halal Self-Declaration &amp; Merchant Partner Hub</strong></td>
+        <td class="num-cell"><strong>5</strong></td>
+        <td>Public MSME Halal Self-Declaration Form (Zero Login) · Approved MSME Single-Use Claim Token Portal · Merchant Hub — Live Open / Jumu'ah Friday Break Controls · Merchant Hub — Signature Menu CRUD, Availability &amp; Inline Delete · Merchant Hub — Halal Supplier Traceability Log</td>
+      </tr>
+
+      <tr>
+        <td><strong>Ch 6 · Accredited DOT-IX Tour Guide Field Cockpit</strong></td>
+        <td class="num-cell"><strong>1</strong></td>
+        <td>DOT-IX Tour Guide Cockpit — Manifest &amp; HMAC QR Scanner</td>
+      </tr>
+
+      <tr>
+        <td><strong>Ch 7 · LGU / DOT-IX / NCMF Admin Governance Command Center</strong></td>
+        <td class="num-cell"><strong>6</strong></td>
+        <td>Admin Overview — Regional KPIs, Recharts Tier Breakdown &amp; Exports · Admin POIs &amp; Statutory RA 9593 Promotion Gate · Admin MSME Halal Approval Queue · Admin Bookings &amp; Manual Treasury Payment Verification · Admin Treasury Receiving Accounts &amp; QR Ph Upload · Admin Governance Audit Log</td>
+      </tr></tbody>
+    </table>
+    
+      <div class="page-break"></div>
+      <div class="chapter-banner">
+        <h2>Ch 1 · Global Shell, Overlays, Dark Mode &amp; Arabic RTL</h2>
+        <p>Cross-device AppShell navigation, ⌘K Command Palette, Mobile More drawer, Undo Toast, Dark Mode, iOS Install Sheet, and Arabic RTL.</p>
+      </div>
+      
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>1. Command Palette (⌘K / Ctrl+K) — Live Search &amp; Quick Jump</h3>
+                <p class="route"><code>/explore (⌘K)</code> · Role: <code>guest</code></p>
+              </div>
+              <span class="badge badge-minor">minor</span>
+            </div>
+            <p class="desc">Global search &amp; quick-jump palette filtering all 29 verified Region IX &amp; BARMM POIs and portal shortcuts.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Supports keyboard ↑/↓/Enter navigation on Desktop and one-tap search trigger in the Mobile capsule header.</p>
+            <div class="shots-pair">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/global-cmdk__desktop.jpg" alt="Command Palette (⌘K / Ctrl+K) — Live Search &amp; Quick Jump — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/global-cmdk__ios.jpg" alt="Command Palette (⌘K / Ctrl+K) — Live Search &amp; Quick Jump — Phone iOS (390×844)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>2. Mobile &quot;More&quot; Bottom Sheet Drawer &amp; BIMP-EAGA Controls</h3>
+                <p class="route"><code>Mobile Dock → More</code> · Role: <code>guest</code></p>
+              </div>
+              <span class="badge badge-minor">minor</span>
+            </div>
+            <p class="desc">Thumb-zone bottom sheet housing Qibla, My Vouchers, Saved, MSME Registration, EN/MY/AR language switcher, PHP/MYR/USD currency, and Dark Mode.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Keeps the floating bottom dock focused on the top 5 high-frequency tourist destinations with ≥48px touch targets.</p>
+            <div class="shots-mobiles">
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/global-mobile-more__ios.jpg" alt="Mobile &quot;More&quot; Bottom Sheet Drawer &amp; BIMP-EAGA Controls — Phone iOS (390×844)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone Android (360×800)</div>
+                <img src="./shots/global-mobile-more__android.jpg" alt="Mobile &quot;More&quot; Bottom Sheet Drawer &amp; BIMP-EAGA Controls — Phone Android (360×800)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>3. Optimistic Favorite Toast + Gold Undo Pill (Clears Glassy Dock)</h3>
+                <p class="route"><code>/explore (Heart Tap)</code> · Role: <code>guest</code></p>
+              </div>
+              <span class="badge badge-minor">minor</span>
+            </div>
+            <p class="desc">Instant optimistic save feedback with one-tap Undo pill rendered cleanly above the floating mobile dock.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Toast z-[45] stays above the bottom dock without ever covering z-50 modals or bottom sheets.</p>
+            <div class="shots-single-mobile">
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/global-toast-undo__ios.jpg" alt="Optimistic Favorite Toast + Gold Undo Pill (Clears Glassy Dock) — Phone iOS (390×844)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>4. PWA Install Sheet (iOS Safari Add-to-Home-Screen Guide)</h3>
+                <p class="route"><code>Mobile Header → Install</code> · Role: <code>guest</code></p>
+              </div>
+              <span class="badge badge-minor">minor</span>
+            </div>
+            <p class="desc">Platform-aware install prompt showing step-by-step Safari Share → Add to Home Screen instructions on iPhone.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Zero App Store friction while giving tourists an offline-capable Home Screen icon.</p>
+            <div class="shots-single-mobile">
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/global-install-sheet__ios.jpg" alt="PWA Install Sheet (iOS Safari Add-to-Home-Screen Guide) — Phone iOS (390×844)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>5. Dark Mode — Tourist Discovery (#150F1E Midnight Canvas)</h3>
+                <p class="route"><code>/explore (Dark Theme)</code> · Role: <code>guest</code></p>
+              </div>
+              <span class="badge badge-major">major</span>
+            </div>
+            <p class="desc">Deep heritage indigo dark mode preserving WCAG AA contrast across Halal badges, ratings, and cards.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> High-contrast crimson/gold accents stay legible in low-light evening dining &amp; mosque visits.</p>
+            <div class="shots-pair">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/global-dark-explore__desktop.jpg" alt="Dark Mode — Tourist Discovery (#150F1E Midnight Canvas) — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/global-dark-explore__ios.jpg" alt="Dark Mode — Tourist Discovery (#150F1E Midnight Canvas) — Phone iOS (390×844)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>6. Arabic RTL Localization (العربية · dir=&quot;rtl&quot;)</h3>
+                <p class="route"><code>/explore (Locale: ar)</code> · Role: <code>guest</code></p>
+              </div>
+              <span class="badge badge-major">major</span>
+            </div>
+            <p class="desc">Full right-to-left Arabic interface tailored for Middle Eastern and Muslim international travelers.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Switches document dir=&quot;rtl&quot; and lang=&quot;ar&quot; live without reload.</p>
+            <div class="shots-pair">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/global-arabic-rtl__desktop.jpg" alt="Arabic RTL Localization (العربية · dir=&quot;rtl&quot;) — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/global-arabic-rtl__ios.jpg" alt="Arabic RTL Localization (العربية · dir=&quot;rtl&quot;) — Phone iOS (390×844)" />
+              </div></div>
+          </div>
+
+      <div class="page-break"></div>
+      <div class="chapter-banner">
+        <h2>Ch 2 · Landing, Auth &amp; Public Discovery</h2>
+        <p>Zero-install Editorial Showcase, Tourist Discovery Grid, 4-tier Halal filters, Mapbox GL Explorer, and Split-Screen Email + Google OAuth.</p>
+      </div>
+      
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>1. Editorial Zamboanga Landing Page — Above the Fold</h3>
+                <p class="route"><code>/</code> · Role: <code>guest</code></p>
+              </div>
+              <span class="badge badge-major">major</span>
+            </div>
+            <p class="desc">Zero-install public showcase featuring authentic Zamboanga photography, regional metrics, and instant entry CTAs.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Auto-redirects signed-in Merchants, Guides, and Admins directly into their operational workspace.</p>
+            <div class="shots-trio">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/pub-landing__desktop.jpg" alt="Editorial Zamboanga Landing Page — Above the Fold — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/pub-landing__ios.jpg" alt="Editorial Zamboanga Landing Page — Above the Fold — Phone iOS (390×844)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone Android (360×800)</div>
+                <img src="./shots/pub-landing__android.jpg" alt="Editorial Zamboanga Landing Page — Above the Fold — Phone Android (360×800)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>2. Editorial Landing Page — Feature Pillars &amp; Heritage Showcase</h3>
+                <p class="route"><code>/ (Scrolled)</code> · Role: <code>guest</code></p>
+              </div>
+              <span class="badge badge-minor">minor</span>
+            </div>
+            <p class="desc">Lower editorial showcase highlighting 4-tier Halal trust, offline Qibla, cashless packages, and MSME onboarding.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Balanced whitespace and photo-first card rhythm on desktop.</p>
+            <div class="shots-single-desktop">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/pub-landing-scroll__desktop.jpg" alt="Editorial Landing Page — Feature Pillars &amp; Heritage Showcase — Desktop (1440×900)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>3. Tourist Discovery Feed — 4-Tier Halal Cards &amp; Filters</h3>
+                <p class="route"><code>/explore</code> · Role: <code>guest</code></p>
+              </div>
+              <span class="badge badge-major">major</span>
+            </div>
+            <p class="desc">PWA start_url directory across all 7 Region IX &amp; BARMM provinces with proximity sorting, 4:3 rounded cards, and WCAG AA Halal badges.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Works identically offline from the cached regional bundle.</p>
+            <div class="shots-trio">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/pub-explore__desktop.jpg" alt="Tourist Discovery Feed — 4-Tier Halal Cards &amp; Filters — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/pub-explore__ios.jpg" alt="Tourist Discovery Feed — 4-Tier Halal Cards &amp; Filters — Phone iOS (390×844)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone Android (360×800)</div>
+                <img src="./shots/pub-explore__android.jpg" alt="Tourist Discovery Feed — 4-Tier Halal Cards &amp; Filters — Phone Android (360×800)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>4. Discovery — Live Search Filter (&quot;satti&quot;)</h3>
+                <p class="route"><code>/explore (Search)</code> · Role: <code>guest</code></p>
+              </div>
+              <span class="badge badge-minor">minor</span>
+            </div>
+            <p class="desc">Instant client-side filtering across cuisine, name, address, and province with live proximity distances.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Shows clear result counts and one-tap Reset Filters when empty.</p>
+            <div class="shots-pair">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/pub-explore-filtered__desktop.jpg" alt="Discovery — Live Search Filter (&quot;satti&quot;) — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/pub-explore-filtered__ios.jpg" alt="Discovery — Live Search Filter (&quot;satti&quot;) — Phone iOS (390×844)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>5. Interactive Full-Viewport Mapbox Explorer</h3>
+                <p class="route"><code>/map</code> · Role: <code>guest</code></p>
+              </div>
+              <span class="badge badge-major">major</span>
+            </div>
+            <p class="desc">Full-viewport geospatial directory with category pills, Halal color-coded markers, and quick-inspect detail card.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Gracefully renders map pins with `mapbox-gl.css` loaded and safe-area controls.</p>
+            <div class="shots-trio">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/pub-map__desktop.jpg" alt="Interactive Full-Viewport Mapbox Explorer — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/pub-map__ios.jpg" alt="Interactive Full-Viewport Mapbox Explorer — Phone iOS (390×844)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone Android (360×800)</div>
+                <img src="./shots/pub-map__android.jpg" alt="Interactive Full-Viewport Mapbox Explorer — Phone Android (360×800)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>6. Sign In — Split-Screen Auth + Google OAuth 2.0 PKCE</h3>
+                <p class="route"><code>/login</code> · Role: <code>guest</code></p>
+              </div>
+              <span class="badge badge-major">major</span>
+            </div>
+            <p class="desc">PaddleBook Pattern A authentication: pinned Zamboanga visual showcase on Desktop, clean mobile canvas with Continue with Google.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Displays explicit iOS Standalone OAuth notice when launched from Home Screen.</p>
+            <div class="shots-trio">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/pub-login__desktop.jpg" alt="Sign In — Split-Screen Auth + Google OAuth 2.0 PKCE — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/pub-login__ios.jpg" alt="Sign In — Split-Screen Auth + Google OAuth 2.0 PKCE — Phone iOS (390×844)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone Android (360×800)</div>
+                <img src="./shots/pub-login__android.jpg" alt="Sign In — Split-Screen Auth + Google OAuth 2.0 PKCE — Phone Android (360×800)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>7. Create Account — Tourist or Merchant Registration Tab</h3>
+                <p class="route"><code>/login (Register Tab)</code> · Role: <code>guest</code></p>
+              </div>
+              <span class="badge badge-minor">minor</span>
+            </div>
+            <p class="desc">Self-service registration allowing travelers or MSME merchants to join with email/password or Google OAuth.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Enforces minimum 8-character password and 16px mobile inputs to prevent iOS zoom.</p>
+            <div class="shots-pair">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/pub-register__desktop.jpg" alt="Create Account — Tourist or Merchant Registration Tab — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/pub-register__ios.jpg" alt="Create Account — Tourist or Merchant Registration Tab — Phone iOS (390×844)" />
+              </div></div>
+          </div>
+
+      <div class="page-break"></div>
+      <div class="chapter-banner">
+        <h2>Ch 3 · Place Detail, Qibla Compass, AI Concierge &amp; Saved Pack</h2>
+        <p>Photo-first POI pages with Menu &amp; Supplier Traceability, Interfaith Shrines, Dynamic MWL Prayers + Qibla Compass, Grounded AI Concierge, and Offline Bundle.</p>
+      </div>
+      
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>1. Place Detail — Baitul Maal Halal Bistro (Menu, Suppliers &amp; Thumb Dock)</h3>
+                <p class="route"><code>/places/poi-bay-tal-mal</code> · Role: <code>guest</code></p>
+              </div>
+              <span class="badge badge-major">major</span>
+            </div>
+            <p class="desc">Photo-first venue detail displaying NCMF verification, wudu amenities, live merchant dishes, Halal meat supplier traceability, and sticky mobile CTA dock.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Sticky bottom dock replaces mobile nav tabs so Directions, Call, Save, and Share sit right in the thumb zone.</p>
+            <div class="shots-trio">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/place-halal-bistro__desktop.jpg" alt="Place Detail — Baitul Maal Halal Bistro (Menu, Suppliers &amp; Thumb Dock) — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/place-halal-bistro__ios.jpg" alt="Place Detail — Baitul Maal Halal Bistro (Menu, Suppliers &amp; Thumb Dock) — Phone iOS (390×844)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone Android (360×800)</div>
+                <img src="./shots/place-halal-bistro__android.jpg" alt="Place Detail — Baitul Maal Halal Bistro (Menu, Suppliers &amp; Thumb Dock) — Phone Android (360×800)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>2. Place Detail — Fort Pilar Marian Shrine (Interfaith Heritage)</h3>
+                <p class="route"><code>/places/poi-fort-pilar-shrine</code> · Role: <code>guest</code></p>
+              </div>
+              <span class="badge badge-major">major</span>
+            </div>
+            <p class="desc">Dedicated Catholic heritage shrine listing with daily Mass schedules, candle devotion details, and DOT-IX tour cross-links.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Honors Zamboanga City's inclusive Muslim-Christian multicultural identity.</p>
+            <div class="shots-pair">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/place-fort-pilar__desktop.jpg" alt="Place Detail — Fort Pilar Marian Shrine (Interfaith Heritage) — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/place-fort-pilar__ios.jpg" alt="Place Detail — Fort Pilar Marian Shrine (Interfaith Heritage) — Phone iOS (390×844)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>3. Qibla Compass &amp; Dynamic MWL Astronomical Prayer Schedule</h3>
+                <p class="route"><code>/qibla</code> · Role: <code>guest</code></p>
+              </div>
+              <span class="badge badge-major">major</span>
+            </div>
+            <p class="desc">Offline-capable solar-declination prayer times, Umm al-Qura Hijri calendar, interactive SVG Qibla dial (291.5° WNW), and nearest mosques.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Includes iOS 13+ &quot;Enable Live Sensor Compass&quot; permission gesture and Android absolute-heading stabilization.</p>
+            <div class="shots-trio">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/tourist-qibla__desktop.jpg" alt="Qibla Compass &amp; Dynamic MWL Astronomical Prayer Schedule — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/tourist-qibla__ios.jpg" alt="Qibla Compass &amp; Dynamic MWL Astronomical Prayer Schedule — Phone iOS (390×844)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone Android (360×800)</div>
+                <img src="./shots/tourist-qibla__android.jpg" alt="Qibla Compass &amp; Dynamic MWL Astronomical Prayer Schedule — Phone Android (360×800)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>4. VintaGo AI Concierge — Prayer-Aligned Halal Trail Result</h3>
+                <p class="route"><code>/concierge</code> · Role: <code>guest</code></p>
+              </div>
+              <span class="badge badge-major">major</span>
+            </div>
+            <p class="desc">Grounded AI travel planner generating clickable verified POI stop cards and DOT-IX package recommendations.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Every stop validates against the PostgreSQL POI catalog and degrades cleanly to offline cached planning.</p>
+            <div class="shots-trio">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/tourist-concierge-halal__desktop.jpg" alt="VintaGo AI Concierge — Prayer-Aligned Halal Trail Result — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/tourist-concierge-halal__ios.jpg" alt="VintaGo AI Concierge — Prayer-Aligned Halal Trail Result — Phone iOS (390×844)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone Android (360×800)</div>
+                <img src="./shots/tourist-concierge-halal__android.jpg" alt="VintaGo AI Concierge — Prayer-Aligned Halal Trail Result — Phone Android (360×800)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>5. VintaGo AI Concierge — Christian Pilgrim Persona</h3>
+                <p class="route"><code>/concierge (Christian Pilgrim)</code> · Role: <code>guest</code></p>
+              </div>
+              <span class="badge badge-minor">minor</span>
+            </div>
+            <p class="desc">Switching traveler persona tailors prompts, Mass schedules, and shrine picks (Fort Pilar Shrine &amp; Metropolitan Cathedral).</p>
+            <p class="ux-note"><strong>UX Reference:</strong> One-tap persona switcher persists in user preferences.</p>
+            <div class="shots-pair">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/tourist-concierge-pilgrim__desktop.jpg" alt="VintaGo AI Concierge — Christian Pilgrim Persona — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/tourist-concierge-pilgrim__ios.jpg" alt="VintaGo AI Concierge — Christian Pilgrim Persona — Phone iOS (390×844)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>6. Saved Places, 1-Tap Offline Pack &amp; Coast Guard Hotlines</h3>
+                <p class="route"><code>/saved</code> · Role: <code>guest</code></p>
+              </div>
+              <span class="badge badge-major">major</span>
+            </div>
+            <p class="desc">Personal shortlist paired with 1-tap offline bundle synchronization and cached DOT-IX / Coast Guard emergency contacts.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Ready for island trips across Sta. Cruz Island, Basilan, Sulu, and Tawi-Tawi.</p>
+            <div class="shots-pair">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/tourist-saved__desktop.jpg" alt="Saved Places, 1-Tap Offline Pack &amp; Coast Guard Hotlines — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/tourist-saved__ios.jpg" alt="Saved Places, 1-Tap Offline Pack &amp; Coast Guard Hotlines — Phone iOS (390×844)" />
+              </div></div>
+          </div>
+
+      <div class="page-break"></div>
+      <div class="chapter-banner">
+        <h2>Ch 4 · Tour Packages, Treasury Checkout &amp; Offline QR Vouchers</h2>
+        <p>Official DOT-IX Packages A/B/C, ₱0-surcharge GCash/Maya/LandBank SOA manual verification, Offline QR Pass Wallet, White-Plate QR Modal, and Traveler Profile.</p>
+      </div>
+      
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>1. Official Tour Packages Catalog, Comparison Matrix &amp; DOT-IX Guides</h3>
+                <p class="route"><code>/packages</code> · Role: <code>guest</code></p>
+              </div>
+              <span class="badge badge-major">major</span>
+            </div>
+            <p class="desc">Side-by-side Package A/B/C catalog with PHP/MYR/USD pricing, prayer-aligned badges, and accredited guide roster.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Highlights ₱0 platform surcharge on manual GCash, Maya, and LandBank SOA settlements.</p>
+            <div class="shots-trio">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/pkg-catalog__desktop.jpg" alt="Official Tour Packages Catalog, Comparison Matrix &amp; DOT-IX Guides — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/pkg-catalog__ios.jpg" alt="Official Tour Packages Catalog, Comparison Matrix &amp; DOT-IX Guides — Phone iOS (390×844)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone Android (360×800)</div>
+                <img src="./shots/pkg-catalog__android.jpg" alt="Official Tour Packages Catalog, Comparison Matrix &amp; DOT-IX Guides — Phone Android (360×800)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>2. Package A Detail, Prayer Timeline &amp; Treasury Manual Checkout</h3>
+                <p class="route"><code>/packages/package_a</code> · Role: <code>guest</code></p>
+              </div>
+              <span class="badge badge-major">major</span>
+            </div>
+            <p class="desc">Full itinerary timeline, official Zamboanga Tourism Treasury GCash/Maya/LandBank details, and receipt upload with live progress bar.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Non-spoofable server pricing; active v1 channels strictly exclude card.</p>
+            <div class="shots-trio">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/pkg-detail-checkout__desktop.jpg" alt="Package A Detail, Prayer Timeline &amp; Treasury Manual Checkout — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/pkg-detail-checkout__ios.jpg" alt="Package A Detail, Prayer Timeline &amp; Treasury Manual Checkout — Phone iOS (390×844)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone Android (360×800)</div>
+                <img src="./shots/pkg-detail-checkout__android.jpg" alt="Package A Detail, Prayer Timeline &amp; Treasury Manual Checkout — Phone Android (360×800)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>3. My Digital Tour Vouchers Wallet &amp; Guest Link Recovery</h3>
+                <p class="route"><code>/passes</code> · Role: <code>tourist</code></p>
+              </div>
+              <span class="badge badge-major">major</span>
+            </div>
+            <p class="desc">Offline-persisted confirmed and pending vouchers synced to the signed-in tourist account plus email magic-link recovery.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Purges user &amp; guest vouchers immediately on sign-out for shared-device safety.</p>
+            <div class="shots-trio">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/passes-wallet__desktop.jpg" alt="My Digital Tour Vouchers Wallet &amp; Guest Link Recovery — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/passes-wallet__ios.jpg" alt="My Digital Tour Vouchers Wallet &amp; Guest Link Recovery — Phone iOS (390×844)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone Android (360×800)</div>
+                <img src="./shots/passes-wallet__android.jpg" alt="My Digital Tour Vouchers Wallet &amp; Guest Link Recovery — Phone Android (360×800)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>4. Official Digital Boarding Pass (PKG-2026-8849)</h3>
+                <p class="route"><code>/passes/PKG-2026-8849</code> · Role: <code>tourist</code></p>
+              </div>
+              <span class="badge badge-major">major</span>
+            </div>
+            <p class="desc">HMAC-SHA256 verified QR voucher with assembly time, assigned DOT-IX guide contact, financial breakdown, and zero on-site cash notice.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Accessible by owner session or reusable guest magic-link capability token.</p>
+            <div class="shots-pair">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/passes-detail__desktop.jpg" alt="Official Digital Boarding Pass (PKG-2026-8849) — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/passes-detail__ios.jpg" alt="Official Digital Boarding Pass (PKG-2026-8849) — Phone iOS (390×844)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>5. Enlarged White-Plate QR Modal (Dark Mode Verified)</h3>
+                <p class="route"><code>/passes/PKG-2026-8849 → Enlarge QR</code> · Role: <code>tourist</code></p>
+              </div>
+              <span class="badge badge-minor">minor</span>
+            </div>
+            <p class="desc">Full-contrast white QR scanning plate rendered cleanly even when Dark Mode is enabled, with px-10 close-button clearance.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Works 100% offline at remote piers and assembly points.</p>
+            <div class="shots-mobiles">
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/passes-qr-modal__ios.jpg" alt="Enlarged White-Plate QR Modal (Dark Mode Verified) — Phone iOS (390×844)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone Android (360×800)</div>
+                <img src="./shots/passes-qr-modal__android.jpg" alt="Enlarged White-Plate QR Modal (Dark Mode Verified) — Phone Android (360×800)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>6. Traveler Profile &amp; BIMP-EAGA Preferences</h3>
+                <p class="route"><code>/profile</code> · Role: <code>tourist</code></p>
+              </div>
+              <span class="badge badge-minor">minor</span>
+            </div>
+            <p class="desc">Account editor for full name, phone, nationality, persona, language (EN/MY/AR), currency (PHP/MYR/USD), and theme.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Hydrates async user profile fields cleanly on direct navigation.</p>
+            <div class="shots-pair">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/tourist-profile__desktop.jpg" alt="Traveler Profile &amp; BIMP-EAGA Preferences — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/tourist-profile__ios.jpg" alt="Traveler Profile &amp; BIMP-EAGA Preferences — Phone iOS (390×844)" />
+              </div></div>
+          </div>
+
+      <div class="page-break"></div>
+      <div class="chapter-banner">
+        <h2>Ch 5 · MSME Halal Self-Declaration &amp; Merchant Partner Hub</h2>
+        <p>Guest-accessible MSME onboarding, single-use claim token flow, and 1:many Merchant Hub with Live Open / Jumu'ah Break toggles, Menu &amp; Supplier CRUD.</p>
+      </div>
+      
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>1. Public MSME Halal Self-Declaration Form (Zero Login)</h3>
+                <p class="route"><code>/msme/register</code> · Role: <code>guest</code></p>
+              </div>
+              <span class="badge badge-major">major</span>
+            </div>
+            <p class="desc">Frictionless digital declaration capturing province, target Halal tier, meat supplier, pork/alcohol-free attestation, and storefront photo.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Enables neighborhood Zamboanga Satti and Tiula Itum eateries to apply in under 3 minutes.</p>
+            <div class="shots-trio">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/msme-register__desktop.jpg" alt="Public MSME Halal Self-Declaration Form (Zero Login) — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/msme-register__ios.jpg" alt="Public MSME Halal Self-Declaration Form (Zero Login) — Phone iOS (390×844)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone Android (360×800)</div>
+                <img src="./shots/msme-register__android.jpg" alt="Public MSME Halal Self-Declaration Form (Zero Login) — Phone Android (360×800)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>2. Approved MSME Single-Use Claim Token Portal</h3>
+                <p class="route"><code>/msme/claim</code> · Role: <code>tourist</code></p>
+              </div>
+              <span class="badge badge-minor">minor</span>
+            </div>
+            <p class="desc">Secure claim screen linking an approved guest MSME POI to the owner's account and upgrading them to Merchant role atomically.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Race-safe single-use token prevents replay or takeover.</p>
+            <div class="shots-pair">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/msme-claim__desktop.jpg" alt="Approved MSME Single-Use Claim Token Portal — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/msme-claim__ios.jpg" alt="Approved MSME Single-Use Claim Token Portal — Phone iOS (390×844)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>3. Merchant Hub — Live Open / Jumu'ah Friday Break Controls</h3>
+                <p class="route"><code>/merchant</code> · Role: <code>merchant</code></p>
+              </div>
+              <span class="badge badge-major">major</span>
+            </div>
+            <p class="desc">1:many establishment cockpit for Baitul Maal Native Halal Bistro with one-tap Open/Closed and Jumu'ah Prayer Break toggles.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Status updates publish immediately to tourist discovery and place detail screens.</p>
+            <div class="shots-trio">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/merchant-overview__desktop.jpg" alt="Merchant Hub — Live Open / Jumu'ah Friday Break Controls — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/merchant-overview__ios.jpg" alt="Merchant Hub — Live Open / Jumu'ah Friday Break Controls — Phone iOS (390×844)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone Android (360×800)</div>
+                <img src="./shots/merchant-overview__android.jpg" alt="Merchant Hub — Live Open / Jumu'ah Friday Break Controls — Phone Android (360×800)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>4. Merchant Hub — Signature Menu CRUD, Availability &amp; Inline Delete</h3>
+                <p class="route"><code>/merchant (Menu Tab)</code> · Role: <code>merchant</code></p>
+              </div>
+              <span class="badge badge-minor">minor</span>
+            </div>
+            <p class="desc">Manage dishes, prices, Available/Sold-Out status, and two-step InlineConfirmDelete without accidental removals.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Menu changes sync straight to the public POI detail page.</p>
+            <div class="shots-pair">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/merchant-menu__desktop.jpg" alt="Merchant Hub — Signature Menu CRUD, Availability &amp; Inline Delete — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/merchant-menu__ios.jpg" alt="Merchant Hub — Signature Menu CRUD, Availability &amp; Inline Delete — Phone iOS (390×844)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>5. Merchant Hub — Halal Supplier Traceability Log</h3>
+                <p class="route"><code>/merchant (Halal Suppliers Tab)</code> · Role: <code>merchant</code></p>
+              </div>
+              <span class="badge badge-minor">minor</span>
+            </div>
+            <p class="desc">Disclose NCMF/NMIS-certified beef and poultry suppliers for transparent Muslim traveler trust.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Displayed publicly in the Place Detail traceability audit block.</p>
+            <div class="shots-pair">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/merchant-suppliers__desktop.jpg" alt="Merchant Hub — Halal Supplier Traceability Log — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/merchant-suppliers__ios.jpg" alt="Merchant Hub — Halal Supplier Traceability Log — Phone iOS (390×844)" />
+              </div></div>
+          </div>
+
+      <div class="page-break"></div>
+      <div class="chapter-banner">
+        <h2>Ch 6 · Accredited DOT-IX Tour Guide Field Cockpit</h2>
+        <p>Assigned passenger manifest, live checked-in headcount progress bar, and HMAC QR Camera Scanner with iOS Safari photo-decode &amp; manual ref fallbacks.</p>
+      </div>
+      
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>1. DOT-IX Tour Guide Cockpit — Manifest &amp; HMAC QR Scanner</h3>
+                <p class="route"><code>/guide</code> · Role: <code>guide</code></p>
+              </div>
+              <span class="badge badge-major">major</span>
+            </div>
+            <p class="desc">Accredited guide manifest with live checked-in pax progress bar, live camera jsQR scanner, iOS Safari photo-capture fallback, and manual ref check-in.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Enforces cryptographic HMAC-SHA256 verification and strict assigned-guide booking scoping.</p>
+            <div class="shots-trio">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/guide-cockpit__desktop.jpg" alt="DOT-IX Tour Guide Cockpit — Manifest &amp; HMAC QR Scanner — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/guide-cockpit__ios.jpg" alt="DOT-IX Tour Guide Cockpit — Manifest &amp; HMAC QR Scanner — Phone iOS (390×844)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone Android (360×800)</div>
+                <img src="./shots/guide-cockpit__android.jpg" alt="DOT-IX Tour Guide Cockpit — Manifest &amp; HMAC QR Scanner — Phone Android (360×800)" />
+              </div></div>
+          </div>
+
+      <div class="page-break"></div>
+      <div class="chapter-banner">
+        <h2>Ch 7 · LGU / DOT-IX / NCMF Admin Governance Command Center</h2>
+        <p>Executive KPIs + Recharts breakdown, Statutory RA 9593 Promotion Gate, MSME Approval Queue, Manual Treasury Proof Verification, Settings, and Audit Logs.</p>
+      </div>
+      
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>1. Admin Overview — Regional KPIs, Recharts Tier Breakdown &amp; Exports</h3>
+                <p class="route"><code>/admin</code> · Role: <code>admin</code></p>
+              </div>
+              <span class="badge badge-major">major</span>
+            </div>
+            <p class="desc">Executive Zamboanga City Tourism &amp; NCMF governance dashboard with live KPI cards, Halal tier chart, and CSV/JSON registry export.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> CSV exports neutralize spreadsheet formula injection cleanly.</p>
+            <div class="shots-trio">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/admin-overview__desktop.jpg" alt="Admin Overview — Regional KPIs, Recharts Tier Breakdown &amp; Exports — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/admin-overview__ios.jpg" alt="Admin Overview — Regional KPIs, Recharts Tier Breakdown &amp; Exports — Phone iOS (390×844)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone Android (360×800)</div>
+                <img src="./shots/admin-overview__android.jpg" alt="Admin Overview — Regional KPIs, Recharts Tier Breakdown &amp; Exports — Phone Android (360×800)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>2. Admin POIs &amp; Statutory RA 9593 Promotion Gate</h3>
+                <p class="route"><code>/admin (POIs &amp; RA 9593)</code> · Role: <code>admin</code></p>
+              </div>
+              <span class="badge badge-major">major</span>
+            </div>
+            <p class="desc">Full active/inactive registry with inline RA 9593 promotion modal requiring DOT Accreditation or Mayor's Permit before featuring any POI.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Programmatic HTTP 422 gate blocks non-compliant promotion attempts.</p>
+            <div class="shots-pair">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/admin-ra9593__desktop.jpg" alt="Admin POIs &amp; Statutory RA 9593 Promotion Gate — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/admin-ra9593__ios.jpg" alt="Admin POIs &amp; Statutory RA 9593 Promotion Gate — Phone iOS (390×844)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>3. Admin MSME Halal Approval Queue</h3>
+                <p class="route"><code>/admin (MSME Queue)</code> · Role: <code>admin</code></p>
+              </div>
+              <span class="badge badge-major">major</span>
+            </div>
+            <p class="desc">Review incoming MSME Halal self-declarations; one-click approval auto-publishes a verified POI, issues a cert, and reveals a one-time claim token.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Rejecting a previously approved app automatically deactivates its POI and revokes the claim token.</p>
+            <div class="shots-pair">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/admin-msme__desktop.jpg" alt="Admin MSME Halal Approval Queue — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/admin-msme__ios.jpg" alt="Admin MSME Halal Approval Queue — Phone iOS (390×844)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>4. Admin Bookings &amp; Manual Treasury Payment Verification</h3>
+                <p class="route"><code>/admin (Bookings Tab)</code> · Role: <code>admin</code></p>
+              </div>
+              <span class="badge badge-major">major</span>
+            </div>
+            <p class="desc">Inspect private GCash/Maya/LandBank receipt images (JWT+RBAC gated) and approve payment to issue signed QR vouchers.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Guards against rejecting already-paid bookings.</p>
+            <div class="shots-pair">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/admin-bookings__desktop.jpg" alt="Admin Bookings &amp; Manual Treasury Payment Verification — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/admin-bookings__ios.jpg" alt="Admin Bookings &amp; Manual Treasury Payment Verification — Phone iOS (390×844)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>5. Admin Treasury Receiving Accounts &amp; QR Ph Upload</h3>
+                <p class="route"><code>/admin (Treasury Tab)</code> · Role: <code>admin</code></p>
+              </div>
+              <span class="badge badge-minor">minor</span>
+            </div>
+            <p class="desc">Live configuration of official GCash, Maya, LandBank SOA details, hotline, and QR Ph image shown on tourist checkout pages.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Stored in the PlatformSetting singleton with immediate propagation.</p>
+            <div class="shots-pair">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/admin-treasury__desktop.jpg" alt="Admin Treasury Receiving Accounts &amp; QR Ph Upload — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/admin-treasury__ios.jpg" alt="Admin Treasury Receiving Accounts &amp; QR Ph Upload — Phone iOS (390×844)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>6. Admin Governance Audit Log</h3>
+                <p class="route"><code>/admin (Audit Log Tab)</code> · Role: <code>admin</code></p>
+              </div>
+              <span class="badge badge-minor">minor</span>
+            </div>
+            <p class="desc">Chronological accountability ledger of POI creation, RA 9593 promotions, MSME approvals, Treasury verifications, and Guide QR check-ins.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Supports LGU and DOT Region IX institutional compliance reviews.</p>
+            <div class="shots-pair">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/admin-audit__desktop.jpg" alt="Admin Governance Audit Log — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/admin-audit__ios.jpg" alt="Admin Governance Audit Log — Phone iOS (390×844)" />
+              </div></div>
+          </div>
+  </div>
+</body>
+</html>

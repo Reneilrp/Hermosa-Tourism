@@ -15,10 +15,10 @@
   --vg-indigo-dark: #2D223B;
   --vg-gold: #FECB00;
   --vg-aqua: #69EBFE;
-  --vg-tier1: #0B875B;
-  --vg-tier2: #2B8A3E;
+  --vg-tier1: #076846;
+  --vg-tier2: #1F6B2E;
   --vg-tier3: #BF1F46;
-  --vg-tier4: #0284C7;
+  --vg-tier4: #0369A1;
 }
 
 .dark {
@@ -59,27 +59,29 @@ textarea {
   }
 }
 
-.vg-input {
-  width: 100%;
-  border-radius: 0.875rem;
-  border: 1px solid var(--vg-border-strong);
-  background-color: var(--vg-input-bg);
-  color: var(--vg-ink);
-  padding: 0.7rem 0.9rem;
-  min-height: 44px;
-  outline: none;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
-}
+@layer components {
+  .vg-input {
+    width: 100%;
+    border-radius: 0.875rem;
+    border: 1px solid var(--vg-border-strong);
+    background-color: var(--vg-input-bg);
+    color: var(--vg-ink);
+    padding: 0.7rem 0.9rem;
+    min-height: 44px;
+    outline: none;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
 
-.vg-input:focus {
-  border-color: var(--vg-crimson);
-  box-shadow: 0 0 0 3px rgba(191, 31, 70, 0.16);
-}
+  .vg-input:focus {
+    border-color: var(--vg-crimson);
+    box-shadow: 0 0 0 3px rgba(191, 31, 70, 0.16);
+  }
 
-.vg-card {
-  background-color: var(--vg-surface);
-  border: 1px solid var(--vg-border);
-  box-shadow: 0 8px 26px -12px rgba(67, 52, 88, 0.16);
+  .vg-card {
+    background-color: var(--vg-surface);
+    border: 1px solid var(--vg-border);
+    box-shadow: 0 8px 26px -12px rgba(67, 52, 88, 0.16);
+  }
 }
 
 .pb-safe-bottom {
@@ -116,14 +118,12 @@ textarea {
 @keyframes vg-reveal {
   from {
     opacity: 0;
-    transform: translateY(4px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
 .vg-reveal {
-  animation: vg-reveal 160ms ease-out both;
+  animation: vg-reveal 160ms ease-out;
 }

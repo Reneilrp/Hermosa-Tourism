@@ -1,0 +1,914 @@
+{
+  "generatedAt": "2026-12-28",
+  "commit": "8fcb6b6",
+  "totalViews": 37,
+  "totalShots": 85,
+  "chapters": [
+    {
+      "id": "ch1",
+      "title": "Ch 1 · Global Shell, Overlays, Dark Mode & Arabic RTL",
+      "subtitle": "Cross-device AppShell navigation, ⌘K Command Palette, Mobile More drawer, Undo Toast, Dark Mode, iOS Install Sheet, and Arabic RTL."
+    },
+    {
+      "id": "ch2",
+      "title": "Ch 2 · Landing, Auth & Public Discovery",
+      "subtitle": "Zero-install Editorial Showcase, Tourist Discovery Grid, 4-tier Halal filters, Mapbox GL Explorer, and Split-Screen Email + Google OAuth."
+    },
+    {
+      "id": "ch3",
+      "title": "Ch 3 · Place Detail, Qibla Compass, AI Concierge & Saved Pack",
+      "subtitle": "Photo-first POI pages with Menu & Supplier Traceability, Interfaith Shrines, Dynamic MWL Prayers + Qibla Compass, Grounded AI Concierge, and Offline Bundle."
+    },
+    {
+      "id": "ch4",
+      "title": "Ch 4 · Tour Packages, Treasury Checkout & Offline QR Vouchers",
+      "subtitle": "Official DOT-IX Packages A/B/C, ₱0-surcharge GCash/Maya/LandBank SOA manual verification, Offline QR Pass Wallet, White-Plate QR Modal, and Traveler Profile."
+    },
+    {
+      "id": "ch5",
+      "title": "Ch 5 · MSME Halal Self-Declaration & Merchant Partner Hub",
+      "subtitle": "Guest-accessible MSME onboarding, single-use claim token flow, and 1:many Merchant Hub with Live Open / Jumu'ah Break toggles, Menu & Supplier CRUD."
+    },
+    {
+      "id": "ch6",
+      "title": "Ch 6 · Accredited DOT-IX Tour Guide Field Cockpit",
+      "subtitle": "Assigned passenger manifest, live checked-in headcount progress bar, and HMAC QR Camera Scanner with iOS Safari photo-decode & manual ref fallbacks."
+    },
+    {
+      "id": "ch7",
+      "title": "Ch 7 · LGU / DOT-IX / NCMF Admin Governance Command Center",
+      "subtitle": "Executive KPIs + Recharts breakdown, Statutory RA 9593 Promotion Gate, MSME Approval Queue, Manual Treasury Proof Verification, Settings, and Audit Logs."
+    }
+  ],
+  "views": [
+    {
+      "id": "global-cmdk",
+      "chapter": "ch1",
+      "kind": "minor",
+      "title": "Command Palette (⌘K / Ctrl+K) — Live Search & Quick Jump",
+      "route": "/explore (⌘K)",
+      "role": "guest",
+      "what": "Global search & quick-jump palette filtering all 29 verified Region IX & BARMM POIs and portal shortcuts.",
+      "uxNote": "Supports keyboard ↑/↓/Enter navigation on Desktop and one-tap search trigger in the Mobile capsule header.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "global-cmdk__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "global-cmdk__ios.jpg"
+        }
+      ]
+    },
+    {
+      "id": "global-mobile-more",
+      "chapter": "ch1",
+      "kind": "minor",
+      "title": "Mobile \"More\" Bottom Sheet Drawer & BIMP-EAGA Controls",
+      "route": "Mobile Dock → More",
+      "role": "guest",
+      "what": "Thumb-zone bottom sheet housing Qibla, My Vouchers, Saved, MSME Registration, EN/MY/AR language switcher, PHP/MYR/USD currency, and Dark Mode.",
+      "uxNote": "Keeps the floating bottom dock focused on the top 5 high-frequency tourist destinations with ≥48px touch targets.",
+      "shots": [
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "global-mobile-more__ios.jpg"
+        },
+        {
+          "device": "android",
+          "label": "Phone Android (360×800)",
+          "file": "global-mobile-more__android.jpg"
+        }
+      ]
+    },
+    {
+      "id": "global-toast-undo",
+      "chapter": "ch1",
+      "kind": "minor",
+      "title": "Optimistic Favorite Toast + Gold Undo Pill (Clears Glassy Dock)",
+      "route": "/explore (Heart Tap)",
+      "role": "guest",
+      "what": "Instant optimistic save feedback with one-tap Undo pill rendered cleanly above the floating mobile dock.",
+      "uxNote": "Toast z-[45] stays above the bottom dock without ever covering z-50 modals or bottom sheets.",
+      "shots": [
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "global-toast-undo__ios.jpg"
+        }
+      ]
+    },
+    {
+      "id": "global-install-sheet",
+      "chapter": "ch1",
+      "kind": "minor",
+      "title": "PWA Install Sheet (iOS Safari Add-to-Home-Screen Guide)",
+      "route": "Mobile Header → Install",
+      "role": "guest",
+      "what": "Platform-aware install prompt showing step-by-step Safari Share → Add to Home Screen instructions on iPhone.",
+      "uxNote": "Zero App Store friction while giving tourists an offline-capable Home Screen icon.",
+      "shots": [
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "global-install-sheet__ios.jpg"
+        }
+      ]
+    },
+    {
+      "id": "global-dark-explore",
+      "chapter": "ch1",
+      "kind": "major",
+      "title": "Dark Mode — Tourist Discovery (#150F1E Midnight Canvas)",
+      "route": "/explore (Dark Theme)",
+      "role": "guest",
+      "what": "Deep heritage indigo dark mode preserving WCAG AA contrast across Halal badges, ratings, and cards.",
+      "uxNote": "High-contrast crimson/gold accents stay legible in low-light evening dining & mosque visits.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "global-dark-explore__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "global-dark-explore__ios.jpg"
+        }
+      ]
+    },
+    {
+      "id": "global-arabic-rtl",
+      "chapter": "ch1",
+      "kind": "major",
+      "title": "Arabic RTL Localization (العربية · dir=\"rtl\")",
+      "route": "/explore (Locale: ar)",
+      "role": "guest",
+      "what": "Full right-to-left Arabic interface tailored for Middle Eastern and Muslim international travelers.",
+      "uxNote": "Switches document dir=\"rtl\" and lang=\"ar\" live without reload.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "global-arabic-rtl__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "global-arabic-rtl__ios.jpg"
+        }
+      ]
+    },
+    {
+      "id": "pub-landing",
+      "chapter": "ch2",
+      "kind": "major",
+      "title": "Editorial Zamboanga Landing Page — Above the Fold",
+      "route": "/",
+      "role": "guest",
+      "what": "Zero-install public showcase featuring authentic Zamboanga photography, regional metrics, and instant entry CTAs.",
+      "uxNote": "Auto-redirects signed-in Merchants, Guides, and Admins directly into their operational workspace.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "pub-landing__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "pub-landing__ios.jpg"
+        },
+        {
+          "device": "android",
+          "label": "Phone Android (360×800)",
+          "file": "pub-landing__android.jpg"
+        }
+      ]
+    },
+    {
+      "id": "pub-landing-scroll",
+      "chapter": "ch2",
+      "kind": "minor",
+      "title": "Editorial Landing Page — Feature Pillars & Heritage Showcase",
+      "route": "/ (Scrolled)",
+      "role": "guest",
+      "what": "Lower editorial showcase highlighting 4-tier Halal trust, offline Qibla, cashless packages, and MSME onboarding.",
+      "uxNote": "Balanced whitespace and photo-first card rhythm on desktop.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "pub-landing-scroll__desktop.jpg"
+        }
+      ]
+    },
+    {
+      "id": "pub-explore",
+      "chapter": "ch2",
+      "kind": "major",
+      "title": "Tourist Discovery Feed — 4-Tier Halal Cards & Filters",
+      "route": "/explore",
+      "role": "guest",
+      "what": "PWA start_url directory across all 7 Region IX & BARMM provinces with proximity sorting, 4:3 rounded cards, and WCAG AA Halal badges.",
+      "uxNote": "Works identically offline from the cached regional bundle.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "pub-explore__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "pub-explore__ios.jpg"
+        },
+        {
+          "device": "android",
+          "label": "Phone Android (360×800)",
+          "file": "pub-explore__android.jpg"
+        }
+      ]
+    },
+    {
+      "id": "pub-explore-filtered",
+      "chapter": "ch2",
+      "kind": "minor",
+      "title": "Discovery — Live Search Filter (\"satti\")",
+      "route": "/explore (Search)",
+      "role": "guest",
+      "what": "Instant client-side filtering across cuisine, name, address, and province with live proximity distances.",
+      "uxNote": "Shows clear result counts and one-tap Reset Filters when empty.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "pub-explore-filtered__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "pub-explore-filtered__ios.jpg"
+        }
+      ]
+    },
+    {
+      "id": "pub-map",
+      "chapter": "ch2",
+      "kind": "major",
+      "title": "Interactive Full-Viewport Mapbox Explorer",
+      "route": "/map",
+      "role": "guest",
+      "what": "Full-viewport geospatial directory with category pills, Halal color-coded markers, and quick-inspect detail card.",
+      "uxNote": "Gracefully renders map pins with `mapbox-gl.css` loaded and safe-area controls.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "pub-map__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "pub-map__ios.jpg"
+        },
+        {
+          "device": "android",
+          "label": "Phone Android (360×800)",
+          "file": "pub-map__android.jpg"
+        }
+      ]
+    },
+    {
+      "id": "pub-login",
+      "chapter": "ch2",
+      "kind": "major",
+      "title": "Sign In — Split-Screen Auth + Google OAuth 2.0 PKCE",
+      "route": "/login",
+      "role": "guest",
+      "what": "PaddleBook Pattern A authentication: pinned Zamboanga visual showcase on Desktop, clean mobile canvas with Continue with Google.",
+      "uxNote": "Displays explicit iOS Standalone OAuth notice when launched from Home Screen.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "pub-login__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "pub-login__ios.jpg"
+        },
+        {
+          "device": "android",
+          "label": "Phone Android (360×800)",
+          "file": "pub-login__android.jpg"
+        }
+      ]
+    },
+    {
+      "id": "pub-register",
+      "chapter": "ch2",
+      "kind": "minor",
+      "title": "Create Account — Tourist or Merchant Registration Tab",
+      "route": "/login (Register Tab)",
+      "role": "guest",
+      "what": "Self-service registration allowing travelers or MSME merchants to join with email/password or Google OAuth.",
+      "uxNote": "Enforces minimum 8-character password and 16px mobile inputs to prevent iOS zoom.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "pub-register__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "pub-register__ios.jpg"
+        }
+      ]
+    },
+    {
+      "id": "place-halal-bistro",
+      "chapter": "ch3",
+      "kind": "major",
+      "title": "Place Detail — Baitul Maal Halal Bistro (Menu, Suppliers & Thumb Dock)",
+      "route": "/places/poi-bay-tal-mal",
+      "role": "guest",
+      "what": "Photo-first venue detail displaying NCMF verification, wudu amenities, live merchant dishes, Halal meat supplier traceability, and sticky mobile CTA dock.",
+      "uxNote": "Sticky bottom dock replaces mobile nav tabs so Directions, Call, Save, and Share sit right in the thumb zone.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "place-halal-bistro__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "place-halal-bistro__ios.jpg"
+        },
+        {
+          "device": "android",
+          "label": "Phone Android (360×800)",
+          "file": "place-halal-bistro__android.jpg"
+        }
+      ]
+    },
+    {
+      "id": "place-fort-pilar",
+      "chapter": "ch3",
+      "kind": "major",
+      "title": "Place Detail — Fort Pilar Marian Shrine (Interfaith Heritage)",
+      "route": "/places/poi-fort-pilar-shrine",
+      "role": "guest",
+      "what": "Dedicated Catholic heritage shrine listing with daily Mass schedules, candle devotion details, and DOT-IX tour cross-links.",
+      "uxNote": "Honors Zamboanga City's inclusive Muslim-Christian multicultural identity.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "place-fort-pilar__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "place-fort-pilar__ios.jpg"
+        }
+      ]
+    },
+    {
+      "id": "tourist-qibla",
+      "chapter": "ch3",
+      "kind": "major",
+      "title": "Qibla Compass & Dynamic MWL Astronomical Prayer Schedule",
+      "route": "/qibla",
+      "role": "guest",
+      "what": "Offline-capable solar-declination prayer times, Umm al-Qura Hijri calendar, interactive SVG Qibla dial (291.5° WNW), and nearest mosques.",
+      "uxNote": "Includes iOS 13+ \"Enable Live Sensor Compass\" permission gesture and Android absolute-heading stabilization.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "tourist-qibla__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "tourist-qibla__ios.jpg"
+        },
+        {
+          "device": "android",
+          "label": "Phone Android (360×800)",
+          "file": "tourist-qibla__android.jpg"
+        }
+      ]
+    },
+    {
+      "id": "tourist-concierge-halal",
+      "chapter": "ch3",
+      "kind": "major",
+      "title": "VintaGo AI Concierge — Prayer-Aligned Halal Trail Result",
+      "route": "/concierge",
+      "role": "guest",
+      "what": "Grounded AI travel planner generating clickable verified POI stop cards and DOT-IX package recommendations.",
+      "uxNote": "Every stop validates against the PostgreSQL POI catalog and degrades cleanly to offline cached planning.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "tourist-concierge-halal__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "tourist-concierge-halal__ios.jpg"
+        },
+        {
+          "device": "android",
+          "label": "Phone Android (360×800)",
+          "file": "tourist-concierge-halal__android.jpg"
+        }
+      ]
+    },
+    {
+      "id": "tourist-concierge-pilgrim",
+      "chapter": "ch3",
+      "kind": "minor",
+      "title": "VintaGo AI Concierge — Christian Pilgrim Persona",
+      "route": "/concierge (Christian Pilgrim)",
+      "role": "guest",
+      "what": "Switching traveler persona tailors prompts, Mass schedules, and shrine picks (Fort Pilar Shrine & Metropolitan Cathedral).",
+      "uxNote": "One-tap persona switcher persists in user preferences.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "tourist-concierge-pilgrim__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "tourist-concierge-pilgrim__ios.jpg"
+        }
+      ]
+    },
+    {
+      "id": "tourist-saved",
+      "chapter": "ch3",
+      "kind": "major",
+      "title": "Saved Places, 1-Tap Offline Pack & Coast Guard Hotlines",
+      "route": "/saved",
+      "role": "guest",
+      "what": "Personal shortlist paired with 1-tap offline bundle synchronization and cached DOT-IX / Coast Guard emergency contacts.",
+      "uxNote": "Ready for island trips across Sta. Cruz Island, Basilan, Sulu, and Tawi-Tawi.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "tourist-saved__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "tourist-saved__ios.jpg"
+        }
+      ]
+    },
+    {
+      "id": "pkg-catalog",
+      "chapter": "ch4",
+      "kind": "major",
+      "title": "Official Tour Packages Catalog, Comparison Matrix & DOT-IX Guides",
+      "route": "/packages",
+      "role": "guest",
+      "what": "Side-by-side Package A/B/C catalog with PHP/MYR/USD pricing, prayer-aligned badges, and accredited guide roster.",
+      "uxNote": "Highlights ₱0 platform surcharge on manual GCash, Maya, and LandBank SOA settlements.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "pkg-catalog__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "pkg-catalog__ios.jpg"
+        },
+        {
+          "device": "android",
+          "label": "Phone Android (360×800)",
+          "file": "pkg-catalog__android.jpg"
+        }
+      ]
+    },
+    {
+      "id": "pkg-detail-checkout",
+      "chapter": "ch4",
+      "kind": "major",
+      "title": "Package A Detail, Prayer Timeline & Treasury Manual Checkout",
+      "route": "/packages/package_a",
+      "role": "guest",
+      "what": "Full itinerary timeline, official Zamboanga Tourism Treasury GCash/Maya/LandBank details, and receipt upload with live progress bar.",
+      "uxNote": "Non-spoofable server pricing; active v1 channels strictly exclude card.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "pkg-detail-checkout__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "pkg-detail-checkout__ios.jpg"
+        },
+        {
+          "device": "android",
+          "label": "Phone Android (360×800)",
+          "file": "pkg-detail-checkout__android.jpg"
+        }
+      ]
+    },
+    {
+      "id": "passes-wallet",
+      "chapter": "ch4",
+      "kind": "major",
+      "title": "My Digital Tour Vouchers Wallet & Guest Link Recovery",
+      "route": "/passes",
+      "role": "tourist",
+      "what": "Offline-persisted confirmed and pending vouchers synced to the signed-in tourist account plus email magic-link recovery.",
+      "uxNote": "Purges user & guest vouchers immediately on sign-out for shared-device safety.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "passes-wallet__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "passes-wallet__ios.jpg"
+        },
+        {
+          "device": "android",
+          "label": "Phone Android (360×800)",
+          "file": "passes-wallet__android.jpg"
+        }
+      ]
+    },
+    {
+      "id": "passes-detail",
+      "chapter": "ch4",
+      "kind": "major",
+      "title": "Official Digital Boarding Pass (PKG-2026-8849)",
+      "route": "/passes/PKG-2026-8849",
+      "role": "tourist",
+      "what": "HMAC-SHA256 verified QR voucher with assembly time, assigned DOT-IX guide contact, financial breakdown, and zero on-site cash notice.",
+      "uxNote": "Accessible by owner session or reusable guest magic-link capability token.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "passes-detail__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "passes-detail__ios.jpg"
+        }
+      ]
+    },
+    {
+      "id": "passes-qr-modal",
+      "chapter": "ch4",
+      "kind": "minor",
+      "title": "Enlarged White-Plate QR Modal (Dark Mode Verified)",
+      "route": "/passes/PKG-2026-8849 → Enlarge QR",
+      "role": "tourist",
+      "what": "Full-contrast white QR scanning plate rendered cleanly even when Dark Mode is enabled, with px-10 close-button clearance.",
+      "uxNote": "Works 100% offline at remote piers and assembly points.",
+      "shots": [
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "passes-qr-modal__ios.jpg"
+        },
+        {
+          "device": "android",
+          "label": "Phone Android (360×800)",
+          "file": "passes-qr-modal__android.jpg"
+        }
+      ]
+    },
+    {
+      "id": "tourist-profile",
+      "chapter": "ch4",
+      "kind": "minor",
+      "title": "Traveler Profile & BIMP-EAGA Preferences",
+      "route": "/profile",
+      "role": "tourist",
+      "what": "Account editor for full name, phone, nationality, persona, language (EN/MY/AR), currency (PHP/MYR/USD), and theme.",
+      "uxNote": "Hydrates async user profile fields cleanly on direct navigation.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "tourist-profile__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "tourist-profile__ios.jpg"
+        }
+      ]
+    },
+    {
+      "id": "msme-register",
+      "chapter": "ch5",
+      "kind": "major",
+      "title": "Public MSME Halal Self-Declaration Form (Zero Login)",
+      "route": "/msme/register",
+      "role": "guest",
+      "what": "Frictionless digital declaration capturing province, target Halal tier, meat supplier, pork/alcohol-free attestation, and storefront photo.",
+      "uxNote": "Enables neighborhood Zamboanga Satti and Tiula Itum eateries to apply in under 3 minutes.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "msme-register__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "msme-register__ios.jpg"
+        },
+        {
+          "device": "android",
+          "label": "Phone Android (360×800)",
+          "file": "msme-register__android.jpg"
+        }
+      ]
+    },
+    {
+      "id": "msme-claim",
+      "chapter": "ch5",
+      "kind": "minor",
+      "title": "Approved MSME Single-Use Claim Token Portal",
+      "route": "/msme/claim",
+      "role": "tourist",
+      "what": "Secure claim screen linking an approved guest MSME POI to the owner's account and upgrading them to Merchant role atomically.",
+      "uxNote": "Race-safe single-use token prevents replay or takeover.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "msme-claim__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "msme-claim__ios.jpg"
+        }
+      ]
+    },
+    {
+      "id": "merchant-overview",
+      "chapter": "ch5",
+      "kind": "major",
+      "title": "Merchant Hub — Live Open / Jumu'ah Friday Break Controls",
+      "route": "/merchant",
+      "role": "merchant",
+      "what": "1:many establishment cockpit for Baitul Maal Native Halal Bistro with one-tap Open/Closed and Jumu'ah Prayer Break toggles.",
+      "uxNote": "Status updates publish immediately to tourist discovery and place detail screens.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "merchant-overview__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "merchant-overview__ios.jpg"
+        },
+        {
+          "device": "android",
+          "label": "Phone Android (360×800)",
+          "file": "merchant-overview__android.jpg"
+        }
+      ]
+    },
+    {
+      "id": "merchant-menu",
+      "chapter": "ch5",
+      "kind": "minor",
+      "title": "Merchant Hub — Signature Menu CRUD, Availability & Inline Delete",
+      "route": "/merchant (Menu Tab)",
+      "role": "merchant",
+      "what": "Manage dishes, prices, Available/Sold-Out status, and two-step InlineConfirmDelete without accidental removals.",
+      "uxNote": "Menu changes sync straight to the public POI detail page.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "merchant-menu__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "merchant-menu__ios.jpg"
+        }
+      ]
+    },
+    {
+      "id": "merchant-suppliers",
+      "chapter": "ch5",
+      "kind": "minor",
+      "title": "Merchant Hub — Halal Supplier Traceability Log",
+      "route": "/merchant (Halal Suppliers Tab)",
+      "role": "merchant",
+      "what": "Disclose NCMF/NMIS-certified beef and poultry suppliers for transparent Muslim traveler trust.",
+      "uxNote": "Displayed publicly in the Place Detail traceability audit block.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "merchant-suppliers__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "merchant-suppliers__ios.jpg"
+        }
+      ]
+    },
+    {
+      "id": "guide-cockpit",
+      "chapter": "ch6",
+      "kind": "major",
+      "title": "DOT-IX Tour Guide Cockpit — Manifest & HMAC QR Scanner",
+      "route": "/guide",
+      "role": "guide",
+      "what": "Accredited guide manifest with live checked-in pax progress bar, live camera jsQR scanner, iOS Safari photo-capture fallback, and manual ref check-in.",
+      "uxNote": "Enforces cryptographic HMAC-SHA256 verification and strict assigned-guide booking scoping.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "guide-cockpit__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "guide-cockpit__ios.jpg"
+        },
+        {
+          "device": "android",
+          "label": "Phone Android (360×800)",
+          "file": "guide-cockpit__android.jpg"
+        }
+      ]
+    },
+    {
+      "id": "admin-overview",
+      "chapter": "ch7",
+      "kind": "major",
+      "title": "Admin Overview — Regional KPIs, Recharts Tier Breakdown & Exports",
+      "route": "/admin",
+      "role": "admin",
+      "what": "Executive Zamboanga City Tourism & NCMF governance dashboard with live KPI cards, Halal tier chart, and CSV/JSON registry export.",
+      "uxNote": "CSV exports neutralize spreadsheet formula injection cleanly.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "admin-overview__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "admin-overview__ios.jpg"
+        },
+        {
+          "device": "android",
+          "label": "Phone Android (360×800)",
+          "file": "admin-overview__android.jpg"
+        }
+      ]
+    },
+    {
+      "id": "admin-ra9593",
+      "chapter": "ch7",
+      "kind": "major",
+      "title": "Admin POIs & Statutory RA 9593 Promotion Gate",
+      "route": "/admin (POIs & RA 9593)",
+      "role": "admin",
+      "what": "Full active/inactive registry with inline RA 9593 promotion modal requiring DOT Accreditation or Mayor's Permit before featuring any POI.",
+      "uxNote": "Programmatic HTTP 422 gate blocks non-compliant promotion attempts.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "admin-ra9593__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "admin-ra9593__ios.jpg"
+        }
+      ]
+    },
+    {
+      "id": "admin-msme",
+      "chapter": "ch7",
+      "kind": "major",
+      "title": "Admin MSME Halal Approval Queue",
+      "route": "/admin (MSME Queue)",
+      "role": "admin",
+      "what": "Review incoming MSME Halal self-declarations; one-click approval auto-publishes a verified POI, issues a cert, and reveals a one-time claim token.",
+      "uxNote": "Rejecting a previously approved app automatically deactivates its POI and revokes the claim token.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "admin-msme__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "admin-msme__ios.jpg"
+        }
+      ]
+    },
+    {
+      "id": "admin-bookings",
+      "chapter": "ch7",
+      "kind": "major",
+      "title": "Admin Bookings & Manual Treasury Payment Verification",
+      "route": "/admin (Bookings Tab)",
+      "role": "admin",
+      "what": "Inspect private GCash/Maya/LandBank receipt images (JWT+RBAC gated) and approve payment to issue signed QR vouchers.",
+      "uxNote": "Guards against rejecting already-paid bookings.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "admin-bookings__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "admin-bookings__ios.jpg"
+        }
+      ]
+    },
+    {
+      "id": "admin-treasury",
+      "chapter": "ch7",
+      "kind": "minor",
+      "title": "Admin Treasury Receiving Accounts & QR Ph Upload",
+      "route": "/admin (Treasury Tab)",
+      "role": "admin",
+      "what": "Live configuration of official GCash, Maya, LandBank SOA details, hotline, and QR Ph image shown on tourist checkout pages.",
+      "uxNote": "Stored in the PlatformSetting singleton with immediate propagation.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "admin-treasury__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "admin-treasury__ios.jpg"
+        }
+      ]
+    },
+    {
+      "id": "admin-audit",
+      "chapter": "ch7",
+      "kind": "minor",
+      "title": "Admin Governance Audit Log",
+      "route": "/admin (Audit Log Tab)",
+      "role": "admin",
+      "what": "Chronological accountability ledger of POI creation, RA 9593 promotions, MSME approvals, Treasury verifications, and Guide QR check-ins.",
+      "uxNote": "Supports LGU and DOT Region IX institutional compliance reviews.",
+      "shots": [
+        {
+          "device": "desktop",
+          "label": "Desktop (1440×900)",
+          "file": "admin-audit__desktop.jpg"
+        },
+        {
+          "device": "ios",
+          "label": "Phone iOS (390×844)",
+          "file": "admin-audit__ios.jpg"
+        }
+      ]
+    }
+  ]
+}

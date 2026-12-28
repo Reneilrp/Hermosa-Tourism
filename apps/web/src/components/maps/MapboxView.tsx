@@ -23,6 +23,7 @@ export function MapboxView({
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<unknown>(null);
   const markersRef = useRef<Array<{ remove: () => void }>>([]);
+  const [mapReady, setMapReady] = useState(false);
   const [mapFailed, setMapFailed] = useState(false);
 
   const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN?.trim() || '';
@@ -54,6 +55,7 @@ export function MapboxView({
         map.addControl(new mapboxgl.NavigationControl({ showCompass: true }), 'bottom-right');
         mapInstance = map;
         mapRef.current = map;
+        setMapReady(true);
       })
       .catch(() => {
         if (!cancelled) setMapFailed(true);
@@ -61,6 +63,7 @@ export function MapboxView({
 
     return () => {
       cancelled = true;
+      setMapReady(false);
       markersRef.current.forEach((m) => m.remove());
       markersRef.current = [];
       mapInstance?.remove();
@@ -72,7 +75,7 @@ export function MapboxView({
     const map = mapRef.current as {
       flyTo: (opts: { center: [number, number]; zoom: number }) => void;
     } | null;
-    if (!map || !mapboxToken) return;
+    if (!mapReady || !map || !mapboxToken) return;
 
     let active = true;
     import('mapbox-gl')
@@ -115,7 +118,7 @@ export function MapboxView({
     return () => {
       active = false;
     };
-  }, [pois, mapboxToken, onSelectPoi]);
+  }, [mapReady, pois, mapboxToken, onSelectPoi]);
 
   const handleRecenter = () => {
     const map = mapRef.current as { flyTo?: (opts: { center: [number, number]; zoom: number }) => void } | null;
