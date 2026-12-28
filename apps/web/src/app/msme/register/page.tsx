@@ -181,7 +181,7 @@ export default function MsmeRegisterPage() {
           {[
             { label: '1. Business Details', done: goalProgress.segments[0] },
             { label: '2. Halal Attestation', done: goalProgress.segments[1] },
-            { label: '3. Storefront Photo', done: goalProgress.segments[2] },
+            { label: '3. Photo', done: goalProgress.segments[2] },
           ].map((seg) => (
             <div key={seg.label} className="space-y-1">
               <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">

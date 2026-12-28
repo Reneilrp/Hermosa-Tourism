@@ -26,7 +26,7 @@ import {
   X,
 } from 'lucide-react';
 import { clearAuthSession } from '@/lib/api';
-import { t, type LocaleCode } from '@/lib/i18n';
+import { t, translatePrayerName, type LocaleCode } from '@/lib/i18n';
 import { triggerHaptic, usePlatform } from '@/lib/platform';
 import { useModalBackButton } from '@/lib/useModalBackButton';
 import { BrandWordmark } from './BrandWordmark';
@@ -202,7 +202,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               title="Dynamic MWL Prayer Times & Qibla Compass"
             >
               <Moon className="w-3 h-3 text-[#076846] dark:text-emerald-400" />
-              <span>{prayers.nextPrayer.name}</span>
+              <span>{translatePrayerName(locale, prayers.nextPrayer.name)}</span>
               <span className="text-[var(--vg-ink-muted)] tabular-nums">{prayers.nextPrayer.time}</span>
             </Link>
 
@@ -271,7 +271,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               className="inline-flex items-center gap-1 rounded-full bg-[var(--vg-surface-tint)] border border-[var(--vg-border)] text-[var(--vg-ink)] px-2.5 py-1.5 text-[11px] font-bold min-h-[36px]"
             >
               <Moon className="w-3 h-3 text-[#076846] dark:text-emerald-400" />
-              <span>{prayers.nextPrayer.name}</span>
+              <span>{translatePrayerName(locale, prayers.nextPrayer.name)}</span>
               <span className="text-[var(--vg-ink-muted)] tabular-nums">{prayers.nextPrayer.time}</span>
             </Link>
 
@@ -322,7 +322,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   href={item.href}
                   onClick={() => triggerHaptic(8)}
                   className={`flex flex-col items-center justify-center gap-0.5 min-h-[48px] rounded-full transition-transform active:scale-95 ${
-                    active ? 'text-[#BE123C] dark:text-[#FECB00] font-extrabold' : 'text-[var(--vg-ink-muted)] font-semibold'
+                    active ? 'text-[#BE123C] dark:text-[#FB7185] font-extrabold' : 'text-[var(--vg-ink-muted)] font-semibold'
                   }`}
                 >
                   <Icon className="w-5 h-5" />

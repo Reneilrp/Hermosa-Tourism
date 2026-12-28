@@ -307,7 +307,7 @@ export default function PlaceDetailPage() {
           </button>
           <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3 text-white">
             <div className="min-w-0">
-              <p className="text-xs font-bold text-amber-300 drop-shadow-xs">
+              <p className="text-xs font-bold drop-shadow-xs" style={{ color: 'rgba(255, 255, 255, 0.92)' }}>
                 {formatPoiLocation(poi.cityMunicipality, poi.province, poi.region)}
               </p>
               <h1 className="text-2xl sm:text-3xl font-extrabold leading-tight drop-shadow-xs">{poi.name}</h1>

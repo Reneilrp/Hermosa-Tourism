@@ -24,6 +24,14 @@ export const TRANSLATIONS: Record<LocaleCode, Record<string, string>> = {
     tier2: 'Muslim-Owned',
     tier3: 'Halal Options',
     tier4: 'Seafood / Heritage',
+    tier1Compact: 'NCMF Certified',
+    tier2Compact: 'Muslim-Owned',
+    tier3Compact: 'Halal-Friendly',
+    tier4Compact: 'Heritage',
+    dotLgu: 'DOT/LGU',
+    interfaithShrine: 'Interfaith Shrine',
+    culturalHeritage: 'Cultural Heritage',
+    free: 'Free',
     allProvinces: 'All 7 Provinces',
     allRegions: 'All Regions',
     allTiers: 'All Tiers',
@@ -65,6 +73,14 @@ export const TRANSLATIONS: Record<LocaleCode, Record<string, string>> = {
     tier2: 'Milik Muslim',
     tier3: 'Pilihan Halal',
     tier4: 'Makanan Laut / Warisan',
+    tier1Compact: 'Disahkan NCMF',
+    tier2Compact: 'Milik Muslim',
+    tier3Compact: 'Mesra Halal',
+    tier4Compact: 'Warisan',
+    dotLgu: 'DOT/LGU',
+    interfaithShrine: 'Tapak Antara Agama',
+    culturalHeritage: 'Warisan Budaya',
+    free: 'Percuma',
     allProvinces: 'Semua 7 Wilayah',
     allRegions: 'Semua Kawasan',
     allTiers: 'Semua Tahap',
@@ -106,6 +122,14 @@ export const TRANSLATIONS: Record<LocaleCode, Record<string, string>> = {
     tier2: 'ملكية إسلامية',
     tier3: 'خيارات حلال',
     tier4: 'مأكولات بحرية / تراث',
+    tier1Compact: 'معتمد حلال',
+    tier2Compact: 'ملكية إسلامية',
+    tier3Compact: 'خيارات حلال',
+    tier4Compact: 'تراث',
+    dotLgu: 'معتمد رسمياً',
+    interfaithShrine: 'معلم ديني',
+    culturalHeritage: 'تراث ثقافي',
+    free: 'مجاني',
     allProvinces: 'جميع المقاطعات السبع',
     allRegions: 'جميع المناطق',
     allTiers: 'جميع المستويات',
@@ -132,4 +156,42 @@ export function getLocaleDir(locale: LocaleCode): 'ltr' | 'rtl' {
 
 export function t(locale: LocaleCode, key: string): string {
   return TRANSLATIONS[locale]?.[key] ?? TRANSLATIONS.en[key] ?? key;
+}
+
+const PRAYER_NAMES: Record<LocaleCode, Record<string, string>> = {
+  en: {
+    Fajr: 'Fajr',
+    Sunrise: 'Sunrise',
+    Dhuhr: 'Dhuhr',
+    Asr: 'Asr',
+    Maghrib: 'Maghrib',
+    Isha: 'Isha',
+  },
+  ms: {
+    Fajr: 'Subuh',
+    Sunrise: 'Syuruk',
+    Dhuhr: 'Zohor',
+    Asr: 'Asar',
+    Maghrib: 'Maghrib',
+    Isha: 'Isyak',
+  },
+  ar: {
+    Fajr: 'الفجر',
+    Sunrise: 'الشروق',
+    Dhuhr: 'الظهر',
+    Asr: 'العصر',
+    Maghrib: 'المغرب',
+    Isha: 'العشاء',
+  },
+};
+
+export function translatePrayerName(locale: LocaleCode, name: string): string {
+  return PRAYER_NAMES[locale]?.[name] ?? name;
+}
+
+export function translatePriceRange(locale: LocaleCode, priceRange: string): string {
+  if (priceRange.trim().toLowerCase() === 'free') {
+    return t(locale, 'free');
+  }
+  return priceRange;
 }

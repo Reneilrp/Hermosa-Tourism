@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Heart, Map as MapIcon, MapPin, Search, ShieldCheck, SlidersHorizontal, Star, X } from 'lucide-react';
 import { PROVINCES } from '@vintago/shared';
 import { apiFetch, resolveAssetUrl } from '@/lib/api';
-import { t } from '@/lib/i18n';
+import { t, translatePriceRange } from '@/lib/i18n';
 import type { OfflinePoiSummary } from '@/lib/offlineSync';
 import { OptimisticToggleGuard } from '@/lib/optimisticToggle';
 import { useModalBackButton } from '@/lib/useModalBackButton';
@@ -274,7 +274,7 @@ export default function ExplorePage() {
                     <HalalBadge tier={poi.tier} category={poi.category} compact />
                     {poi.ra9593Compliant && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-slate-900/90 text-amber-300 px-2.5 py-0.5 text-[10px] font-extrabold">
-                        <ShieldCheck className="w-3 h-3" /> DOT/LGU
+                        <ShieldCheck className="w-3 h-3" /> {t(locale, 'dotLgu')}
                       </span>
                     )}
                   </div>
@@ -303,7 +303,9 @@ export default function ExplorePage() {
                       <MapPin className="w-3.5 h-3.5 shrink-0" />
                       {poi.address}
                     </span>
-                    <span className="font-extrabold shrink-0 text-[var(--vg-ink)]">{poi.priceRange}</span>
+                    <span className="font-extrabold shrink-0 text-[var(--vg-ink)]">
+                      {translatePriceRange(locale, poi.priceRange)}
+                    </span>
                   </div>
                 </Link>
               </article>

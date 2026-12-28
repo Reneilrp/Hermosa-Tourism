@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { t, translatePrayerName, translatePriceRange } from '../i18n';
 import {
   computeMsmeGoalProgress,
   formatAuditActionMeta,
@@ -116,5 +117,15 @@ describe('Interactive UI & Component Specification Helpers', () => {
     expect(getReceiptUploadStageLabel(20)).toBe('Uploading image…');
     expect(getReceiptUploadStageLabel(82)).toBe('Checking file format…');
     expect(getReceiptUploadStageLabel(100)).toBe('Attached to booking ref');
+  });
+
+  it('translates residual Arabic RTL prayer names, Free price tag, and DOT/LGU & Halal badge labels', () => {
+    expect(translatePrayerName('ar', 'Fajr')).toBe('الفجر');
+    expect(translatePrayerName('ar', 'Maghrib')).toBe('المغرب');
+    expect(translatePrayerName('en', 'Fajr')).toBe('Fajr');
+    expect(translatePriceRange('ar', 'Free')).toBe('مجاني');
+    expect(translatePriceRange('ar', '₱₱')).toBe('₱₱');
+    expect(t('ar', 'dotLgu')).toBe('معتمد رسمياً');
+    expect(t('ar', 'tier1Compact')).toBe('معتمد حلال');
   });
 });
