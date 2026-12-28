@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import {
   ArrowLeftRight,
   Compass,
@@ -82,7 +83,8 @@ const QUICK_PROMPTS: Record<TravelerPersona, string[]> = {
   ],
 };
 
-export default function ConciergePage() {
+function ConciergePageInner() {
+  const searchParams = useSearchParams();
   const { user, persona, setPersona, isOnline, offlineBundle, favoriteIds, setFavoriteIds } = usePreferences();
   const { pushToast } = useToast();
   const [prompt, setPrompt] = useState('');
@@ -91,6 +93,7 @@ export default function ConciergePage() {
   const [halalStrict, setHalalStrict] = useState(persona === 'halal_tourist');
   const [loading, setLoading] = useState(false);
   const [turns, setTurns] = useState<ConciergeTurn[]>([]);
+  const autoSubmittedPromptRef = useRef<string | null>(null);
 
   const handleSwapStop = (turnId: string, stopIndex: number) => {
     const catalog = offlineBundle?.pois ?? [];
@@ -202,6 +205,16 @@ export default function ConciergePage() {
       setLoading(false);
     }
   };
+
+  // Auto-run prompt passed via /concierge?prompt=... from Home Hub AI Banner
+  useEffect(() => {
+    const incoming = searchParams.get('prompt')?.trim();
+    if (!incoming || incoming.length < 2) return;
+    if (autoSubmittedPromptRef.current === incoming) return;
+    autoSubmittedPromptRef.current = incoming;
+    void submitPrompt(incoming);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-4 vg-reveal">
@@ -432,5 +445,20 @@ export default function ConciergePage() {
         ))}
       </div>
     </div>
+  );
+}
+
+export default function ConciergePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="max-w-4xl mx-auto px-4 py-6 space-y-4">
+          <div className="h-10 w-64 rounded-2xl vg-skeleton" />
+          <div className="h-12 w-full rounded-xl vg-skeleton" />
+        </div>
+      }
+    >
+      <ConciergePageInner />
+    </Suspense>
   );
 }

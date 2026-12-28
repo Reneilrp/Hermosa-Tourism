@@ -51,10 +51,10 @@
     <h1>VintaGo Visual UI &amp; UX Atlas</h1>
     <p>Every major feature, route, modal, drawer, dark mode view, Arabic RTL view, QR voucher pass, Merchant Hub, DOT-IX Guide Scanner, and LGU/NCMF Admin Governance Console captured live across Desktop (1440×900), Phone iOS (390×844), and Phone Android (360×800).</p>
     <div class="kpis">
-      <div class="kpi"><div class="num">37</div><div class="lbl">Feature &amp; Minor UI Views</div></div>
-      <div class="kpi"><div class="num">85</div><div class="lbl">Live Screenshots (D + iOS + Android)</div></div>
+      <div class="kpi"><div class="num">39</div><div class="lbl">Feature &amp; Minor UI Views</div></div>
+      <div class="kpi"><div class="num">88</div><div class="lbl">Live Screenshots (D + iOS + Android)</div></div>
       <div class="kpi"><div class="num">7</div><div class="lbl">Organized Chapters</div></div>
-      <div class="kpi"><div class="num">e5cb36c</div><div class="lbl">Verified Git Commit</div></div>
+      <div class="kpi"><div class="num">49c56f9</div><div class="lbl">Verified Git Commit</div></div>
     </div>
   </div>
   <div class="wrap">
@@ -70,8 +70,8 @@
 
       <tr>
         <td><strong>Ch 2 · Landing, Auth &amp; Public Discovery</strong></td>
-        <td class="num-cell"><strong>7</strong></td>
-        <td>Editorial Zamboanga Landing Page — Above the Fold · Editorial Landing Page — Feature Pillars &amp; Heritage Showcase · Tourist Discovery Feed — 4-Tier Halal Cards &amp; Filters · Discovery — Live Search Filter (&quot;satti&quot;) · Interactive Full-Viewport Mapbox Explorer · Sign In — Split-Screen Auth + Google OAuth 2.0 PKCE · Create Account — Tourist or Merchant Registration Tab</td>
+        <td class="num-cell"><strong>9</strong></td>
+        <td>Editorial Zamboanga Landing Page — Above the Fold · Editorial Landing Page — Feature Pillars &amp; Heritage Showcase · Home Hub — 6-Tile Quick Grid, Province Switcher &amp; Curated Shelves · Home Hub (Signed-In Tourist) — Floating Active QR Pass Strip · Dedicated Category View — Mosques &amp; Prayer Spaces · Discovery — Live Search Filter (&quot;satti&quot;) · Interactive Full-Viewport Mapbox Explorer · Sign In — Split-Screen Auth + Google OAuth 2.0 PKCE · Create Account — Tourist or Merchant Registration Tab</td>
       </tr>
 
       <tr>
@@ -280,32 +280,70 @@
           <div class="atlas-card">
             <div class="card-head">
               <div>
-                <h3>3. Tourist Discovery Feed — 4-Tier Halal Cards &amp; Filters</h3>
+                <h3>3. Home Hub — 6-Tile Quick Grid, Province Switcher &amp; Curated Shelves</h3>
                 <p class="route"><code>/explore</code> · Role: <code>guest</code></p>
               </div>
               <span class="badge badge-major">major</span>
             </div>
-            <p class="desc">PWA start_url directory across all 7 Region IX &amp; BARMM provinces with proximity sorting, 4:3 rounded cards, and WCAG AA Halal badges.</p>
-            <p class="ux-note"><strong>UX Reference:</strong> Works identically offline from the cached regional bundle.</p>
+            <p class="desc">GCash/Grab-style PWA start_url Home Hub with Province switcher, 1-tap Open Now toggle, 6-tile quick-category grid, 4 horizontal snap-scroll shelves, and mid-feed AI Concierge banner.</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Cuts scrolling friction for returning tourists while staying 100% offline-capable from the cached regional bundle.</p>
             <div class="shots-trio">
               <div class="shot desktop-shot">
                 <div class="shot-label">Desktop (1440×900)</div>
-                <img src="./shots/pub-explore__desktop.jpg" alt="Tourist Discovery Feed — 4-Tier Halal Cards &amp; Filters — Desktop (1440×900)" />
+                <img src="./shots/pub-explore__desktop.jpg" alt="Home Hub — 6-Tile Quick Grid, Province Switcher &amp; Curated Shelves — Desktop (1440×900)" />
               </div>
               <div class="shot mobile-shot">
                 <div class="shot-label">Phone iOS (390×844)</div>
-                <img src="./shots/pub-explore__ios.jpg" alt="Tourist Discovery Feed — 4-Tier Halal Cards &amp; Filters — Phone iOS (390×844)" />
+                <img src="./shots/pub-explore__ios.jpg" alt="Home Hub — 6-Tile Quick Grid, Province Switcher &amp; Curated Shelves — Phone iOS (390×844)" />
               </div>
               <div class="shot mobile-shot">
                 <div class="shot-label">Phone Android (360×800)</div>
-                <img src="./shots/pub-explore__android.jpg" alt="Tourist Discovery Feed — 4-Tier Halal Cards &amp; Filters — Phone Android (360×800)" />
+                <img src="./shots/pub-explore__android.jpg" alt="Home Hub — 6-Tile Quick Grid, Province Switcher &amp; Curated Shelves — Phone Android (360×800)" />
               </div></div>
           </div>
 
           <div class="atlas-card">
             <div class="card-head">
               <div>
-                <h3>4. Discovery — Live Search Filter (&quot;satti&quot;)</h3>
+                <h3>4. Home Hub (Signed-In Tourist) — Floating Active QR Pass Strip</h3>
+                <p class="route"><code>/explore (Confirmed Booking)</code> · Role: <code>tourist</code></p>
+              </div>
+              <span class="badge badge-minor">minor</span>
+            </div>
+            <p class="desc">Surfaces a high-contrast Confirmed QR Pass strip right above the 6-tile grid when the tourist has an upcoming paid voucher (PKG-2026-8849).</p>
+            <p class="ux-note"><strong>UX Reference:</strong> Mirrors Grab/airline trip strips so active vouchers are 1 tap away.</p>
+            <div class="shots-single-mobile">
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/pub-explore-active-pass__ios.jpg" alt="Home Hub (Signed-In Tourist) — Floating Active QR Pass Strip — Phone iOS (390×844)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>5. Dedicated Category View — Mosques &amp; Prayer Spaces</h3>
+                <p class="route"><code>/explore?category=mosques</code> · Role: <code>guest</code></p>
+              </div>
+              <span class="badge badge-minor">minor</span>
+            </div>
+            <p class="desc">Focused vertical directory with ← Home return button, live next prayer time subtitle, and mosque-specific filter chips (Nearest, Wudu &amp; Female Hall, Air-Cooled).</p>
+            <p class="ux-note"><strong>UX Reference:</strong> URL-param driven so browser Back, deep links, and offline navigation work cleanly.</p>
+            <div class="shots-pair">
+              <div class="shot desktop-shot">
+                <div class="shot-label">Desktop (1440×900)</div>
+                <img src="./shots/pub-explore-mosques__desktop.jpg" alt="Dedicated Category View — Mosques &amp; Prayer Spaces — Desktop (1440×900)" />
+              </div>
+              <div class="shot mobile-shot">
+                <div class="shot-label">Phone iOS (390×844)</div>
+                <img src="./shots/pub-explore-mosques__ios.jpg" alt="Dedicated Category View — Mosques &amp; Prayer Spaces — Phone iOS (390×844)" />
+              </div></div>
+          </div>
+
+          <div class="atlas-card">
+            <div class="card-head">
+              <div>
+                <h3>6. Discovery — Live Search Filter (&quot;satti&quot;)</h3>
                 <p class="route"><code>/explore (Search)</code> · Role: <code>guest</code></p>
               </div>
               <span class="badge badge-minor">minor</span>
@@ -326,7 +364,7 @@
           <div class="atlas-card">
             <div class="card-head">
               <div>
-                <h3>5. Interactive Full-Viewport Mapbox Explorer</h3>
+                <h3>7. Interactive Full-Viewport Mapbox Explorer</h3>
                 <p class="route"><code>/map</code> · Role: <code>guest</code></p>
               </div>
               <span class="badge badge-major">major</span>
@@ -351,7 +389,7 @@
           <div class="atlas-card">
             <div class="card-head">
               <div>
-                <h3>6. Sign In — Split-Screen Auth + Google OAuth 2.0 PKCE</h3>
+                <h3>8. Sign In — Split-Screen Auth + Google OAuth 2.0 PKCE</h3>
                 <p class="route"><code>/login</code> · Role: <code>guest</code></p>
               </div>
               <span class="badge badge-major">major</span>
@@ -376,7 +414,7 @@
           <div class="atlas-card">
             <div class="card-head">
               <div>
-                <h3>7. Create Account — Tourist or Merchant Registration Tab</h3>
+                <h3>9. Create Account — Tourist or Merchant Registration Tab</h3>
                 <p class="route"><code>/login (Register Tab)</code> · Role: <code>guest</code></p>
               </div>
               <span class="badge badge-minor">minor</span>

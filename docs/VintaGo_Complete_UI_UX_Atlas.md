@@ -1,8 +1,8 @@
 # VintaGo (Hermosa Tourism System) — Complete Visual UI & UX Atlas
 
 > **Generated:** 2026-12-28  
-> **Branch / Commit:** `e5cb36c`  
-> **Coverage:** **37** Major & Minor UI Views · **85** Live Screenshots across Desktop (`1440×900`), Phone iOS (`390×844`), and Phone Android (`360×800`)  
+> **Branch / Commit:** `49c56f9`  
+> **Coverage:** **39** Major & Minor UI Views · **88** Live Screenshots across Desktop (`1440×900`), Phone iOS (`390×844`), and Phone Android (`360×800`)  
 > **Regenerate After Any UI Change:** Run `pnpm docs:capture`
 
 ## Chapters
@@ -10,7 +10,7 @@
 | Chapter | UI Views | Scope |
 | :--- | :-: | :--- |
 | **Ch 1 · Global Shell, Overlays, Dark Mode & Arabic RTL** | 6 | Command Palette (⌘K / Ctrl+K), Mobile "More" Bottom Sheet Drawer & BIMP-EAGA Controls, Optimistic Favorite Toast + Gold Undo Pill (Clears Glassy Dock), PWA Install Sheet (iOS Safari Add-to-Home-Screen Guide)… |
-| **Ch 2 · Landing, Auth & Public Discovery** | 7 | Editorial Zamboanga Landing Page, Editorial Landing Page, Tourist Discovery Feed, Discovery… |
+| **Ch 2 · Landing, Auth & Public Discovery** | 9 | Editorial Zamboanga Landing Page, Editorial Landing Page, Home Hub, Home Hub (Signed-In Tourist)… |
 | **Ch 3 · Place Detail, Qibla Compass, AI Concierge & Saved Pack** | 6 | Place Detail, Place Detail, Qibla Compass & Dynamic MWL Astronomical Prayer Schedule, VintaGo AI Concierge… |
 | **Ch 4 · Tour Packages, Treasury Checkout & Offline QR Vouchers** | 6 | Official Tour Packages Catalog, Comparison Matrix & DOT-IX Guides, Package A Detail, Prayer Timeline & Treasury Manual Checkout, My Digital Tour Vouchers Wallet & Guest Link Recovery, Official Digital Boarding Pass (PKG-2026-8849)… |
 | **Ch 5 · MSME Halal Self-Declaration & Merchant Partner Hub** | 5 | Public MSME Halal Self-Declaration Form (Zero Login), Approved MSME Single-Use Claim Token Portal, Merchant Hub, Merchant Hub… |
@@ -107,18 +107,38 @@
 
 ![Desktop (1440×900)](./ui-ux-atlas/shots/pub-landing-scroll__desktop.jpg)
 
-### 3. Tourist Discovery Feed — 4-Tier Halal Cards & Filters
+### 3. Home Hub — 6-Tile Quick Grid, Province Switcher & Curated Shelves
 
 - **Route / Trigger:** `/explore`
 - **Role Context:** `guest`
-- **What it does:** PWA start_url directory across all 7 Region IX & BARMM provinces with proximity sorting, 4:3 rounded cards, and WCAG AA Halal badges.
-- **UX Reference Note:** Works identically offline from the cached regional bundle.
+- **What it does:** GCash/Grab-style PWA start_url Home Hub with Province switcher, 1-tap Open Now toggle, 6-tile quick-category grid, 4 horizontal snap-scroll shelves, and mid-feed AI Concierge banner.
+- **UX Reference Note:** Cuts scrolling friction for returning tourists while staying 100% offline-capable from the cached regional bundle.
 
 | Desktop (1440×900) | Phone iOS (390×844) | Phone Android (360×800) |
 | :---: | :---: | :---: |
 | ![Desktop (1440×900)](./ui-ux-atlas/shots/pub-explore__desktop.jpg) | ![Phone iOS (390×844)](./ui-ux-atlas/shots/pub-explore__ios.jpg) | ![Phone Android (360×800)](./ui-ux-atlas/shots/pub-explore__android.jpg) |
 
-### 4. Discovery — Live Search Filter ("satti")
+### 4. Home Hub (Signed-In Tourist) — Floating Active QR Pass Strip
+
+- **Route / Trigger:** `/explore (Confirmed Booking)`
+- **Role Context:** `tourist`
+- **What it does:** Surfaces a high-contrast Confirmed QR Pass strip right above the 6-tile grid when the tourist has an upcoming paid voucher (PKG-2026-8849).
+- **UX Reference Note:** Mirrors Grab/airline trip strips so active vouchers are 1 tap away.
+
+![Phone iOS (390×844)](./ui-ux-atlas/shots/pub-explore-active-pass__ios.jpg)
+
+### 5. Dedicated Category View — Mosques & Prayer Spaces
+
+- **Route / Trigger:** `/explore?category=mosques`
+- **Role Context:** `guest`
+- **What it does:** Focused vertical directory with ← Home return button, live next prayer time subtitle, and mosque-specific filter chips (Nearest, Wudu & Female Hall, Air-Cooled).
+- **UX Reference Note:** URL-param driven so browser Back, deep links, and offline navigation work cleanly.
+
+| Desktop (1440×900) | Phone iOS (390×844) |
+| :---: | :---: |
+| ![Desktop (1440×900)](./ui-ux-atlas/shots/pub-explore-mosques__desktop.jpg) | ![Phone iOS (390×844)](./ui-ux-atlas/shots/pub-explore-mosques__ios.jpg) |
+
+### 6. Discovery — Live Search Filter ("satti")
 
 - **Route / Trigger:** `/explore (Search)`
 - **Role Context:** `guest`
@@ -129,7 +149,7 @@
 | :---: | :---: |
 | ![Desktop (1440×900)](./ui-ux-atlas/shots/pub-explore-filtered__desktop.jpg) | ![Phone iOS (390×844)](./ui-ux-atlas/shots/pub-explore-filtered__ios.jpg) |
 
-### 5. Interactive Full-Viewport Mapbox Explorer
+### 7. Interactive Full-Viewport Mapbox Explorer
 
 - **Route / Trigger:** `/map`
 - **Role Context:** `guest`
@@ -140,7 +160,7 @@
 | :---: | :---: | :---: |
 | ![Desktop (1440×900)](./ui-ux-atlas/shots/pub-map__desktop.jpg) | ![Phone iOS (390×844)](./ui-ux-atlas/shots/pub-map__ios.jpg) | ![Phone Android (360×800)](./ui-ux-atlas/shots/pub-map__android.jpg) |
 
-### 6. Sign In — Split-Screen Auth + Google OAuth 2.0 PKCE
+### 8. Sign In — Split-Screen Auth + Google OAuth 2.0 PKCE
 
 - **Route / Trigger:** `/login`
 - **Role Context:** `guest`
@@ -151,7 +171,7 @@
 | :---: | :---: | :---: |
 | ![Desktop (1440×900)](./ui-ux-atlas/shots/pub-login__desktop.jpg) | ![Phone iOS (390×844)](./ui-ux-atlas/shots/pub-login__ios.jpg) | ![Phone Android (360×800)](./ui-ux-atlas/shots/pub-login__android.jpg) |
 
-### 7. Create Account — Tourist or Merchant Registration Tab
+### 9. Create Account — Tourist or Merchant Registration Tab
 
 - **Route / Trigger:** `/login (Register Tab)`
 - **Role Context:** `guest`

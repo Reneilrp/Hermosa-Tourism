@@ -8,6 +8,7 @@ import {
   Compass,
   Download,
   Heart,
+  Home,
   LayoutDashboard,
   LogIn,
   LogOut,
@@ -109,7 +110,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           : null;
 
   const desktopLinks = [
-    { href: '/explore', label: t(locale, 'explore'), icon: Compass },
+    { href: '/explore', label: t(locale, 'home'), icon: Home },
     { href: '/map', label: t(locale, 'map'), icon: MapIcon },
     { href: '/packages', label: t(locale, 'packages'), icon: Ticket },
     { href: '/qibla', label: t(locale, 'qibla'), icon: Compass },
@@ -119,14 +120,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const mobileTabs = isAdminArea
     ? [
         { href: '/admin', label: 'Command', icon: LayoutDashboard },
-        { href: '/explore', label: 'Tourist', icon: Compass },
+        { href: '/explore', label: 'Tourist', icon: Home },
         { href: '/map', label: 'Map', icon: MapIcon },
         { href: '/packages', label: 'Tours', icon: Ticket },
       ]
     : isMerchantArea
       ? [
           { href: '/merchant', label: 'Hub', icon: Store },
-          { href: '/explore', label: 'Directory', icon: Compass },
+          { href: '/explore', label: 'Home', icon: Home },
           { href: '/map', label: 'Map', icon: MapIcon },
           { href: '/qibla', label: 'Prayers', icon: Moon },
         ]
@@ -135,10 +136,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             { href: '/guide', label: 'Cockpit', icon: QrCode },
             { href: '/map', label: 'Map', icon: MapIcon },
             { href: '/qibla', label: 'Prayers', icon: Moon },
-            { href: '/explore', label: 'Places', icon: Compass },
+            { href: '/explore', label: 'Home', icon: Home },
           ]
         : [
-            { href: '/explore', label: t(locale, 'explore'), icon: Compass },
+            { href: '/explore', label: t(locale, 'home'), icon: Home },
             { href: '/map', label: t(locale, 'map'), icon: MapIcon },
             { href: '/packages', label: t(locale, 'packages'), icon: Ticket },
             { href: '/concierge', label: t(locale, 'concierge'), icon: Sparkles },

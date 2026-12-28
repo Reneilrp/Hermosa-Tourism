@@ -6,8 +6,8 @@
   "description": "Zero-install Halal dining, mosque navigation, Qibla compass, RA 9593 accredited tours, and AI concierge for Zamboanga Peninsula & BARMM.",
   "start_url": "/explore",
   "display": "standalone",
-  "background_color": "#FFF0F8",
-  "theme_color": "#BF1F46",
+  "background_color": "#F8F9FA",
+  "theme_color": "#BE123C",
   "icons": [
     {
       "src": "/icon-192.png",
