@@ -1,0 +1,16 @@
+{
+  "name": "vintago-hermosa-tourism",
+  "version": "2.0.0",
+  "private": true,
+  "packageManager": "pnpm@10.29.3",
+  "scripts": {
+    "dev:api": "pnpm --filter @vintago/api dev",
+    "dev:web": "pnpm --filter @vintago/web dev",
+    "build": "pnpm --filter @vintago/shared build && pnpm --filter @vintago/api build && pnpm --filter @vintago/web build",
+    "typecheck": "pnpm --filter @vintago/shared typecheck && pnpm --filter @vintago/api typecheck && pnpm --filter @vintago/web typecheck",
+    "test": "pnpm --filter @vintago/shared test && pnpm --filter @vintago/api test && pnpm --filter @vintago/web test",
+    "db:migrate": "pnpm --filter @vintago/api prisma:migrate",
+    "db:seed": "pnpm --filter @vintago/api prisma:seed",
+    "db:generate": "pnpm --filter @vintago/api prisma:generate"
+  }
+}

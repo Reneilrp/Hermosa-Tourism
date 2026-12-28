@@ -1,21 +1,25 @@
 # Dependencies
 node_modules/
-vendor/
+.pnpm-store/
 
 # Environment variables
 .env
+.env.local
 .env.backup
 .env.production
+apps/web/.env.local
+apps/api/.env
 
 # Build Outputs
 dist/
 build/
-.expo/
-.vite/
+.next/
+out/
+*.tsbuildinfo
 
-# Caches & Temp
-.phpunit.cache/
-.php-cs-fixer.cache
+# Local Uploads & Temp
+uploads/
+apps/api/uploads/
 *.log
 .DS_Store
 Thumbs.db
@@ -23,13 +27,13 @@ Thumbs.db
 *.bak
 *.swp
 coverage/
-.nyc_output/
 
 # IDE & Editor
 .vscode/
 .idea/
 
-# AI Tooling, Assistants & Knowledge Graphs
+# AI Tooling, Assistants, Workspaces & Knowledge Graphs
+.superpowers/
 .taste-skill/
 graphify-out/
 CLAUDE.md
