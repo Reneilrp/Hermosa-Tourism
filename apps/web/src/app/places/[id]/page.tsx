@@ -234,9 +234,9 @@ export default function PlaceDetailPage() {
         </p>
         <Link
           href="/explore"
-          className="inline-flex items-center gap-2 min-h-[48px] px-5 rounded-2xl bg-[#BF1F46] text-white font-extrabold text-sm"
+          className="inline-flex items-center gap-2 min-h-[48px] px-5 rounded-2xl vg-btn-primary text-sm"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to Explore
+          <ArrowLeft className="w-4 h-4" /> Back to Home
         </Link>
       </div>
     );
@@ -260,7 +260,7 @@ export default function PlaceDetailPage() {
           href="/explore"
           className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full vg-btn-secondary text-xs"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to Explore
+          <ArrowLeft className="w-4 h-4" /> Back to Home
         </Link>
         <Link
           href="/map"

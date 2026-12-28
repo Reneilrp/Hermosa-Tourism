@@ -275,7 +275,7 @@ function ExploreHubInner() {
 
   const popularHeading =
     province === 'all'
-      ? `${t(locale, 'shelfPopular')} · Zamboanga & BARMM`
+      ? `${t(locale, 'shelfPopular')} · ${t(locale, 'regionZamboangaBarmm')}`
       : `${t(locale, 'shelfPopular')} · ${province}`;
 
   const resetToHome = () => {

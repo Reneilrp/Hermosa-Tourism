@@ -1,7 +1,7 @@
 # VintaGo (Hermosa Tourism System) — Complete Visual UI & UX Atlas
 
 > **Generated:** 2026-12-28  
-> **Branch / Commit:** `49c56f9`  
+> **Branch / Commit:** `75a6650`  
 > **Coverage:** **39** Major & Minor UI Views · **88** Live Screenshots across Desktop (`1440×900`), Phone iOS (`390×844`), and Phone Android (`360×800`)  
 > **Regenerate After Any UI Change:** Run `pnpm docs:capture`
 

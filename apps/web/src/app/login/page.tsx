@@ -137,15 +137,15 @@ function LoginInner() {
         <div className="lg:hidden pt-safe-top px-4 pt-3">
           <div className="rounded-full bg-[#1E162B] text-white px-4 py-2.5 flex items-center justify-between shadow-sm border border-white/15">
             <Link href="/explore" className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-200 min-h-[36px]">
-              <ArrowLeft className="w-4 h-4" /> Explore
+              <ArrowLeft className="w-4 h-4" /> Home
             </Link>
             <BrandWordmark light />
           </div>
         </div>
 
         <div className="flex-1 flex flex-col justify-center px-5 sm:px-10 py-8 max-w-md w-full mx-auto">
-          <Link href="/explore" className="hidden lg:inline-flex items-center gap-1.5 text-xs font-bold text-[var(--vg-ink-muted)] hover:text-[#BF1F46] mb-6">
-            <ArrowLeft className="w-4 h-4" /> Back to Explore
+          <Link href="/explore" className="hidden lg:inline-flex items-center gap-1.5 text-xs font-bold text-[var(--vg-ink-muted)] hover:text-[#BE123C] mb-6">
+            <ArrowLeft className="w-4 h-4" /> Back to Home
           </Link>
 
           <div className="space-y-1.5 mb-6">

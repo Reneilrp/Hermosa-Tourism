@@ -74,9 +74,10 @@ export const TRANSLATIONS: Record<LocaleCode, Record<string, string>> = {
     aiPromptMass: 'Fort Pilar Mass times',
     featuredBadge: 'Featured',
     jumuahBreak: "Jumu'ah Break",
-    activePassEyebrow: 'Confirmed QR Pass · Offline Ready',
+    activePassEyebrow: 'Confirmed QR · Offline Ready',
     openQr: 'Open QR',
     verifiedCount: 'verified',
+    regionZamboangaBarmm: 'Zamboanga & BARMM',
   },
   ms: {
     appName: 'VintaGo',
@@ -151,9 +152,10 @@ export const TRANSLATIONS: Record<LocaleCode, Record<string, string>> = {
     aiPromptMass: 'Waktu Misa Fort Pilar',
     featuredBadge: 'Pilihan',
     jumuahBreak: 'Rehat Jumaat',
-    activePassEyebrow: 'Pas QR Disahkan · Sedia Luar Talian',
+    activePassEyebrow: 'Pas QR · Sedia Luar Talian',
     openQr: 'Buka QR',
     verifiedCount: 'disahkan',
+    regionZamboangaBarmm: 'Zamboanga & BARMM',
   },
   ar: {
     appName: 'فينتاجو',
@@ -228,9 +230,10 @@ export const TRANSLATIONS: Record<LocaleCode, Record<string, string>> = {
     aiPromptMass: 'أوقات قداس فورت بيلار',
     featuredBadge: 'مميز',
     jumuahBreak: 'استراحة الجمعة',
-    activePassEyebrow: 'تذكرة QR مؤكدة · تعمل بدون إنترنت',
+    activePassEyebrow: 'تذكرة QR · تعمل بدون إنترنت',
     openQr: 'فتح QR',
     verifiedCount: 'معتمد',
+    regionZamboangaBarmm: 'زامبوانجا وبارم',
   },
 };
 
