@@ -1,0 +1,488 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  tourist
+  merchant
+  guide
+  admin
+}
+
+enum TravelerPersona {
+  halal_tourist
+  christian_pilgrim
+  foreign_tourist
+}
+
+enum LocaleCode {
+  en
+  ms
+  ar
+}
+
+enum CurrencyCode {
+  PHP
+  MYR
+  USD
+}
+
+enum ThemePreference {
+  light
+  dark
+  system
+}
+
+enum PoiCategory {
+  worship
+  church
+  dining
+  market
+  cultural
+  lodging
+}
+
+enum HalalTier {
+  tier1
+  tier2
+  tier3
+  tier4
+}
+
+enum PromotionTier {
+  organic
+  featured
+  sponsored
+}
+
+enum CertificateStatus {
+  approved
+  under_review
+  expired
+  rejected
+}
+
+enum ApplicationStatus {
+  pending
+  approved
+  rejected
+}
+
+enum GuideStatus {
+  available
+  on_tour
+  inactive
+}
+
+enum BookingStatus {
+  pending
+  confirmed
+  checked_in
+  completed
+  cancelled
+}
+
+enum PaymentChannel {
+  gcash
+  maya
+  landbank_soa
+  card
+}
+
+enum PaymentStatus {
+  unpaid
+  pending_verification
+  paid
+  rejected
+  refunded
+}
+
+enum ReviewModerationStatus {
+  published
+  pending
+  hidden
+}
+
+model User {
+  id                  String          @id @default(cuid())
+  email               String          @unique
+  passwordHash        String?
+  googleSub           String?         @unique
+  fullName            String
+  phone               String?
+  nationality         String          @default("Philippines / ASEAN")
+  role                UserRole        @default(tourist)
+  persona             TravelerPersona @default(halal_tourist)
+  locale              LocaleCode      @default(en)
+  currency            CurrencyCode    @default(PHP)
+  themePreference     ThemePreference @default(light)
+  isActive            Boolean         @default(true)
+  resetTokenHash      String?
+  resetTokenExpiresAt DateTime?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  ownedPois           Poi[]              @relation("PoiOwner")
+  reviews             Review[]
+  favorites           Favorite[]
+  msmeApplications    MsmeApplication[]  @relation("MsmeApplicant")
+  bookings            PackageBooking[]   @relation("BookingTraveler")
+  verifiedBookings    PackageBooking[]   @relation("BookingVerifier")
+  reviewedCerts       HalalCertificate[] @relation("CertReviewer")
+  tourGuideProfile    TourGuide?
+  auditLogs           AuditLog[]
+  updatedSettings     PlatformSetting[]  @relation("SettingsUpdater")
+
+  @@index([role])
+}
+
+model Poi {
+  id                  String        @id @default(cuid())
+  customId            String        @unique
+  slug                String        @unique
+  name                String
+  category            PoiCategory
+  tier                HalalTier
+  region              String        @default("Region IX")
+  province            String        @default("Zamboanga City")
+  cityMunicipality    String        @default("Zamboanga City")
+  latitude            Float
+  longitude           Float
+  address             String
+  phone               String?
+  cuisine             String?
+  priceRange          String        @default("₱₱")
+  operatingHours      String?
+  imageUrl            String?
+  description         String?
+  popularItems        Json          @default("[]")
+  rating              Float         @default(5.0)
+  reviewCount         Int           @default(0)
+  isMuslimFriendly    Boolean       @default(true)
+  hasSeparateCooking  Boolean       @default(false)
+  hasPrayerRoom       Boolean       @default(false)
+  supplierName        String?
+  supplierLocation    String?
+  isOpen              Boolean       @default(true)
+  isJumuahBreak       Boolean       @default(false)
+  accreditationNumber String?
+  mayorsPermitNumber  String?
+  dtiSecRegistration  String?
+  ra9593Compliant     Boolean       @default(false)
+  isPromoted          Boolean       @default(false)
+  promotionTier       PromotionTier @default(organic)
+  promotionExpiresAt  DateTime?
+  sponsorshipNotes    String?
+  ownerUserId         String?
+  isVerified          Boolean       @default(true)
+  isActive            Boolean       @default(true)
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  owner             User?              @relation("PoiOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
+  amenities         PoiAmenity[]
+  certificates      HalalCertificate[]
+  dishes            MerchantDish[]
+  suppliers         MerchantSupplier[]
+  photos            MerchantPhoto[]
+  reviews           Review[]
+  favorites         Favorite[]
+  sourceApplication MsmeApplication?
+
+  @@index([category, tier])
+  @@index([region, province])
+  @@index([latitude, longitude])
+  @@index([ra9593Compliant, promotionTier])
+  @@index([ownerUserId])
+}
+
+model Amenity {
+  id        String       @id @default(cuid())
+  code      String       @unique
+  label     String
+  icon      String       @default("checkmark-circle")
+  createdAt DateTime     @default(now())
+  pois      PoiAmenity[]
+}
+
+model PoiAmenity {
+  poiId     String
+  amenityId String
+  poi       Poi     @relation(fields: [poiId], references: [id], onDelete: Cascade)
+  amenity   Amenity @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+
+  @@id([poiId, amenityId])
+}
+
+model HalalCertificate {
+  id               String            @id @default(cuid())
+  poiId            String
+  certBody         String
+  certNumber       String
+  status           CertificateStatus @default(approved)
+  validUntil       DateTime?
+  documentUrl      String?
+  reviewedByUserId String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  poi        Poi   @relation(fields: [poiId], references: [id], onDelete: Cascade)
+  reviewedBy User? @relation("CertReviewer", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([poiId, status])
+}
+
+model MerchantDish {
+  id          String   @id @default(cuid())
+  poiId       String
+  name        String
+  pricePhp    Float
+  description String?
+  imageUrl    String?
+  isAvailable Boolean  @default(true)
+  isSpecialty Boolean  @default(false)
+  tags        String[] @default([])
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  poi Poi @relation(fields: [poiId], references: [id], onDelete: Cascade)
+
+  @@index([poiId])
+}
+
+model MerchantSupplier {
+  id                 String    @id @default(cuid())
+  poiId              String
+  supplierName       String
+  ingredientCategory String
+  halalCertNumber    String?
+  location           String?
+  isVerified         Boolean   @default(true)
+  verifiedAt         DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  poi Poi @relation(fields: [poiId], references: [id], onDelete: Cascade)
+
+  @@index([poiId])
+}
+
+model MerchantPhoto {
+  id        String   @id @default(cuid())
+  poiId     String
+  category  String   @default("dining")
+  title     String
+  url       String
+  isCover   Boolean  @default(false)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  poi Poi @relation(fields: [poiId], references: [id], onDelete: Cascade)
+
+  @@index([poiId])
+}
+
+model Review {
+  id                 String                 @id @default(cuid())
+  poiId              String
+  userId             String?
+  authorName         String
+  rating             Int                    @default(5)
+  comment            String
+  verifiedVisit      Boolean                @default(true)
+  verifiedWudu       Boolean                @default(true)
+  verifiedFemaleArea Boolean                @default(true)
+  dishTags           String[]               @default([])
+  moderationStatus   ReviewModerationStatus @default(published)
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+
+  poi  Poi   @relation(fields: [poiId], references: [id], onDelete: Cascade)
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([poiId, moderationStatus])
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  poiId     String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  poi  Poi  @relation(fields: [poiId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, poiId])
+}
+
+model MsmeApplication {
+  id                          String            @id @default(cuid())
+  applicationNumber           String            @unique
+  applicantUserId             String?
+  businessName                String
+  ownerName                   String
+  contactPhone                String
+  email                       String?
+  region                      String            @default("Region IX")
+  province                    String
+  cityMunicipality            String
+  address                     String
+  latitude                    Float?
+  longitude                   Float?
+  category                    PoiCategory       @default(dining)
+  targetTier                  HalalTier         @default(tier2)
+  cuisineSpecialty            String?
+  meatSupplierName            String?
+  strictlyNoPorkAlcohol       Boolean           @default(true)
+  hasPrayerCorner             Boolean           @default(false)
+  kitchenPracticesDescription String
+  photoAttachments            String[]          @default([])
+  status                      ApplicationStatus @default(pending)
+  adminNotes                  String?
+  claimTokenHash              String?           @unique
+  claimExpiresAt              DateTime?
+  claimedAt                   DateTime?
+  createdPoiId                String?           @unique
+  createdAt                   DateTime          @default(now())
+  updatedAt                   DateTime          @updatedAt
+
+  applicant  User? @relation("MsmeApplicant", fields: [applicantUserId], references: [id], onDelete: SetNull)
+  createdPoi Poi?  @relation(fields: [createdPoiId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+}
+
+model TourPackage {
+  id                String   @id @default(cuid())
+  packageCode       String   @unique
+  codeLabel         String
+  title             String
+  tagline           String?
+  badge             String?
+  badgeColor        String   @default("#0B875B")
+  badgeBg           String   @default("#E3FCEF")
+  pricePhp          Float    @default(0)
+  priceUnit         String   @default("/ person")
+  duration          String   @default("3 Days / 2 Nights")
+  isPrayerAligned   Boolean  @default(true)
+  inclusions        Json     @default("[]")
+  inclusionsMatrix  Json?
+  prayerItinerary   Json     @default("[]")
+  idealFor          String?
+  comparisonGuide   String?
+  comparisonTickets String?
+  comparisonMeals   String?
+  comparisonOffline String?
+  sortOrder         Int      @default(1)
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  bookings PackageBooking[]
+}
+
+model TourGuide {
+  id                  String      @id @default(cuid())
+  userId              String?     @unique
+  name                String
+  accreditationNumber String      @unique
+  languages           String[]    @default([])
+  contactPhone        String?
+  email               String?
+  rating              Float       @default(4.9)
+  tripsCompleted      Int         @default(0)
+  specialties         String?
+  status              GuideStatus @default(available)
+  avatarUrl           String?
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+
+  user             User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  assignedBookings PackageBooking[] @relation("AssignedGuide")
+  checkedInTours   PackageBooking[] @relation("CheckInGuide")
+}
+
+model PackageBooking {
+  id                      String         @id @default(cuid())
+  bookingReference        String         @unique
+  lookupTokenHash         String?
+  tourPackageId           String
+  userId                  String?
+  assignedGuideId         String?
+  userName                String
+  userEmail               String
+  userPhone               String
+  userNationality         String         @default("Philippines / ASEAN")
+  userRole                String         @default("halal_tourist")
+  paxCount                Int            @default(1)
+  touristRoster           Json           @default("[]")
+  travelDate              DateTime
+  currencyPreference      CurrencyCode   @default(PHP)
+  paymentChannel          PaymentChannel @default(gcash)
+  paymentStatus           PaymentStatus  @default(unpaid)
+  paymentReference        String?
+  proofOfPaymentUrl       String?
+  basePrice               Float          @default(0)
+  gatewayFee              Float          @default(0)
+  totalAmountPaid         Float          @default(0)
+  voucherCode             String?        @unique
+  voucherQrToken          String?
+  paidAt                  DateTime?
+  verifiedByUserId        String?
+  checkedInAt             DateTime?
+  checkedInByGuideId      String?
+  guideLanguagePreference String         @default("English")
+  specialRequests         String?
+  status                  BookingStatus  @default(pending)
+  adminNotes              String?
+  createdAt               DateTime       @default(now())
+  updatedAt               DateTime       @updatedAt
+
+  package          TourPackage @relation(fields: [tourPackageId], references: [id], onDelete: Cascade)
+  user             User?       @relation("BookingTraveler", fields: [userId], references: [id], onDelete: SetNull)
+  assignedGuide    TourGuide?  @relation("AssignedGuide", fields: [assignedGuideId], references: [id], onDelete: SetNull)
+  verifiedBy       User?       @relation("BookingVerifier", fields: [verifiedByUserId], references: [id], onDelete: SetNull)
+  checkedInByGuide TourGuide?  @relation("CheckInGuide", fields: [checkedInByGuideId], references: [id], onDelete: SetNull)
+
+  @@index([status, paymentStatus])
+  @@index([userId])
+  @@index([assignedGuideId])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorUserId String
+  action      String
+  targetType  String
+  targetId    String
+  metadata    Json     @default("{}")
+  createdAt   DateTime @default(now())
+
+  actor User @relation(fields: [actorUserId], references: [id], onDelete: Cascade)
+
+  @@index([targetType, targetId])
+  @@index([createdAt])
+}
+
+model PlatformSetting {
+  id                    String   @id @default("default")
+  qrPhImageKey          String?
+  gcashAccountName      String   @default("Zamboanga City Tourism & Heritage Treasury")
+  gcashNumber           String   @default("0917 882 2656")
+  mayaAccountName       String   @default("Zamboanga City Tourism & Heritage Treasury")
+  mayaNumber            String   @default("0918 882 2656")
+  landbankAccountName   String   @default("City Government of Zamboanga — Tourism Trust Fund")
+  landbankAccountNumber String   @default("0192-1044-88")
+  landbankInstructions  String   @default("Deposit exact tour total at any LandBank branch or via Link.BizPortal and upload your validated deposit slip / Statement of Account (SOA) for Treasury clearance.")
+  tourismDeskHotline    String   @default("+63 62 991 2656")
+  updatedByUserId       String?
+  updatedAt             DateTime @updatedAt
+
+  updatedBy User? @relation("SettingsUpdater", fields: [updatedByUserId], references: [id], onDelete: SetNull)
+}
