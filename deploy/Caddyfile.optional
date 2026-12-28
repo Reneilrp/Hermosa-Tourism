@@ -1,0 +1,32 @@
+# Optional Caddy 2 alternative to Nginx (automatic HTTPS with zero Certbot cron)
+# Rename to /etc/caddy/Caddyfile and replace vintago.ph with your domain.
+
+vintago.ph {
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(self), geolocation=(self), gyroscope=(self), magnetometer=(self), microphone=()"
+        -Server
+    }
+
+    request_body {
+        max_size 12MB
+    }
+
+    handle /api/* {
+        reverse_proxy 127.0.0.1:4000
+    }
+
+    handle /sw.js {
+        header Cache-Control "no-cache, no-store, must-revalidate"
+        reverse_proxy 127.0.0.1:3000
+    }
+
+    handle {
+        reverse_proxy 127.0.0.1:3000
+    }
+}

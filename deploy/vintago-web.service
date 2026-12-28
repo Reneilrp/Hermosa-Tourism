@@ -1,0 +1,26 @@
+[Unit]
+Description=VintaGo Next.js 15 Mobile-First PWA Server
+After=network-online.target vintago-api.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=vintago
+Group=vintago
+WorkingDirectory=/opt/vintago/apps/web
+EnvironmentFile=/opt/vintago/.env.production
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=HOSTNAME=127.0.0.1
+Environment=NODE_OPTIONS=--max-old-space-size=220
+ExecStart=/usr/bin/pnpm start
+Restart=always
+RestartSec=3
+MemoryHigh=240M
+MemoryMax=280M
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/vintago/apps/web/.next/cache /tmp
+
+[Install]
+WantedBy=multi-user.target
