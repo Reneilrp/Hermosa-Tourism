@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+:root {
+  --vg-bg: #FFF0F8;
+  --vg-surface: #FFFFFF;
+  --vg-surface-tint: #FFF7FC;
+  --vg-input-bg: #FFFFFF;
+  --vg-border: #FFDEF6;
+  --vg-border-strong: #F8CCDE;
+  --vg-ink: #433458;
+  --vg-ink-muted: #64557A;
+  --vg-crimson: #BF1F46;
+  --vg-crimson-dark: #8E1632;
+  --vg-indigo: #433458;
+  --vg-indigo-dark: #2D223B;
+  --vg-gold: #FECB00;
+  --vg-aqua: #69EBFE;
+  --vg-tier1: #0B875B;
+  --vg-tier2: #2B8A3E;
+  --vg-tier3: #BF1F46;
+  --vg-tier4: #0284C7;
+}
+
+.dark {
+  --vg-bg: #150F1E;
+  --vg-surface: #21182E;
+  --vg-surface-tint: #2A1F3A;
+  --vg-input-bg: #120D1A;
+  --vg-border: #382A4D;
+  --vg-border-strong: #4F3C6B;
+  --vg-ink: #FAF2FA;
+  --vg-ink-muted: #C7B9D9;
+  --vg-crimson: #E83B64;
+  --vg-crimson-dark: #BF1F46;
+}
+
+html,
+body {
+  min-height: 100dvh;
+  background-color: var(--vg-bg);
+  color: var(--vg-ink);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  overflow-x: hidden;
+}
+
+/* Prevent iOS Safari auto-zoom on form controls */
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+
+@media (min-width: 768px) {
+  input,
+  select,
+  textarea {
+    font-size: 14px;
+  }
+}
+
+.vg-input {
+  width: 100%;
+  border-radius: 0.875rem;
+  border: 1px solid var(--vg-border-strong);
+  background-color: var(--vg-input-bg);
+  color: var(--vg-ink);
+  padding: 0.7rem 0.9rem;
+  min-height: 44px;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.vg-input:focus {
+  border-color: var(--vg-crimson);
+  box-shadow: 0 0 0 3px rgba(191, 31, 70, 0.16);
+}
+
+.vg-card {
+  background-color: var(--vg-surface);
+  border: 1px solid var(--vg-border);
+  box-shadow: 0 8px 26px -12px rgba(67, 52, 88, 0.16);
+}
+
+.pb-safe-bottom {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom, 1rem));
+}
+
+.pt-safe-top {
+  padding-top: max(0.5rem, env(safe-area-inset-top, 0.5rem));
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes vg-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.vg-skeleton {
+  background: linear-gradient(90deg, rgba(67, 52, 88, 0.08) 25%, rgba(191, 31, 70, 0.1) 50%, rgba(67, 52, 88, 0.08) 75%);
+  background-size: 200% 100%;
+  animation: vg-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes vg-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.vg-reveal {
+  animation: vg-reveal 160ms ease-out both;
+}
