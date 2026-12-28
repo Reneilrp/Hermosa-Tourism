@@ -13,6 +13,9 @@ import { registerSyncRoutes } from './routes/v1/sync.js';
 import { registerConciergeRoutes } from './routes/v1/concierge.js';
 import { registerPackageRoutes } from './routes/v1/packages.js';
 import { registerGuideRoutes } from './routes/v1/guide.js';
+import { registerMsmeRoutes } from './routes/v1/msme.js';
+import { registerMerchantRoutes } from './routes/v1/merchant.js';
+import { registerAdminRoutes } from './routes/v1/admin.js';
 
 export interface BuildServerOptions {
   prisma: PrismaClient;
@@ -80,6 +83,9 @@ export async function buildServer(opts: BuildServerOptions): Promise<FastifyInst
   await registerConciergeRoutes(app, { geminiFetcher: opts.geminiFetcher });
   await registerPackageRoutes(app);
   await registerGuideRoutes(app);
+  await registerMsmeRoutes(app);
+  await registerMerchantRoutes(app);
+  await registerAdminRoutes(app);
 
   // Health Check (both /health and /api/v1/health)
   const healthHandler = async () => {
