@@ -43,15 +43,15 @@ interface PoiSupplier {
   id: string;
   ingredientCategory: string;
   supplierName: string;
-  halalCertBody?: string | null;
-  certNumber?: string | null;
-  verifiedByAdmin: boolean;
+  halalCertNumber?: string | null;
+  location?: string | null;
+  isVerified: boolean;
 }
 
 interface PoiPhoto {
   id: string;
   url: string;
-  caption?: string | null;
+  title?: string | null;
   isCover: boolean;
 }
 
@@ -242,7 +242,7 @@ export default function PlaceDetailPage() {
   }
 
   const gallery = [
-    ...(poi.photos ?? []).map((p) => ({ url: p.url, caption: p.caption ?? poi.name })),
+    ...(poi.photos ?? []).map((p) => ({ url: p.url, caption: p.title ?? poi.name })),
     ...(poi.imageUrl && !(poi.photos ?? []).some((p) => p.url === poi.imageUrl)
       ? [{ url: poi.imageUrl, caption: poi.name }]
       : []),
@@ -452,13 +452,13 @@ export default function PlaceDetailPage() {
                     <div>
                       <p className="text-xs font-extrabold text-[#0B875B]">{sup.ingredientCategory}</p>
                       <p className="text-sm font-bold">{sup.supplierName}</p>
-                      {(sup.halalCertBody || sup.certNumber) && (
+                      {(sup.halalCertNumber || sup.location) && (
                         <p className="text-[11px] text-[var(--vg-ink-muted)]">
-                          {[sup.halalCertBody, sup.certNumber].filter(Boolean).join(' · ')}
+                          {[sup.halalCertNumber, sup.location].filter(Boolean).join(' · ')}
                         </p>
                       )}
                     </div>
-                    {sup.verifiedByAdmin && (
+                    {sup.isVerified && (
                       <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-1 text-[11px] font-extrabold">
                         <BadgeCheck className="w-3.5 h-3.5" /> Audited
                       </span>

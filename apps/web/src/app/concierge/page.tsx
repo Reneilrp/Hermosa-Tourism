@@ -43,7 +43,7 @@ export default function ConciergePage() {
   const { persona, setPersona, isOnline, offlineBundle } = usePreferences();
   const [prompt, setPrompt] = useState('');
   const [days, setDays] = useState(1);
-  const [vibe, setVibe] = useState('heritage');
+  const [vibe, setVibe] = useState<'balanced' | 'cultural' | 'food' | 'mosque' | 'shrine'>('balanced');
   const [halalStrict, setHalalStrict] = useState(persona === 'halal_tourist');
   const [loading, setLoading] = useState(false);
   const [turns, setTurns] = useState<ConciergeTurn[]>([]);
@@ -151,14 +151,14 @@ export default function ConciergePage() {
             Vibe:
             <select
               value={vibe}
-              onChange={(e) => setVibe(e.target.value)}
+              onChange={(e) => setVibe(e.target.value as 'balanced' | 'cultural' | 'food' | 'mosque' | 'shrine')}
               className="rounded-xl border border-[var(--vg-border-strong)] bg-[var(--vg-surface)] px-2.5 py-1.5 text-xs font-bold min-h-[36px]"
             >
-              <option value="heritage">Heritage &amp; Culture</option>
+              <option value="balanced">Balanced Mix</option>
+              <option value="cultural">Heritage &amp; Culture</option>
               <option value="food">Culinary &amp; Satti</option>
               <option value="mosque">Mosques &amp; Wudu</option>
               <option value="shrine">Shrines &amp; Pilgrimage</option>
-              <option value="coastal">Pink Sand &amp; Islands</option>
             </select>
           </label>
         </div>
