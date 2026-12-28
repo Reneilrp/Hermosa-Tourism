@@ -164,23 +164,25 @@ export default function QiblaPage() {
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 vg-reveal">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#BF1F46] dark:text-[#FECB00]">
+          <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#076846] dark:text-emerald-400">
             <Moon className="w-3.5 h-3.5" /> {schedule.date.hijri} · {schedule.calculationMethod}
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold mt-1">Qibla Compass &amp; Prayer Times</h1>
-          <p className="text-xs text-[var(--vg-ink-muted)] mt-0.5">
-            Calculated offline from astronomical solar position for {coords.lat.toFixed(4)}°N, {coords.lng.toFixed(4)}°E
-          </p>
+          <div className="flex flex-wrap items-center gap-2 mt-1">
+            <p className="text-xs text-[var(--vg-ink-muted)]">
+              Calculated offline for {coords.lat.toFixed(4)}°N, {coords.lng.toFixed(4)}°E
+            </p>
+            <button
+              type="button"
+              onClick={handleLocateMe}
+              disabled={locating}
+              className="inline-flex items-center gap-1 text-xs font-bold text-[#BE123C] dark:text-[#FECB00] hover:underline cursor-pointer"
+            >
+              <LocateFixed className="w-3.5 h-3.5" />
+              {locating ? 'Updating GPS…' : 'Use My Live GPS'}
+            </button>
+          </div>
         </div>
-        <button
-          type="button"
-          onClick={handleLocateMe}
-          disabled={locating}
-          className="min-h-[44px] px-4 rounded-2xl bg-[#433458] text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer"
-        >
-          <LocateFixed className="w-4 h-4 text-[#69EBFE]" />
-          {locating ? 'Updating GPS…' : 'Use My Live GPS'}
-        </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -257,8 +259,8 @@ export default function QiblaPage() {
               <h2 className="text-lg font-extrabold">Today&apos;s Prayer Schedule</h2>
               <p className="text-xs text-[var(--vg-ink-muted)]">{schedule.date.readable}</p>
             </div>
-            <div className="rounded-2xl bg-[#433458] text-white px-3.5 py-2 text-right">
-              <p className="text-[10px] uppercase tracking-wider text-[#FECB00] font-extrabold">Next Prayer</p>
+            <div className="rounded-2xl bg-[var(--vg-surface-tint)] border border-[var(--vg-border-strong)] px-3.5 py-2 text-right">
+              <p className="text-[10px] uppercase tracking-wider text-[#076846] dark:text-emerald-400 font-extrabold">Next Prayer</p>
               <p className="text-sm font-extrabold">
                 {schedule.nextPrayer.name} · {schedule.nextPrayer.time}
               </p>

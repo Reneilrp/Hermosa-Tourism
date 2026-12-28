@@ -36,13 +36,14 @@ async function main() {
   });
 
   // 2. Dev-Only Role Accounts (guarded against production auto-seed)
+  let adminUserId: string | null = null;
   let merchantUserId: string | null = null;
   let guideUserId: string | null = null;
   let touristUserId: string | null = null;
 
   const allowDemoSeed = process.env.NODE_ENV !== 'production' || process.argv.includes('--seed-demo');
   if (allowDemoSeed) {
-    await prisma.user.upsert({
+    const adminUser = await prisma.user.upsert({
       where: { email: 'admin@vintago.ph' },
       update: {},
       create: {
@@ -55,6 +56,7 @@ async function main() {
         persona: 'halal_tourist',
       },
     });
+    adminUserId = adminUser.id;
 
     const merchantUser = await prisma.user.upsert({
       where: { email: 'merchant@vintago.ph' },
@@ -1415,14 +1417,59 @@ async function main() {
     }
   }
 
-  const [poiCount, pkgCount, guideCount, certCount, reviewCount] = await Promise.all([
+  // 10. Initial Governance Audit Log entries (idempotent)
+  if (adminUserId) {
+    const existingAuditCount = await prisma.auditLog.count();
+    if (existingAuditCount === 0) {
+      const now = Date.now();
+      await prisma.auditLog.createMany({
+        data: [
+          {
+            actorUserId: adminUserId,
+            action: 'PAYMENT_VERIFIED',
+            targetType: 'PackageBooking',
+            targetId: 'PKG-2026-8849',
+            metadata: { channel: 'gcash', amountPhp: 13000, voucherIssued: 'VOUCH-PKG-2026-8849' },
+            createdAt: new Date(now - 2 * 60 * 60 * 1000),
+          },
+          {
+            actorUserId: adminUserId,
+            action: 'RA9593_PROMOTION_UPDATED',
+            targetType: 'Poi',
+            targetId: 'poi-bay-tal-mal',
+            metadata: { promotionTier: 'featured', accreditationNumber: 'DOT-IX-2026-0142' },
+            createdAt: new Date(now - 8 * 60 * 60 * 1000),
+          },
+          {
+            actorUserId: adminUserId,
+            action: 'MSME_APPLICATION_QUEUED',
+            targetType: 'MsmeApplication',
+            targetId: 'MSME-2026-001',
+            metadata: { businessName: 'Al-Mubarak Satti & Tausug Native Grill', province: 'Basilan' },
+            createdAt: new Date(now - 20 * 60 * 60 * 1000),
+          },
+          {
+            actorUserId: adminUserId,
+            action: 'TREASURY_SETTINGS_VERIFIED',
+            targetType: 'PlatformSetting',
+            targetId: 'default',
+            metadata: { channels: ['gcash', 'maya', 'landbank_soa'], gatewayFeePhp: 0 },
+            createdAt: new Date(now - 36 * 60 * 60 * 1000),
+          },
+        ],
+      });
+    }
+  }
+
+  const [poiCount, pkgCount, guideCount, certCount, reviewCount, auditCount] = await Promise.all([
     prisma.poi.count(),
     prisma.tourPackage.count(),
     prisma.tourGuide.count(),
     prisma.halalCertificate.count(),
     prisma.review.count(),
+    prisma.auditLog.count(),
   ]);
-  console.log(`Seeded VintaGo DB: ${poiCount} POIs, ${pkgCount} packages, ${guideCount} guides, ${certCount} certs, ${reviewCount} reviews`);
+  console.log(`Seeded VintaGo DB: ${poiCount} POIs, ${pkgCount} packages, ${guideCount} guides, ${certCount} certs, ${reviewCount} reviews, ${auditCount} audit logs`);
 }
 
 main()

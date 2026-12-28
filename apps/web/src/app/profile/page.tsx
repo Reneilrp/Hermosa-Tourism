@@ -69,12 +69,12 @@ export default function ProfilePage() {
   if (!user) {
     return (
       <div className="max-w-lg mx-auto px-4 py-14 text-center space-y-4">
-        <UserIcon className="w-10 h-10 text-[#BF1F46] mx-auto" />
+        <UserIcon className="w-10 h-10 text-[#BE123C] mx-auto" />
         <h1 className="text-2xl font-extrabold">Sign in to sync your VintaGo profile</h1>
         <p className="text-sm text-[var(--vg-ink-muted)]">
           Keep your saved Halal spots, offline tour vouchers, and role workspace synced across iOS, Android, and Desktop.
         </p>
-        <Link href="/login" className="min-h-[48px] px-6 rounded-2xl bg-[#BF1F46] text-white font-extrabold text-sm inline-flex items-center gap-2">
+        <Link href="/login" className="min-h-[48px] px-6 rounded-2xl vg-btn-primary text-sm inline-flex items-center gap-2">
           <LogIn className="w-4 h-4" /> Sign In / Create Account
         </Link>
       </div>
@@ -83,53 +83,40 @@ export default function ProfilePage() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-6 vg-reveal">
-      <header className="vg-card rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="w-14 h-14 rounded-2xl bg-[#433458] text-[#FECB00] text-xl font-extrabold flex items-center justify-center">
-            {user.fullName.slice(0, 1).toUpperCase()}
-          </div>
-          <div>
-            <h1 className="text-xl font-extrabold">{user.fullName}</h1>
-            <p className="text-xs text-[var(--vg-ink-muted)]">{user.email}</p>
-            <span className="inline-block mt-1 rounded-full bg-[#BF1F46]/15 text-[#BF1F46] dark:text-[#FECB00] px-2.5 py-0.5 text-[10px] font-extrabold uppercase">
-              Role: {user.role}
-            </span>
-          </div>
+      <header className="vg-card rounded-3xl p-5 flex items-center gap-4">
+        <div className="w-14 h-14 rounded-2xl bg-[var(--vg-accent-tint)] border border-[#FECDD3] dark:border-[#BE123C]/40 text-[#BE123C] dark:text-[#FECB00] text-xl font-extrabold flex items-center justify-center shrink-0">
+          {user.fullName.slice(0, 1).toUpperCase()}
         </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            clearAuthSession();
-            router.replace('/explore');
-          }}
-          className="min-h-[44px] px-4 rounded-2xl bg-rose-600 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-        >
-          <LogOut className="w-4 h-4" /> Sign Out
-        </button>
+        <div className="min-w-0">
+          <h1 className="text-xl font-extrabold truncate">{user.fullName}</h1>
+          <p className="text-xs text-[var(--vg-ink-muted)] truncate">{user.email}</p>
+          <span className="inline-block mt-1 rounded-full bg-[var(--vg-surface-tint)] border border-[var(--vg-border)] text-[var(--vg-ink)] px-2.5 py-0.5 text-[10px] font-extrabold uppercase">
+            Role: {user.role}
+          </span>
+        </div>
       </header>
 
       {/* Quick Shortcuts */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <Link href="/passes" className="vg-card rounded-2xl p-4 flex items-center gap-2.5 text-xs font-extrabold">
-          <QrCode className="w-5 h-5 text-[#BF1F46]" /> My QR Vouchers
+        <Link href="/passes" className="vg-card rounded-2xl p-4 flex items-center gap-2.5 text-xs font-extrabold hover:border-[var(--vg-border-strong)]">
+          <QrCode className="w-5 h-5 text-[#BE123C]" /> My QR Vouchers
         </Link>
-        <Link href="/saved" className="vg-card rounded-2xl p-4 flex items-center gap-2.5 text-xs font-extrabold">
-          <Heart className="w-5 h-5 text-[#BF1F46]" /> Saved Places
+        <Link href="/saved" className="vg-card rounded-2xl p-4 flex items-center gap-2.5 text-xs font-extrabold hover:border-[var(--vg-border-strong)]">
+          <Heart className="w-5 h-5 text-[#BE123C]" /> Saved Places
         </Link>
         {user.role === 'admin' && (
-          <Link href="/admin" className="vg-card rounded-2xl p-4 flex items-center gap-2.5 text-xs font-extrabold bg-[#433458] text-white">
-            <ShieldCheck className="w-5 h-5 text-[#FECB00]" /> Admin Console
+          <Link href="/admin" className="vg-card rounded-2xl p-4 flex items-center gap-2.5 text-xs font-extrabold border-[#BE123C]/30 bg-[var(--vg-accent-tint)]">
+            <ShieldCheck className="w-5 h-5 text-[#BE123C]" /> Admin Console
           </Link>
         )}
         {user.role === 'merchant' && (
-          <Link href="/merchant" className="vg-card rounded-2xl p-4 flex items-center gap-2.5 text-xs font-extrabold bg-[#433458] text-white">
-            <Store className="w-5 h-5 text-[#FECB00]" /> Merchant Hub
+          <Link href="/merchant" className="vg-card rounded-2xl p-4 flex items-center gap-2.5 text-xs font-extrabold border-[#BE123C]/30 bg-[var(--vg-accent-tint)]">
+            <Store className="w-5 h-5 text-[#BE123C]" /> Merchant Hub
           </Link>
         )}
         {user.role === 'guide' && (
-          <Link href="/guide" className="vg-card rounded-2xl p-4 flex items-center gap-2.5 text-xs font-extrabold bg-[#433458] text-white">
-            <QrCode className="w-5 h-5 text-[#FECB00]" /> Guide Cockpit
+          <Link href="/guide" className="vg-card rounded-2xl p-4 flex items-center gap-2.5 text-xs font-extrabold border-[#BE123C]/30 bg-[var(--vg-accent-tint)]">
+            <QrCode className="w-5 h-5 text-[#BE123C]" /> Guide Cockpit
           </Link>
         )}
       </div>
@@ -176,25 +163,43 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           <button
             type="button"
             onClick={toggleTheme}
-            className="min-h-[44px] px-4 rounded-xl border border-[var(--vg-border-strong)] text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
+            className="min-h-[44px] px-4 rounded-xl vg-btn-secondary text-xs inline-flex items-center gap-2 cursor-pointer"
           >
-            {theme === 'dark' ? <Sun className="w-4 h-4 text-[#FECB00]" /> : <Moon className="w-4 h-4 text-[#433458]" />}
+            {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[var(--vg-ink)]" />}
             {theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
           </button>
 
           <button
             type="submit"
             disabled={saving}
-            className="min-h-[48px] px-6 rounded-2xl bg-[#BF1F46] text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+            className="min-h-[48px] px-6 rounded-2xl vg-btn-primary text-xs cursor-pointer disabled:opacity-50"
           >
             {saving ? 'Saving…' : 'Save Preferences'}
           </button>
         </div>
       </form>
+
+      {/* Low-emphasis Account Session Footer (prevents accidental Sign Out tap) */}
+      <div className="flex items-center justify-between rounded-2xl border border-[var(--vg-border)] bg-[var(--vg-surface)] px-5 py-3.5">
+        <div className="text-xs">
+          <p className="font-bold">Device Session</p>
+          <p className="text-[var(--vg-ink-muted)]">Signing out clears local vouchers on shared devices.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            clearAuthSession();
+            router.replace('/explore');
+          }}
+          className="min-h-[40px] px-3.5 rounded-xl vg-btn-ghost border border-[var(--vg-border-strong)] text-xs inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+        >
+          <LogOut className="w-3.5 h-3.5" /> Sign Out
+        </button>
+      </div>
     </div>
   );
 }

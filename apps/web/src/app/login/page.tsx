@@ -135,8 +135,8 @@ function LoginInner() {
       <div className="flex flex-col min-h-[100dvh] pb-safe-bottom">
         {/* Mobile/Tablet Floating Collage Top Capsule */}
         <div className="lg:hidden pt-safe-top px-4 pt-3">
-          <div className="rounded-full bg-[#433458] text-white px-4 py-2.5 flex items-center justify-between shadow-lg border border-[#FECB00]/25">
-            <Link href="/explore" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FFDEF6] min-h-[36px]">
+          <div className="rounded-full bg-[#1E162B] text-white px-4 py-2.5 flex items-center justify-between shadow-sm border border-white/15">
+            <Link href="/explore" className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-200 min-h-[36px]">
               <ArrowLeft className="w-4 h-4" /> Explore
             </Link>
             <BrandWordmark light />
@@ -246,7 +246,7 @@ function LoginInner() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full min-h-[48px] rounded-xl bg-[#BF1F46] hover:bg-[#8E1632] text-white font-extrabold text-sm shadow-lg shadow-[#BF1F46]/25 transition-transform active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+              className="w-full min-h-[48px] rounded-xl vg-btn-primary text-sm shadow-sm transition-transform active:scale-[0.98] disabled:opacity-60 cursor-pointer"
             >
               {busy ? 'Please wait…' : mode === 'login' ? 'Sign In' : role === 'merchant' ? 'Create Merchant Account' : 'Create Account'}
             </button>
@@ -264,9 +264,9 @@ function LoginInner() {
                 type="button"
                 disabled={busy}
                 onClick={handleGoogleStart}
-                className="w-full min-h-[48px] rounded-xl bg-[var(--vg-surface)] border border-[var(--vg-border-strong)] hover:border-[#BF1F46] font-bold text-sm flex items-center justify-center gap-2.5 cursor-pointer transition-colors"
+                className="w-full min-h-[48px] rounded-xl vg-btn-secondary text-sm flex items-center justify-center gap-2.5 cursor-pointer"
               >
-                <ShieldCheck className="w-4 h-4 text-[#0B875B]" />
+                <ShieldCheck className="w-4 h-4 text-[#076846]" />
                 <span>Continue with Google</span>
               </button>
             </>

@@ -166,7 +166,7 @@ function PassDetailInner() {
       <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
         <h1 className="text-2xl font-extrabold">Pass Access Required</h1>
         <p className="text-sm text-[var(--vg-ink-muted)]">{errorMsg ?? 'Sign in or open your booking magic link to view this voucher.'}</p>
-        <Link href="/passes" className="inline-flex items-center gap-2 min-h-[48px] px-5 rounded-2xl bg-[#BF1F46] text-white font-extrabold text-sm">
+        <Link href="/passes" className="inline-flex items-center gap-2 min-h-[48px] px-5 rounded-2xl vg-btn-primary text-sm">
           <ArrowLeft className="w-4 h-4" /> Go to My Vouchers
         </Link>
       </div>
@@ -181,14 +181,14 @@ function PassDetailInner() {
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-5 vg-reveal">
       <Link
         href="/passes"
-        className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full bg-[var(--vg-surface)] border border-[var(--vg-border)] text-xs font-extrabold"
+        className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full vg-btn-secondary text-xs"
       >
         <ArrowLeft className="w-4 h-4" /> All Vouchers
       </Link>
 
       {/* Main Digital Boarding Pass Card */}
       <section className="vg-card rounded-3xl overflow-hidden">
-        <div className="bg-gradient-to-r from-[#433458] to-[#2B1F3B] text-white p-6 space-y-2">
+        <div className="bg-gradient-to-r from-[#1E162B] to-[#2D223B] text-white p-6 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-mono font-extrabold text-[#FECB00]">{voucher.bookingReference}</span>
             <span className="rounded-full bg-white/15 px-3 py-1 text-[11px] font-extrabold uppercase">
@@ -209,7 +209,7 @@ function PassDetailInner() {
                 <QRCodeSVG value={voucher.qrCodePayload} size={136} level="M" bgColor="#FFFFFF" fgColor="#111111" />
               </div>
               <div className="space-y-2 text-center sm:text-left">
-                <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#0B875B]">
+                <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#076846]">
                   <CheckCircle2 className="w-4 h-4" /> Verified &amp; Ready for Guide Check-In
                 </span>
                 <p className="text-sm font-mono font-extrabold">{voucher.voucherCode}</p>
@@ -217,9 +217,9 @@ function PassDetailInner() {
                 <button
                   type="button"
                   onClick={() => setQrOpen(true)}
-                  className="min-h-[44px] px-4 rounded-xl bg-[#433458] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[44px] px-4 rounded-xl vg-btn-primary text-xs inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Maximize2 className="w-3.5 h-3.5 text-[#FECB00]" /> Enlarge QR Code (Offline Ready)
+                  <Maximize2 className="w-3.5 h-3.5" /> Enlarge QR Code (Offline Ready)
                 </button>
               </div>
             </div>
@@ -277,14 +277,14 @@ function PassDetailInner() {
                 disabled={!canUpload}
                 accept="image/png,image/jpeg,image/webp"
                 onChange={(e) => setProofFile(e.target.files?.[0] ?? null)}
-                className="block w-full text-xs file:mr-3 file:rounded-xl file:border-0 file:bg-[#433458] file:px-3 file:py-2 file:text-xs file:font-bold file:text-white cursor-pointer"
+                className="block w-full text-xs file:mr-3 file:rounded-xl file:border file:border-[var(--vg-border-strong)] file:bg-[var(--vg-surface)] file:px-3 file:py-2 file:text-xs file:font-bold file:text-[var(--vg-ink)] cursor-pointer"
               />
               <ProgressButton
                 type="submit"
                 disabled={!canUpload || submitting || !proofFile}
                 progress={progress}
                 progressLabel="Uploading receipt…"
-                className="w-full bg-[#BF1F46] hover:bg-[#8E1632] text-white text-xs"
+                className="w-full vg-btn-primary text-xs"
               >
                 {submitting ? 'Submitting Proof…' : 'Submit Payment Proof for Verification'}
               </ProgressButton>

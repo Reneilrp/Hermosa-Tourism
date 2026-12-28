@@ -22,6 +22,7 @@ import {
   FileBadge,
   MessageSquare,
   Plus,
+  RefreshCw,
   Settings,
   ShieldCheck,
   Ticket,
@@ -193,6 +194,7 @@ export default function AdminConsolePage() {
   const [guides, setGuides] = useState<AdminGuide[]>([]);
   const [settings, setSettings] = useState<AdminSettings | null>(null);
   const [auditLogs, setAuditLogs] = useState<AdminAuditLog[]>([]);
+  const [failedDatasets, setFailedDatasets] = useState<string[]>([]);
 
   // RA 9593 Promotion Editor state
   const [promoPoi, setPromoPoi] = useState<AdminPoi | null>(null);
@@ -233,36 +235,51 @@ export default function AdminConsolePage() {
       setLoading(false);
       return;
     }
-    try {
-      const [ov, p, m, b, c, pkg, rev, u, g, s, log] = await Promise.all([
-        apiFetch<{ data: AdminOverview }>('/admin/overview'),
-        apiFetch<{ data: AdminPoi[] }>('/admin/pois'),
-        apiFetch<{ data: AdminMsmeApp[] }>('/admin/msme/applications'),
-        apiFetch<{ data: AdminBooking[] }>('/admin/bookings'),
-        apiFetch<{ data: AdminCert[] }>('/admin/certificates'),
-        apiFetch<{ data: AdminPackage[] }>('/packages'),
-        apiFetch<{ data: AdminReview[] }>('/admin/reviews'),
-        apiFetch<{ data: AdminUser[] }>('/admin/users'),
-        apiFetch<{ data: AdminGuide[] }>('/tour-guides'),
-        apiFetch<{ data: AdminSettings }>('/admin/settings'),
-        apiFetch<{ data: AdminAuditLog[] }>('/admin/audit-logs'),
-      ]);
-      setOverview(ov.data);
-      setPois(p.data);
-      setMsmeApps(m.data);
-      setBookings(b.data);
-      setCerts(c.data);
-      setPackages(pkg.data);
-      setReviews(rev.data);
-      setUsers(u.data);
-      setGuides(g.data);
-      setSettings(s.data);
-      setAuditLogs(log.data);
-    } catch {
-      pushToast({ message: 'Failed to load some admin governance datasets.', tone: 'error' });
-    } finally {
-      setLoading(false);
+    const entries = [
+      { key: 'Overview', req: apiFetch<{ data: AdminOverview }>('/admin/overview') },
+      { key: 'POIs', req: apiFetch<{ data: AdminPoi[] }>('/admin/pois') },
+      { key: 'MSME Queue', req: apiFetch<{ data: AdminMsmeApp[] }>('/admin/msme/applications') },
+      { key: 'Bookings', req: apiFetch<{ data: AdminBooking[] }>('/admin/bookings') },
+      { key: 'Certificates', req: apiFetch<{ data: AdminCert[] }>('/admin/certificates') },
+      { key: 'Packages', req: apiFetch<{ data: AdminPackage[] }>('/packages') },
+      { key: 'Reviews', req: apiFetch<{ data: AdminReview[] }>('/admin/reviews') },
+      { key: 'Users', req: apiFetch<{ data: AdminUser[] }>('/admin/users') },
+      { key: 'Tour Guides', req: apiFetch<{ data: AdminGuide[] }>('/tour-guides') },
+      { key: 'Treasury', req: apiFetch<{ data: AdminSettings }>('/admin/settings') },
+      { key: 'Audit Log', req: apiFetch<{ data: AdminAuditLog[] }>('/admin/audit-logs') },
+    ] as const;
+
+    const results = await Promise.allSettled(entries.map((e) => e.req));
+    const failed: string[] = [];
+
+    if (results[0].status === 'fulfilled') setOverview((results[0].value as { data: AdminOverview }).data);
+    else failed.push(entries[0].key);
+    if (results[1].status === 'fulfilled') setPois((results[1].value as { data: AdminPoi[] }).data);
+    else failed.push(entries[1].key);
+    if (results[2].status === 'fulfilled') setMsmeApps((results[2].value as { data: AdminMsmeApp[] }).data);
+    else failed.push(entries[2].key);
+    if (results[3].status === 'fulfilled') setBookings((results[3].value as { data: AdminBooking[] }).data);
+    else failed.push(entries[3].key);
+    if (results[4].status === 'fulfilled') setCerts((results[4].value as { data: AdminCert[] }).data);
+    else failed.push(entries[4].key);
+    if (results[5].status === 'fulfilled') setPackages((results[5].value as { data: AdminPackage[] }).data);
+    else failed.push(entries[5].key);
+    if (results[6].status === 'fulfilled') setReviews((results[6].value as { data: AdminReview[] }).data);
+    else failed.push(entries[6].key);
+    if (results[7].status === 'fulfilled') setUsers((results[7].value as { data: AdminUser[] }).data);
+    else failed.push(entries[7].key);
+    if (results[8].status === 'fulfilled') setGuides((results[8].value as { data: AdminGuide[] }).data);
+    else failed.push(entries[8].key);
+    if (results[9].status === 'fulfilled') setSettings((results[9].value as { data: AdminSettings }).data);
+    else failed.push(entries[9].key);
+    if (results[10].status === 'fulfilled') setAuditLogs((results[10].value as { data: AdminAuditLog[] }).data);
+    else failed.push(entries[10].key);
+
+    setFailedDatasets(failed);
+    if (failed.length > 0) {
+      pushToast({ message: `Some governance datasets could not load (${failed.join(', ')}).`, tone: 'error' });
     }
+    setLoading(false);
   }, [allowed, pushToast]);
 
   useEffect(() => {
@@ -298,12 +315,12 @@ export default function AdminConsolePage() {
   if (!allowed) {
     return (
       <div className="max-w-lg mx-auto px-4 py-16 text-center space-y-4">
-        <ShieldCheck className="w-10 h-10 text-[#BF1F46] mx-auto" />
+        <ShieldCheck className="w-10 h-10 text-[#BE123C] mx-auto" />
         <h1 className="text-2xl font-extrabold">City Tourism &amp; NCMF Admin Only</h1>
         <p className="text-sm text-[var(--vg-ink-muted)]">
           Sign in with an authorized LGU / DOT-IX / NCMF Administrator account to access RA 9593 governance tools.
         </p>
-        <Link href="/login?next=/admin" className="min-h-[48px] px-5 rounded-2xl bg-[#BF1F46] text-white font-extrabold text-sm inline-flex items-center">
+        <Link href="/login?next=/admin" className="min-h-[48px] px-5 rounded-2xl vg-btn-primary text-sm inline-flex items-center">
           Admin Sign In
         </Link>
       </div>
@@ -481,24 +498,24 @@ export default function AdminConsolePage() {
     }
   };
 
-  const TABS: Array<{ id: AdminTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
+  const TABS: Array<{ id: AdminTab; label: string; count?: number; icon: React.ComponentType<{ className?: string }> }> = [
     { id: 'overview', label: 'Overview', icon: ShieldCheck },
-    { id: 'pois', label: `POIs & RA 9593 (${pois.length})`, icon: Award },
-    { id: 'msme', label: `MSME Queue (${overview?.pendingMsmeApps ?? 0})`, icon: Building2 },
-    { id: 'bookings', label: `Bookings (${overview?.pendingPaymentProofs ?? 0} pending)`, icon: Ticket },
-    { id: 'certs', label: `Certs (${certs.length})`, icon: FileBadge },
-    { id: 'packages', label: 'Packages', icon: Ticket },
-    { id: 'reviews', label: 'Reviews', icon: MessageSquare },
+    { id: 'pois', label: 'POIs & RA 9593', count: pois.length, icon: Award },
+    { id: 'msme', label: 'MSME Queue', count: overview?.pendingMsmeApps ?? msmeApps.filter((m) => m.status === 'pending').length, icon: Building2 },
+    { id: 'bookings', label: 'Bookings', count: overview?.pendingPaymentProofs ?? 0, icon: Ticket },
+    { id: 'certs', label: 'Certs', count: certs.length, icon: FileBadge },
+    { id: 'packages', label: 'Packages', count: packages.length, icon: Ticket },
+    { id: 'reviews', label: 'Reviews', count: reviews.length, icon: MessageSquare },
     { id: 'users', label: 'Users & Guides', icon: Users },
     { id: 'settings', label: 'Treasury', icon: Settings },
-    { id: 'audit', label: 'Audit Log', icon: ClipboardList },
+    { id: 'audit', label: 'Audit Log', count: auditLogs.length, icon: ClipboardList },
   ];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 vg-reveal">
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#BF1F46] dark:text-[#FECB00]">
+          <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#BE123C] dark:text-[#FECB00]">
             <ShieldCheck className="w-4 h-4" /> Zamboanga City LGU · DOT Region IX · NCMF
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold mt-0.5">Tourism Governance Command Center</h1>
@@ -507,626 +524,720 @@ export default function AdminConsolePage() {
           <button
             type="button"
             onClick={() => void downloadExport('csv')}
-            className="min-h-[44px] px-4 rounded-2xl bg-[#433458] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[44px] px-4 rounded-xl vg-btn-secondary text-xs inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <Download className="w-4 h-4 text-[#FECB00]" /> Export CSV
+            <Download className="w-4 h-4 text-[#BE123C]" /> Export CSV
           </button>
           <button
             type="button"
             onClick={() => void downloadExport('json')}
-            className="min-h-[44px] px-4 rounded-2xl border border-[var(--vg-border-strong)] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[44px] px-4 rounded-xl vg-btn-secondary text-xs inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Download className="w-4 h-4" /> Export JSON
           </button>
         </div>
       </header>
 
-      {/* Scrollable Tab Bar */}
-      <nav aria-label="Admin Governance Sections" className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-        {TABS.map((tItem) => {
-          const Icon = tItem.icon;
-          const active = tab === tItem.id;
-          return (
-            <button
-              key={tItem.id}
-              type="button"
-              onClick={() => setTab(tItem.id)}
-              className={`shrink-0 min-h-[44px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer ${
-                active
-                  ? 'bg-[#BF1F46] text-white shadow-sm'
-                  : 'bg-[var(--vg-surface)] border border-[var(--vg-border-strong)]'
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              <span>{tItem.label}</span>
-            </button>
-          );
-        })}
-      </nav>
-
-      {/* TAB 1: OVERVIEW */}
-      {tab === 'overview' && overview && (
-        <div className="space-y-6">
-          <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {[
-              { label: 'Verified Regional POIs', value: overview.totalPois, pill: `${overview.ra9593CompliantPois} RA 9593` },
-              { label: 'Verified Tour Revenue', value: `₱${overview.verifiedRevenuePhp.toLocaleString()}`, pill: `${overview.totalBookings} bookings` },
-              { label: 'Pending Payment Proofs', value: overview.pendingPaymentProofs, pill: 'Treasury Queue' },
-              { label: 'Pending MSME Declarations', value: overview.pendingMsmeApps, pill: `${overview.activeGuides} DOT-IX Guides` },
-            ].map((kpi) => (
-              <div key={kpi.label} className="vg-card rounded-3xl p-5 space-y-2">
-                <p className="text-xs font-bold text-[var(--vg-ink-muted)]">{kpi.label}</p>
-                <p className="text-2xl sm:text-3xl font-extrabold text-[#433458] dark:text-[#FFF0F8]">{kpi.value}</p>
-                <span className="inline-block rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[11px] font-extrabold">
-                  {kpi.pill}
-                </span>
-              </div>
-            ))}
-          </section>
-
-          <section className="vg-card rounded-3xl p-6 space-y-4">
-            <h2 className="text-base font-extrabold">Regional Registry by Halal Assurance Tier</h2>
-            <div className="h-64 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={tierChartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(67,52,88,0.12)" />
-                  <XAxis dataKey="tier" tick={{ fontSize: 11 }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Bar dataKey="count" fill="#BF1F46" radius={[10, 10, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </section>
+      {failedDatasets.length > 0 && (
+        <div role="alert" className="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2 font-bold text-amber-900 dark:text-amber-200">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <span>Could not refresh: {failedDatasets.join(', ')}. Other datasets remain available.</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void refreshAll()}
+            className="min-h-[38px] px-3.5 rounded-xl vg-btn-secondary text-xs inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <RefreshCw className="w-3.5 h-3.5" /> Retry Datasets
+          </button>
         </div>
       )}
 
-      {/* TAB 2: POIs & RA 9593 PROMOTION GATE */}
-      {tab === 'pois' && (
-        <div className="space-y-5">
-          {promoPoi && (
-            <form onSubmit={submitPromotion} className="vg-card rounded-3xl p-5 border-2 border-[#BF1F46] space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-base font-extrabold">RA 9593 Statutory Promotion Gate — {promoPoi.name}</h2>
-                <button type="button" onClick={() => setPromoPoi(null)} className="text-xs font-bold underline cursor-pointer">
-                  Close
-                </button>
-              </div>
-              <p className="text-xs text-[var(--vg-ink-muted)]">
-                Republic Act No. 9593 requires a valid DOT Accreditation Number or LGU Mayor&apos;s Business Permit before enabling featured or sponsored placement.
-              </p>
+      {/* Desktop 220px Persistent Left Sidebar + Mobile Single-Row Scrollable Tab Switcher */}
+      <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-6 items-start">
+        <nav
+          aria-label="Admin Governance Sections"
+          className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 lg:flex-col lg:overflow-visible lg:pb-2 lg:sticky lg:top-20 lg:bg-[var(--vg-surface)] lg:border lg:border-[var(--vg-border)] lg:rounded-2xl lg:p-2"
+        >
+          {TABS.map((tItem) => {
+            const Icon = tItem.icon;
+            const active = tab === tItem.id;
+            return (
+              <button
+                key={tItem.id}
+                type="button"
+                onClick={() => setTab(tItem.id)}
+                className={`shrink-0 min-h-[42px] px-3.5 lg:px-3 rounded-full lg:rounded-xl text-xs font-bold inline-flex items-center justify-between gap-2 transition-colors cursor-pointer lg:w-full ${
+                  active
+                    ? 'bg-[#BE123C] text-white lg:bg-[var(--vg-accent-tint)] lg:text-[#BE123C] lg:dark:text-[#FECB00] lg:border lg:border-[#FECDD3] lg:dark:border-[#BE123C]/40 font-extrabold'
+                    : 'bg-[var(--vg-surface)] lg:bg-transparent border border-[var(--vg-border-strong)] lg:border-transparent text-[var(--vg-ink)] hover:bg-[var(--vg-surface-tint)]'
+                }`}
+              >
+                <span className="inline-flex items-center gap-2 truncate">
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">{tItem.label}</span>
+                </span>
+                {typeof tItem.count === 'number' && (
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums ${
+                      active
+                        ? 'bg-white/20 text-white lg:bg-[#BE123C] lg:text-white'
+                        : 'bg-[var(--vg-surface-tint)] text-[var(--vg-ink-muted)]'
+                    }`}
+                  >
+                    {tItem.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
 
-              {ra9593Error && (
-                <div role="alert" className="rounded-2xl bg-rose-100 border border-rose-300 text-rose-900 p-3.5 text-xs font-bold flex items-start gap-2">
-                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                  <span>{ra9593Error}</span>
+        <div className="min-w-0 space-y-6">
+          {/* TAB 1: OVERVIEW */}
+          {tab === 'overview' && overview && (
+            <div className="space-y-6">
+              <section className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+                {[
+                  { label: 'Verified Regional POIs', value: overview.totalPois, pill: `${overview.ra9593CompliantPois} RA 9593` },
+                  { label: 'Verified Tour Revenue', value: `₱${overview.verifiedRevenuePhp.toLocaleString()}`, pill: `${overview.totalBookings} bookings` },
+                  { label: 'Pending Payment Proofs', value: overview.pendingPaymentProofs, pill: 'Treasury Queue' },
+                  { label: 'Pending MSME Declarations', value: overview.pendingMsmeApps, pill: `${overview.activeGuides} DOT-IX Guides` },
+                ].map((kpi) => (
+                  <div key={kpi.label} className="vg-card rounded-2xl p-5 space-y-2">
+                    <p className="text-xs font-bold text-[var(--vg-ink-muted)]">{kpi.label}</p>
+                    <p className="text-2xl sm:text-3xl font-extrabold text-[var(--vg-ink)] tabular-nums">{kpi.value}</p>
+                    <span className="inline-block rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 px-2.5 py-0.5 text-[11px] font-bold">
+                      {kpi.pill}
+                    </span>
+                  </div>
+                ))}
+              </section>
+
+              <section className="vg-card rounded-3xl p-6 space-y-4">
+                <h2 className="text-base font-extrabold">Regional Registry by Halal Assurance Tier</h2>
+                <div className="h-64 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={tierChartData}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                      <XAxis dataKey="tier" tick={{ fontSize: 11, fill: '#475569' }} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#475569' }} />
+                      <Tooltip />
+                      <Bar dataKey="count" fill="#BE123C" radius={[8, 8, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
                 </div>
-              )}
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <input value={promoAcc} onChange={(e) => setPromoAcc(e.target.value)} className="vg-input text-xs" placeholder="DOT Accreditation No. (e.g. DOT-IX-2026-088)" />
-                <input value={promoMayor} onChange={(e) => setPromoMayor(e.target.value)} className="vg-input text-xs" placeholder="LGU Mayor's Permit No." />
-                <select value={promoTier} onChange={(e) => setPromoTier(e.target.value as 'organic' | 'featured' | 'sponsored')} className="vg-input text-xs font-bold">
-                  <option value="featured">Featured Tier</option>
-                  <option value="sponsored">Sponsored Spotlight</option>
-                  <option value="organic">Organic (No Promotion)</option>
-                </select>
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <label className="inline-flex items-center gap-2 text-xs font-extrabold cursor-pointer">
-                  <input type="checkbox" checked={promoIsPromoted} onChange={(e) => setPromoIsPromoted(e.target.checked)} className="accent-[#BF1F46]" />
-                  Enable Official Marketing Promotion
-                </label>
-                <button type="submit" disabled={!canMutate} className="min-h-[44px] px-5 rounded-xl bg-[#BF1F46] text-white text-xs font-extrabold cursor-pointer">
-                  Validate &amp; Save Promotion
-                </button>
-              </div>
-            </form>
+              </section>
+            </div>
           )}
 
-          {/* Quick Add POI */}
-          <form onSubmit={handleCreatePoi} className="vg-card rounded-3xl p-5 grid grid-cols-1 sm:grid-cols-6 gap-2.5 items-end">
-            <input required value={newPoiName} onChange={(e) => setNewPoiName(e.target.value)} placeholder="New POI Name" className="vg-input text-xs sm:col-span-2" />
-            <select value={newPoiProv} onChange={(e) => setNewPoiProv(e.target.value)} className="vg-input text-xs">
-              {PROVINCES.map((p) => <option key={p} value={p}>{p}</option>)}
-            </select>
-            <select value={newPoiCat} onChange={(e) => setNewPoiCat(e.target.value as typeof newPoiCat)} className="vg-input text-xs">
-              <option value="dining">Dining</option>
-              <option value="worship">Mosque</option>
-              <option value="church">Church/Shrine</option>
-              <option value="cultural">Cultural</option>
-              <option value="market">Market</option>
-              <option value="lodging">Lodging</option>
-            </select>
-            <select value={newPoiTier} onChange={(e) => setNewPoiTier(e.target.value as typeof newPoiTier)} className="vg-input text-xs">
-              <option value="tier1">Tier 1</option>
-              <option value="tier2">Tier 2</option>
-              <option value="tier3">Tier 3</option>
-              <option value="tier4">Tier 4</option>
-            </select>
-            <input required value={newPoiAddr} onChange={(e) => setNewPoiAddr(e.target.value)} placeholder="Street Address" className="vg-input text-xs sm:col-span-4" />
-            <button type="submit" disabled={!canMutate} className="min-h-[44px] px-4 rounded-xl bg-[#433458] text-white text-xs font-extrabold sm:col-span-2 inline-flex items-center justify-center gap-1.5 cursor-pointer">
-              <Plus className="w-4 h-4 text-[#FECB00]" /> Add Verified POI
-            </button>
-          </form>
-
-          <div className="space-y-2.5">
-            {pois.map((poi) => (
-              <div key={poi.id} className="vg-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-sm font-extrabold">{poi.name}</h3>
-                    <HalalBadge tier={poi.tier} compact />
-                    {poi.isPromoted && (
-                      <span className="rounded-full bg-[#FECB00] text-[#433458] px-2.5 py-0.5 text-[10px] font-extrabold uppercase">
-                        ★ {poi.promotionTier}
-                      </span>
-                    )}
-                    {poi.ra9593Compliant && (
-                      <span className="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[10px] font-extrabold">
-                        RA 9593 Compliant
-                      </span>
-                    )}
+          {/* TAB 2: POIs & RA 9593 PROMOTION GATE */}
+          {tab === 'pois' && (
+            <div className="space-y-5">
+              {promoPoi && (
+                <form onSubmit={submitPromotion} className="vg-card rounded-3xl p-5 border-2 border-[#BE123C] space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="text-base font-extrabold">RA 9593 Statutory Promotion Gate — {promoPoi.name}</h2>
+                    <button type="button" onClick={() => setPromoPoi(null)} className="text-xs font-bold underline cursor-pointer">
+                      Close
+                    </button>
                   </div>
                   <p className="text-xs text-[var(--vg-ink-muted)]">
-                    {poi.province} · {poi.accreditationNumber || poi.mayorsPermitNumber || 'No DOT/Mayor Permit on file'}
+                    Republic Act No. 9593 requires a valid DOT Accreditation Number or LGU Mayor&apos;s Business Permit before enabling featured or sponsored placement.
                   </p>
+
+                  {ra9593Error && (
+                    <div role="alert" className="rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-300 text-rose-900 dark:text-rose-200 p-3.5 text-xs font-bold flex items-start gap-2">
+                      <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                      <span>{ra9593Error}</span>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <input value={promoAcc} onChange={(e) => setPromoAcc(e.target.value)} className="vg-input text-xs" placeholder="DOT Accreditation No. (e.g. DOT-IX-2026-088)" />
+                    <input value={promoMayor} onChange={(e) => setPromoMayor(e.target.value)} className="vg-input text-xs" placeholder="LGU Mayor's Permit No." />
+                    <select value={promoTier} onChange={(e) => setPromoTier(e.target.value as 'organic' | 'featured' | 'sponsored')} className="vg-input text-xs font-bold">
+                      <option value="featured">Featured Tier</option>
+                      <option value="sponsored">Sponsored Spotlight</option>
+                      <option value="organic">Organic (No Promotion)</option>
+                    </select>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <label className="inline-flex items-center gap-2 text-xs font-extrabold cursor-pointer">
+                      <input type="checkbox" checked={promoIsPromoted} onChange={(e) => setPromoIsPromoted(e.target.checked)} className="accent-[#BE123C]" />
+                      Enable Official Marketing Promotion
+                    </label>
+                    <button type="submit" disabled={!canMutate} className="min-h-[44px] px-5 rounded-xl vg-btn-primary text-xs cursor-pointer">
+                      Validate &amp; Save Promotion
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {/* Quick Add POI */}
+              <form onSubmit={handleCreatePoi} className="vg-card rounded-3xl p-5 grid grid-cols-1 sm:grid-cols-6 gap-2.5 items-end">
+                <input required value={newPoiName} onChange={(e) => setNewPoiName(e.target.value)} placeholder="New POI Name" className="vg-input text-xs sm:col-span-2" />
+                <select value={newPoiProv} onChange={(e) => setNewPoiProv(e.target.value)} className="vg-input text-xs">
+                  {PROVINCES.map((p) => <option key={p} value={p}>{p}</option>)}
+                </select>
+                <select value={newPoiCat} onChange={(e) => setNewPoiCat(e.target.value as typeof newPoiCat)} className="vg-input text-xs">
+                  <option value="dining">Dining</option>
+                  <option value="worship">Mosque</option>
+                  <option value="church">Church/Shrine</option>
+                  <option value="cultural">Cultural</option>
+                  <option value="market">Market</option>
+                  <option value="lodging">Lodging</option>
+                </select>
+                <select value={newPoiTier} onChange={(e) => setNewPoiTier(e.target.value as typeof newPoiTier)} className="vg-input text-xs">
+                  <option value="tier1">Tier 1</option>
+                  <option value="tier2">Tier 2</option>
+                  <option value="tier3">Tier 3</option>
+                  <option value="tier4">Tier 4</option>
+                </select>
+                <input required value={newPoiAddr} onChange={(e) => setNewPoiAddr(e.target.value)} placeholder="Street Address" className="vg-input text-xs sm:col-span-4" />
+                <button type="submit" disabled={!canMutate} className="min-h-[44px] px-4 rounded-xl vg-btn-primary text-xs sm:col-span-2 inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                  <Plus className="w-4 h-4" /> Add Verified POI
+                </button>
+              </form>
+
+              <div className="space-y-2.5">
+                {pois.map((poi) => (
+                  <div key={poi.id} className="vg-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-sm font-extrabold">{poi.name}</h3>
+                        <HalalBadge tier={poi.tier} category={poi.category} compact />
+                        {poi.isPromoted && (
+                          <span className="rounded-full bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 text-[10px] font-extrabold uppercase">
+                            ★ {poi.promotionTier}
+                          </span>
+                        )}
+                        {poi.ra9593Compliant && (
+                          <span className="rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-extrabold">
+                            RA 9593 Compliant
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-[var(--vg-ink-muted)]">
+                        {poi.province} · {poi.accreditationNumber || poi.mayorsPermitNumber || 'No DOT/Mayor Permit on file'}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openPromoEditor(poi)}
+                        className="min-h-[44px] px-3.5 rounded-xl vg-btn-secondary text-xs cursor-pointer"
+                      >
+                        RA 9593 / Promote
+                      </button>
+                      <InlineConfirmDelete
+                        label={`Delete ${poi.name}`}
+                        onConfirm={async () => {
+                          await apiFetch(`/admin/pois/${poi.id}`, { method: 'DELETE' });
+                          await refreshAll();
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 3: MSME APPROVAL QUEUE */}
+          {tab === 'msme' && (
+            <div className="space-y-3">
+              {msmeApps.length === 0 ? (
+                <div className="vg-card rounded-2xl p-8 text-center text-xs text-[var(--vg-ink-muted)]">
+                  No MSME Halal self-declarations submitted yet.
                 </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => openPromoEditor(poi)}
-                    className="min-h-[44px] px-3.5 rounded-xl bg-[#433458] text-white text-xs font-extrabold cursor-pointer"
-                  >
-                    RA 9593 / Promote
+              ) : msmeApps.map((app) => {
+                const claimTok = issuedTokens[app.id];
+                return (
+                  <article key={app.id} className="vg-card rounded-3xl p-5 space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex-1 min-w-0">
+                        <span className="text-xs font-mono font-extrabold text-[#BE123C]">{app.applicationNumber}</span>
+                        <h3 className="text-base font-extrabold">{app.businessName}</h3>
+                        <p className="text-xs text-[var(--vg-ink-muted)]">
+                          Owner: {app.ownerName} · {app.contactPhone} · {app.province} · Target {app.targetTier.toUpperCase()}
+                        </p>
+                        <p className="text-xs mt-1.5">{app.kitchenPracticesDescription}</p>
+                      </div>
+                      <span className="shrink-0 rounded-full bg-[var(--vg-surface-tint)] border border-[var(--vg-border)] px-3 py-1 text-xs font-extrabold uppercase">
+                        {app.status}
+                      </span>
+                    </div>
+
+                    {claimTok && (
+                      <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 p-3.5 space-y-1.5 text-xs">
+                        <p className="font-extrabold text-emerald-800 dark:text-emerald-200">
+                          One-Time Guest MSME Claim Token Generated (share securely with owner):
+                        </p>
+                        <div className="flex items-center gap-2">
+                          <code className="flex-1 rounded-lg bg-white/80 dark:bg-black/30 px-2.5 py-1.5 font-mono text-[11px] break-all">
+                            {claimTok}
+                          </code>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              void navigator.clipboard?.writeText(claimTok);
+                              pushToast({ message: 'Claim token copied.' });
+                            }}
+                            aria-label="Copy claim token"
+                            className="min-h-[40px] px-3 rounded-xl bg-[#076846] text-white font-bold inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <Copy className="w-3.5 h-3.5" /> Copy
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {app.status === 'pending' && (
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          disabled={!canMutate}
+                          onClick={() => void decideMsme(app.id, 'approved')}
+                          className="min-h-[44px] px-4 rounded-xl bg-[#076846] hover:bg-[#055237] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <CheckCircle2 className="w-4 h-4" /> Approve &amp; Auto-Publish POI
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!canMutate}
+                          onClick={() => void decideMsme(app.id, 'rejected')}
+                          className="min-h-[44px] px-4 rounded-xl vg-btn-destructive text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <XCircle className="w-4 h-4" /> Reject
+                        </button>
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+          )}
+
+          {/* TAB 4: BOOKINGS & PAYMENT VERIFICATION */}
+          {tab === 'bookings' && (
+            <div className="space-y-3">
+              {bookings.length === 0 ? (
+                <div className="vg-card rounded-2xl p-8 text-center text-xs text-[var(--vg-ink-muted)]">
+                  No package bookings recorded yet.
+                </div>
+              ) : bookings.map((b) => (
+                <article key={b.id} className="vg-card rounded-3xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-mono font-extrabold text-[#BE123C]">{b.bookingReference}</span>
+                      <span className="rounded-full bg-[var(--vg-surface-tint)] border border-[var(--vg-border)] px-2.5 py-0.5 text-[10px] font-extrabold uppercase">
+                        {b.paymentStatus.replace(/_/g, ' ')}
+                      </span>
+                      <span className="rounded-full bg-slate-100 dark:bg-slate-800 text-[var(--vg-ink)] px-2.5 py-0.5 text-[10px] font-extrabold uppercase">
+                        {b.paymentChannel}
+                      </span>
+                    </div>
+                    <h3 className="text-sm font-extrabold">
+                      {b.userName} ({b.paxCount} pax) — {b.package.title}
+                    </h3>
+                    <p className="text-xs text-[var(--vg-ink-muted)]">
+                      Total: <strong>₱{b.totalAmountPaid.toLocaleString()}</strong> · Date: {new Date(b.travelDate).toLocaleDateString()}
+                      {b.paymentReference ? ` · Ref: ${b.paymentReference}` : ''}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {b.proofOfPaymentUrl && (
+                      <button
+                        type="button"
+                        onClick={() => void openPrivateProof(b.proofOfPaymentUrl!)}
+                        className="min-h-[44px] px-3.5 rounded-xl vg-btn-secondary text-xs cursor-pointer"
+                      >
+                        View Receipt
+                      </button>
+                    )}
+                    {b.paymentStatus !== 'paid' && (
+                      <>
+                        <button
+                          type="button"
+                          disabled={!canMutate}
+                          onClick={() => void verifyPayment(b.id, 'approve')}
+                          className="min-h-[44px] px-4 rounded-xl bg-[#076846] hover:bg-[#055237] text-white text-xs font-extrabold cursor-pointer"
+                        >
+                          Verify &amp; Issue QR
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!canMutate}
+                          onClick={() => void verifyPayment(b.id, 'reject')}
+                          className="min-h-[44px] px-3.5 rounded-xl vg-btn-destructive text-xs cursor-pointer"
+                        >
+                          Return Proof
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+
+          {/* TAB 5: CERTIFICATES */}
+          {tab === 'certs' && (
+            <div className="space-y-3">
+              {certs.length === 0 ? (
+                <div className="vg-card rounded-2xl p-8 text-center text-xs text-[var(--vg-ink-muted)]">
+                  No Halal certificates submitted yet.
+                </div>
+              ) : certs.map((c) => (
+                <div key={c.id} className="vg-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-extrabold">{c.poi.name} ({c.poi.province})</p>
+                    <p className="text-xs text-[var(--vg-ink-muted)]">{c.certBody} · #{c.certNumber} · Status: <strong>{c.status}</strong></p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {c.documentUrl && (
+                      <button
+                        type="button"
+                        onClick={() => void openPrivateProof(c.documentUrl!)}
+                        className="min-h-[40px] px-3 rounded-xl vg-btn-secondary text-xs cursor-pointer"
+                      >
+                        View Document
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      disabled={!canMutate}
+                      onClick={async () => {
+                        await apiFetch(`/admin/certificates/${c.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'approved' }) });
+                        pushToast({ message: 'Certificate approved.', tone: 'success' });
+                        await refreshAll();
+                      }}
+                      className="min-h-[40px] px-3 rounded-xl bg-[#076846] hover:bg-[#055237] text-white text-xs font-extrabold cursor-pointer"
+                    >
+                      Approve
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!canMutate}
+                      onClick={async () => {
+                        await apiFetch(`/admin/certificates/${c.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'rejected' }) });
+                        await refreshAll();
+                      }}
+                      className="min-h-[40px] px-3 rounded-xl vg-btn-destructive text-xs cursor-pointer"
+                    >
+                      Reject
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* TAB 6: PACKAGES EDITOR */}
+          {tab === 'packages' && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {packages.map((pkg) => (
+                <form
+                  key={pkg.id}
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const fd = new FormData(e.currentTarget);
+                    await apiFetch(`/admin/packages/${pkg.id}`, {
+                      method: 'PUT',
+                      body: JSON.stringify({
+                        title: String(fd.get('title') || pkg.title),
+                        pricePhp: Number(fd.get('pricePhp') || pkg.pricePhp),
+                        duration: String(fd.get('duration') || pkg.duration),
+                      }),
+                    });
+                    pushToast({ message: `Updated ${pkg.codeLabel}.`, tone: 'success' });
+                    await refreshAll();
+                  }}
+                  className="vg-card rounded-3xl p-5 space-y-3"
+                >
+                  <span className="text-xs font-extrabold text-[#BE123C]">{pkg.codeLabel}</span>
+                  <input name="title" defaultValue={pkg.title} className="vg-input text-xs font-bold" />
+                  <input name="pricePhp" type="number" defaultValue={pkg.pricePhp} className="vg-input text-xs" />
+                  <input name="duration" defaultValue={pkg.duration} className="vg-input text-xs" />
+                  <button type="submit" disabled={!canMutate} className="w-full min-h-[44px] rounded-xl vg-btn-primary text-xs cursor-pointer">
+                    Save Package
                   </button>
-                  <InlineConfirmDelete
-                    label={`Delete ${poi.name}`}
-                    onConfirm={async () => {
-                      await apiFetch(`/admin/pois/${poi.id}`, { method: 'DELETE' });
-                      await refreshAll();
-                    }}
+                </form>
+              ))}
+            </div>
+          )}
+
+          {/* TAB 7: REVIEWS MODERATION */}
+          {tab === 'reviews' && (
+            <div className="space-y-3">
+              {reviews.map((rev) => (
+                <div key={rev.id} className="vg-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-extrabold text-[#BE123C]">{rev.poi.name} · {rev.rating}/5 ★</p>
+                    <p className="text-sm font-bold">{rev.authorName}</p>
+                    <p className="text-xs text-[var(--vg-ink-muted)]">{rev.comment}</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={!canMutate}
+                      onClick={async () => {
+                        const next = rev.moderationStatus === 'published' ? 'hidden' : 'published';
+                        await apiFetch(`/admin/reviews/${rev.id}`, { method: 'PATCH', body: JSON.stringify({ moderationStatus: next }) });
+                        pushToast({ message: `Review marked ${next}.` });
+                        await refreshAll();
+                      }}
+                      className="min-h-[40px] px-3.5 rounded-xl vg-btn-secondary text-xs cursor-pointer"
+                    >
+                      {rev.moderationStatus === 'published' ? 'Hide Review' : 'Restore Review'}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* TAB 8: USERS & GUIDES */}
+          {tab === 'users' && (
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+              <div className="space-y-4">
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    await apiFetch('/admin/users', {
+                      method: 'POST',
+                      body: JSON.stringify({
+                        fullName: newUserName.trim(),
+                        email: newUserEmail.trim(),
+                        password: newUserPass,
+                        role: newUserRole,
+                      }),
+                    });
+                    setNewUserName('');
+                    setNewUserEmail('');
+                    setNewUserPass('');
+                    pushToast({ message: 'Staff / role account provisioned.', tone: 'success' });
+                    await refreshAll();
+                  }}
+                  className="vg-card rounded-3xl p-5 space-y-3"
+                >
+                  <h2 className="text-base font-extrabold">Provision Staff / Guide / Merchant Account</h2>
+                  <input required value={newUserName} onChange={(e) => setNewUserName(e.target.value)} className="vg-input text-xs" placeholder="Full Name" />
+                  <input required type="email" value={newUserEmail} onChange={(e) => setNewUserEmail(e.target.value)} className="vg-input text-xs" placeholder="Email" />
+                  <input required type="password" minLength={8} value={newUserPass} onChange={(e) => setNewUserPass(e.target.value)} className="vg-input text-xs" placeholder="Temporary Password (min 8 chars)" />
+                  <select value={newUserRole} onChange={(e) => setNewUserRole(e.target.value as typeof newUserRole)} className="vg-input text-xs font-bold">
+                    <option value="guide">Tour Guide</option>
+                    <option value="merchant">Merchant</option>
+                    <option value="admin">Admin</option>
+                    <option value="tourist">Tourist</option>
+                  </select>
+                  <button type="submit" disabled={!canMutate} className="w-full min-h-[44px] rounded-xl vg-btn-primary text-xs cursor-pointer">
+                    Create Account
+                  </button>
+                </form>
+
+                <div className="space-y-2">
+                  {users.map((u) => (
+                    <div key={u.id} className="vg-card rounded-2xl p-3.5 flex items-center justify-between gap-2 text-xs">
+                      <div>
+                        <p className="font-extrabold">{u.fullName} <span className="uppercase text-[#BE123C]">({u.role})</span></p>
+                        <p className="text-[var(--vg-ink-muted)]">{u.email}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className={`font-extrabold ${u.isActive ? 'text-[#076846]' : 'text-red-700'}`}>
+                          {u.isActive ? 'Active' : 'Disabled'}
+                        </span>
+                        {u.id !== user?.id && (
+                          <button
+                            type="button"
+                            disabled={!canMutate}
+                            onClick={async () => {
+                              await apiFetch(`/admin/users/${u.id}`, {
+                                method: 'PATCH',
+                                body: JSON.stringify({ isActive: !u.isActive }),
+                              });
+                              pushToast({ message: `${u.fullName} ${u.isActive ? 'disabled' : 're-enabled'}.` });
+                              await refreshAll();
+                            }}
+                            className="min-h-[36px] px-2.5 rounded-xl vg-btn-secondary text-xs cursor-pointer"
+                          >
+                            {u.isActive ? 'Disable' : 'Enable'}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    await apiFetch('/admin/guides', {
+                      method: 'POST',
+                      body: JSON.stringify({
+                        name: newGuideName.trim(),
+                        accreditationNumber: newGuideAcc.trim(),
+                        contactPhone: newGuidePhone.trim() || undefined,
+                        languages: ['English', 'Chavacano', 'Tausug'],
+                      }),
+                    });
+                    setNewGuideName('');
+                    setNewGuideAcc('');
+                    setNewGuidePhone('');
+                    pushToast({ message: 'DOT-IX guide added to roster.', tone: 'success' });
+                    await refreshAll();
+                  }}
+                  className="vg-card rounded-3xl p-5 space-y-3"
+                >
+                  <h2 className="text-base font-extrabold">Register Accredited DOT-IX Tour Guide</h2>
+                  <input required value={newGuideName} onChange={(e) => setNewGuideName(e.target.value)} className="vg-input text-xs" placeholder="Guide Full Name" />
+                  <input required value={newGuideAcc} onChange={(e) => setNewGuideAcc(e.target.value)} className="vg-input text-xs" placeholder="DOT-IX-TG-2026-XXX" />
+                  <input value={newGuidePhone} onChange={(e) => setNewGuidePhone(e.target.value)} className="vg-input text-xs" placeholder="Contact Phone" />
+                  <button type="submit" disabled={!canMutate} className="w-full min-h-[44px] rounded-xl vg-btn-secondary text-xs cursor-pointer">
+                    Add Guide Profile
+                  </button>
+                </form>
+
+                <div className="space-y-2">
+                  {guides.map((g) => (
+                    <div key={g.id} className="vg-card rounded-2xl p-3.5 flex items-center justify-between gap-2 text-xs">
+                      <div>
+                        <p className="font-extrabold">{g.name}</p>
+                        <p className="font-mono text-[#076846]">{g.accreditationNumber}</p>
+                      </div>
+                      <span className="uppercase font-extrabold text-[var(--vg-ink-muted)]">{g.status}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 9: TREASURY PAYMENT SETTINGS */}
+          {tab === 'settings' && settings && (
+            <form onSubmit={saveSettings} className="vg-card rounded-3xl p-6 space-y-4 max-w-3xl">
+              <h2 className="text-lg font-extrabold">Zamboanga City Tourism Treasury Receiving Details</h2>
+              <p className="text-xs text-[var(--vg-ink-muted)]">
+                Changes update live on all package checkout pages (GCash, Maya, LandBank SOA, and official QR Ph image).
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold mb-1">GCash Account Name</label>
+                  <input value={settings.gcashAccountName} onChange={(e) => setSettings({ ...settings, gcashAccountName: e.target.value })} className="vg-input text-xs" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">GCash Mobile Number</label>
+                  <input value={settings.gcashNumber} onChange={(e) => setSettings({ ...settings, gcashNumber: e.target.value })} className="vg-input text-xs font-mono" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Maya Account Name</label>
+                  <input value={settings.mayaAccountName} onChange={(e) => setSettings({ ...settings, mayaAccountName: e.target.value })} className="vg-input text-xs" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Maya Mobile Number</label>
+                  <input value={settings.mayaNumber} onChange={(e) => setSettings({ ...settings, mayaNumber: e.target.value })} className="vg-input text-xs font-mono" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">LandBank Account Name</label>
+                  <input value={settings.landbankAccountName} onChange={(e) => setSettings({ ...settings, landbankAccountName: e.target.value })} className="vg-input text-xs" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">LandBank Account Number</label>
+                  <input value={settings.landbankAccountNumber} onChange={(e) => setSettings({ ...settings, landbankAccountNumber: e.target.value })} className="vg-input text-xs font-mono" />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-bold mb-1">LandBank Deposit / SOA Instructions</label>
+                  <textarea rows={2} value={settings.landbankInstructions} onChange={(e) => setSettings({ ...settings, landbankInstructions: e.target.value })} className="vg-input !min-h-[68px] text-xs" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Tourism Desk Hotline</label>
+                  <input value={settings.tourismDeskHotline} onChange={(e) => setSettings({ ...settings, tourismDeskHotline: e.target.value })} className="vg-input text-xs" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Official QR Ph Image (Optional)</label>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={(e) => setQrFile(e.target.files?.[0] ?? null)}
+                    className="block w-full text-xs file:mr-2 file:rounded-xl file:border file:border-[var(--vg-border-strong)] file:bg-[var(--vg-surface)] file:px-3 file:py-2 file:text-xs file:font-bold file:text-[var(--vg-ink)] cursor-pointer"
                   />
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
-      )}
 
-      {/* TAB 3: MSME APPROVAL QUEUE */}
-      {tab === 'msme' && (
-        <div className="space-y-3">
-          {msmeApps.map((app) => {
-            const claimTok = issuedTokens[app.id];
-            return (
-              <article key={app.id} className="vg-card rounded-3xl p-5 space-y-3">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <span className="text-xs font-mono font-extrabold text-[#BF1F46]">{app.applicationNumber}</span>
-                    <h3 className="text-base font-extrabold">{app.businessName}</h3>
-                    <p className="text-xs text-[var(--vg-ink-muted)]">
-                      Owner: {app.ownerName} · {app.contactPhone} · {app.province} · Target {app.targetTier.toUpperCase()}
-                    </p>
-                    <p className="text-xs mt-1.5">{app.kitchenPracticesDescription}</p>
-                  </div>
-                  <span className="rounded-full bg-[var(--vg-surface-tint)] border border-[var(--vg-border)] px-3 py-1 text-xs font-extrabold uppercase">
-                    {app.status}
-                  </span>
+              <ProgressButton type="submit" disabled={!canMutate} progress={qrProgress} className="px-6 vg-btn-primary text-xs">
+                Save Treasury Settings
+              </ProgressButton>
+            </form>
+          )}
+
+          {/* TAB 10: AUDIT LOG */}
+          {tab === 'audit' && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-extrabold">Governance Audit Ledger</h2>
+                  <p className="text-xs text-[var(--vg-ink-muted)]">
+                    Chronological log of RA 9593 approvals, Treasury payment verifications, and MSME reviews.
+                  </p>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => void refreshAll()}
+                  className="min-h-[40px] px-3.5 rounded-xl vg-btn-secondary text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" /> Refresh
+                </button>
+              </div>
 
-                {claimTok && (
-                  <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 p-3.5 space-y-1.5 text-xs">
-                    <p className="font-extrabold text-emerald-800 dark:text-emerald-200">
-                      One-Time Guest MSME Claim Token Generated (share securely with owner):
-                    </p>
-                    <div className="flex items-center gap-2">
-                      <code className="flex-1 rounded-lg bg-white/80 dark:bg-black/30 px-2.5 py-1.5 font-mono text-[11px] break-all">
-                        {claimTok}
-                      </code>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          void navigator.clipboard?.writeText(claimTok);
-                          pushToast({ message: 'Claim token copied.' });
-                        }}
-                        aria-label="Copy claim token"
-                        className="min-h-[40px] px-3 rounded-xl bg-[#0B875B] text-white font-bold inline-flex items-center gap-1 cursor-pointer"
-                      >
-                        <Copy className="w-3.5 h-3.5" /> Copy
-                      </button>
+              {auditLogs.length === 0 ? (
+                <div className="vg-card rounded-3xl p-8 text-center space-y-3">
+                  <ClipboardList className="w-8 h-8 text-[var(--vg-ink-muted)] mx-auto" />
+                  <p className="text-sm font-extrabold">No governance audit entries recorded yet</p>
+                  <p className="text-xs text-[var(--vg-ink-muted)] max-w-md mx-auto">
+                    Actions performed in POIs &amp; RA 9593, MSME Queue, Bookings, or Treasury Settings appear here automatically.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void refreshAll()}
+                    className="min-h-[44px] px-4 rounded-xl vg-btn-secondary text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" /> Reload Audit Log
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {auditLogs.map((log) => (
+                    <div key={log.id} className="vg-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="space-y-0.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="rounded-md bg-[var(--vg-accent-tint)] text-[#BE123C] dark:text-[#FECB00] px-2 py-0.5 font-mono font-extrabold text-[11px]">
+                            {log.action}
+                          </span>
+                          <span className="font-bold text-[var(--vg-ink)]">{log.targetType}</span>
+                          <span className="font-mono text-[var(--vg-ink-muted)]">{log.targetId}</span>
+                        </div>
+                        {log.actor && (
+                          <p className="text-[11px] text-[var(--vg-ink-muted)]">
+                            By {log.actor.fullName} ({log.actor.email})
+                          </p>
+                        )}
+                      </div>
+                      <span className="text-[11px] font-medium text-[var(--vg-ink-muted)] tabular-nums">
+                        {new Date(log.createdAt).toLocaleString()}
+                      </span>
                     </div>
-                  </div>
-                )}
-
-                {app.status === 'pending' && (
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      disabled={!canMutate}
-                      onClick={() => void decideMsme(app.id, 'approved')}
-                      className="min-h-[44px] px-4 rounded-xl bg-[#0B875B] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <CheckCircle2 className="w-4 h-4" /> Approve &amp; Auto-Publish POI
-                    </button>
-                    <button
-                      type="button"
-                      disabled={!canMutate}
-                      onClick={() => void decideMsme(app.id, 'rejected')}
-                      className="min-h-[44px] px-4 rounded-xl bg-rose-600 text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <XCircle className="w-4 h-4" /> Reject
-                    </button>
-                  </div>
-                )}
-              </article>
-            );
-          })}
-        </div>
-      )}
-
-      {/* TAB 4: BOOKINGS & PAYMENT VERIFICATION */}
-      {tab === 'bookings' && (
-        <div className="space-y-3">
-          {bookings.map((b) => (
-            <article key={b.id} className="vg-card rounded-3xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-mono font-extrabold text-[#BF1F46]">{b.bookingReference}</span>
-                  <span className="rounded-full bg-[var(--vg-surface-tint)] border border-[var(--vg-border)] px-2.5 py-0.5 text-[10px] font-extrabold uppercase">
-                    {b.paymentStatus.replace(/_/g, ' ')}
-                  </span>
-                  <span className="rounded-full bg-[#433458] text-[#FECB00] px-2.5 py-0.5 text-[10px] font-extrabold uppercase">
-                    {b.paymentChannel}
-                  </span>
+                  ))}
                 </div>
-                <h3 className="text-sm font-extrabold">
-                  {b.userName} ({b.paxCount} pax) — {b.package.title}
-                </h3>
-                <p className="text-xs text-[var(--vg-ink-muted)]">
-                  Total: <strong>₱{b.totalAmountPaid.toLocaleString()}</strong> · Date: {new Date(b.travelDate).toLocaleDateString()}
-                  {b.paymentReference ? ` · Ref: ${b.paymentReference}` : ''}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                {b.proofOfPaymentUrl && (
-                  <button
-                    type="button"
-                    onClick={() => void openPrivateProof(b.proofOfPaymentUrl!)}
-                    className="min-h-[44px] px-3.5 rounded-xl border border-[var(--vg-border-strong)] text-xs font-extrabold cursor-pointer"
-                  >
-                    View Receipt
-                  </button>
-                )}
-                {b.paymentStatus !== 'paid' && (
-                  <>
-                    <button
-                      type="button"
-                      disabled={!canMutate}
-                      onClick={() => void verifyPayment(b.id, 'approve')}
-                      className="min-h-[44px] px-4 rounded-xl bg-[#0B875B] text-white text-xs font-extrabold cursor-pointer"
-                    >
-                      Verify &amp; Issue QR
-                    </button>
-                    <button
-                      type="button"
-                      disabled={!canMutate}
-                      onClick={() => void verifyPayment(b.id, 'reject')}
-                      className="min-h-[44px] px-3.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold cursor-pointer"
-                    >
-                      Return Proof
-                    </button>
-                  </>
-                )}
-              </div>
-            </article>
-          ))}
+              )}
+            </div>
+          )}
         </div>
-      )}
-
-      {/* TAB 5: CERTIFICATES */}
-      {tab === 'certs' && (
-        <div className="space-y-3">
-          {certs.map((c) => (
-            <div key={c.id} className="vg-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <p className="text-sm font-extrabold">{c.poi.name} ({c.poi.province})</p>
-                <p className="text-xs text-[var(--vg-ink-muted)]">{c.certBody} · #{c.certNumber} · Status: <strong>{c.status}</strong></p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {c.documentUrl && (
-                  <button
-                    type="button"
-                    onClick={() => void openPrivateProof(c.documentUrl!)}
-                    className="min-h-[40px] px-3 rounded-xl border border-[var(--vg-border-strong)] text-xs font-extrabold cursor-pointer"
-                  >
-                    View Document
-                  </button>
-                )}
-                <button
-                  type="button"
-                  disabled={!canMutate}
-                  onClick={async () => {
-                    await apiFetch(`/admin/certificates/${c.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'approved' }) });
-                    pushToast({ message: 'Certificate approved.', tone: 'success' });
-                    await refreshAll();
-                  }}
-                  className="min-h-[40px] px-3 rounded-xl bg-[#0B875B] text-white text-xs font-extrabold cursor-pointer"
-                >
-                  Approve
-                </button>
-                <button
-                  type="button"
-                  disabled={!canMutate}
-                  onClick={async () => {
-                    await apiFetch(`/admin/certificates/${c.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'rejected' }) });
-                    await refreshAll();
-                  }}
-                  className="min-h-[40px] px-3 rounded-xl bg-rose-600 text-white text-xs font-extrabold cursor-pointer"
-                >
-                  Reject
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* TAB 6: PACKAGES EDITOR */}
-      {tab === 'packages' && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {packages.map((pkg) => (
-            <form
-              key={pkg.id}
-              onSubmit={async (e) => {
-                e.preventDefault();
-                const fd = new FormData(e.currentTarget);
-                await apiFetch(`/admin/packages/${pkg.id}`, {
-                  method: 'PUT',
-                  body: JSON.stringify({
-                    title: String(fd.get('title') || pkg.title),
-                    pricePhp: Number(fd.get('pricePhp') || pkg.pricePhp),
-                    duration: String(fd.get('duration') || pkg.duration),
-                  }),
-                });
-                pushToast({ message: `Updated ${pkg.codeLabel}.`, tone: 'success' });
-                await refreshAll();
-              }}
-              className="vg-card rounded-3xl p-5 space-y-3"
-            >
-              <span className="text-xs font-extrabold text-[#BF1F46]">{pkg.codeLabel}</span>
-              <input name="title" defaultValue={pkg.title} className="vg-input text-xs font-bold" />
-              <input name="pricePhp" type="number" defaultValue={pkg.pricePhp} className="vg-input text-xs" />
-              <input name="duration" defaultValue={pkg.duration} className="vg-input text-xs" />
-              <button type="submit" disabled={!canMutate} className="w-full min-h-[44px] rounded-xl bg-[#433458] text-white text-xs font-extrabold cursor-pointer">
-                Save Package
-              </button>
-            </form>
-          ))}
-        </div>
-      )}
-
-      {/* TAB 7: REVIEWS MODERATION */}
-      {tab === 'reviews' && (
-        <div className="space-y-3">
-          {reviews.map((rev) => (
-            <div key={rev.id} className="vg-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <p className="text-xs font-extrabold text-[#BF1F46]">{rev.poi.name} · {rev.rating}/5 ★</p>
-                <p className="text-sm font-bold">{rev.authorName}</p>
-                <p className="text-xs text-[var(--vg-ink-muted)]">{rev.comment}</p>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  disabled={!canMutate}
-                  onClick={async () => {
-                    const next = rev.moderationStatus === 'published' ? 'hidden' : 'published';
-                    await apiFetch(`/admin/reviews/${rev.id}`, { method: 'PATCH', body: JSON.stringify({ moderationStatus: next }) });
-                    pushToast({ message: `Review marked ${next}.` });
-                    await refreshAll();
-                  }}
-                  className="min-h-[40px] px-3.5 rounded-xl border border-[var(--vg-border-strong)] text-xs font-extrabold cursor-pointer"
-                >
-                  {rev.moderationStatus === 'published' ? 'Hide Review' : 'Restore Review'}
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* TAB 8: USERS & GUIDES */}
-      {tab === 'users' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="space-y-4">
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                await apiFetch('/admin/users', {
-                  method: 'POST',
-                  body: JSON.stringify({
-                    fullName: newUserName.trim(),
-                    email: newUserEmail.trim(),
-                    password: newUserPass,
-                    role: newUserRole,
-                  }),
-                });
-                setNewUserName('');
-                setNewUserEmail('');
-                setNewUserPass('');
-                pushToast({ message: 'Staff / role account provisioned.', tone: 'success' });
-                await refreshAll();
-              }}
-              className="vg-card rounded-3xl p-5 space-y-3"
-            >
-              <h2 className="text-base font-extrabold">Provision Staff / Guide / Merchant Account</h2>
-              <input required value={newUserName} onChange={(e) => setNewUserName(e.target.value)} className="vg-input text-xs" placeholder="Full Name" />
-              <input required type="email" value={newUserEmail} onChange={(e) => setNewUserEmail(e.target.value)} className="vg-input text-xs" placeholder="Email" />
-              <input required type="password" minLength={8} value={newUserPass} onChange={(e) => setNewUserPass(e.target.value)} className="vg-input text-xs" placeholder="Temporary Password (min 8 chars)" />
-              <select value={newUserRole} onChange={(e) => setNewUserRole(e.target.value as typeof newUserRole)} className="vg-input text-xs font-bold">
-                <option value="guide">Tour Guide</option>
-                <option value="merchant">Merchant</option>
-                <option value="admin">Admin</option>
-                <option value="tourist">Tourist</option>
-              </select>
-              <button type="submit" disabled={!canMutate} className="w-full min-h-[44px] rounded-xl bg-[#BF1F46] text-white text-xs font-extrabold cursor-pointer">
-                Create Account
-              </button>
-            </form>
-
-            <div className="space-y-2">
-              {users.map((u) => (
-                <div key={u.id} className="vg-card rounded-2xl p-3.5 flex items-center justify-between gap-2 text-xs">
-                  <div>
-                    <p className="font-extrabold">{u.fullName} <span className="uppercase text-[#BF1F46]">({u.role})</span></p>
-                    <p className="text-[var(--vg-ink-muted)]">{u.email}</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className={`font-extrabold ${u.isActive ? 'text-[#0B875B]' : 'text-rose-600'}`}>
-                      {u.isActive ? 'Active' : 'Disabled'}
-                    </span>
-                    {u.id !== user?.id && (
-                      <button
-                        type="button"
-                        disabled={!canMutate}
-                        onClick={async () => {
-                          await apiFetch(`/admin/users/${u.id}`, {
-                            method: 'PATCH',
-                            body: JSON.stringify({ isActive: !u.isActive }),
-                          });
-                          pushToast({ message: `${u.fullName} ${u.isActive ? 'disabled' : 're-enabled'}.` });
-                          await refreshAll();
-                        }}
-                        className="min-h-[36px] px-2.5 rounded-xl border border-[var(--vg-border-strong)] font-bold cursor-pointer"
-                      >
-                        {u.isActive ? 'Disable' : 'Enable'}
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                await apiFetch('/admin/guides', {
-                  method: 'POST',
-                  body: JSON.stringify({
-                    name: newGuideName.trim(),
-                    accreditationNumber: newGuideAcc.trim(),
-                    contactPhone: newGuidePhone.trim() || undefined,
-                    languages: ['English', 'Chavacano', 'Tausug'],
-                  }),
-                });
-                setNewGuideName('');
-                setNewGuideAcc('');
-                setNewGuidePhone('');
-                pushToast({ message: 'DOT-IX guide added to roster.', tone: 'success' });
-                await refreshAll();
-              }}
-              className="vg-card rounded-3xl p-5 space-y-3"
-            >
-              <h2 className="text-base font-extrabold">Register Accredited DOT-IX Tour Guide</h2>
-              <input required value={newGuideName} onChange={(e) => setNewGuideName(e.target.value)} className="vg-input text-xs" placeholder="Guide Full Name" />
-              <input required value={newGuideAcc} onChange={(e) => setNewGuideAcc(e.target.value)} className="vg-input text-xs" placeholder="DOT-IX-TG-2026-XXX" />
-              <input value={newGuidePhone} onChange={(e) => setNewGuidePhone(e.target.value)} className="vg-input text-xs" placeholder="Contact Phone" />
-              <button type="submit" disabled={!canMutate} className="w-full min-h-[44px] rounded-xl bg-[#433458] text-white text-xs font-extrabold cursor-pointer">
-                Add Guide Profile
-              </button>
-            </form>
-
-            <div className="space-y-2">
-              {guides.map((g) => (
-                <div key={g.id} className="vg-card rounded-2xl p-3.5 flex items-center justify-between gap-2 text-xs">
-                  <div>
-                    <p className="font-extrabold">{g.name}</p>
-                    <p className="font-mono text-[#0B875B]">{g.accreditationNumber}</p>
-                  </div>
-                  <span className="uppercase font-extrabold text-[var(--vg-ink-muted)]">{g.status}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* TAB 9: TREASURY PAYMENT SETTINGS */}
-      {tab === 'settings' && settings && (
-        <form onSubmit={saveSettings} className="vg-card rounded-3xl p-6 space-y-4 max-w-3xl">
-          <h2 className="text-lg font-extrabold">Zamboanga City Tourism Treasury Receiving Details</h2>
-          <p className="text-xs text-[var(--vg-ink-muted)]">
-            Changes update live on all package checkout pages (GCash, Maya, LandBank SOA, and official QR Ph image).
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-bold mb-1">GCash Account Name</label>
-              <input value={settings.gcashAccountName} onChange={(e) => setSettings({ ...settings, gcashAccountName: e.target.value })} className="vg-input text-xs" />
-            </div>
-            <div>
-              <label className="block text-xs font-bold mb-1">GCash Mobile Number</label>
-              <input value={settings.gcashNumber} onChange={(e) => setSettings({ ...settings, gcashNumber: e.target.value })} className="vg-input text-xs font-mono" />
-            </div>
-            <div>
-              <label className="block text-xs font-bold mb-1">Maya Account Name</label>
-              <input value={settings.mayaAccountName} onChange={(e) => setSettings({ ...settings, mayaAccountName: e.target.value })} className="vg-input text-xs" />
-            </div>
-            <div>
-              <label className="block text-xs font-bold mb-1">Maya Mobile Number</label>
-              <input value={settings.mayaNumber} onChange={(e) => setSettings({ ...settings, mayaNumber: e.target.value })} className="vg-input text-xs font-mono" />
-            </div>
-            <div>
-              <label className="block text-xs font-bold mb-1">LandBank Account Name</label>
-              <input value={settings.landbankAccountName} onChange={(e) => setSettings({ ...settings, landbankAccountName: e.target.value })} className="vg-input text-xs" />
-            </div>
-            <div>
-              <label className="block text-xs font-bold mb-1">LandBank Account Number</label>
-              <input value={settings.landbankAccountNumber} onChange={(e) => setSettings({ ...settings, landbankAccountNumber: e.target.value })} className="vg-input text-xs font-mono" />
-            </div>
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-bold mb-1">LandBank Deposit / SOA Instructions</label>
-              <textarea rows={2} value={settings.landbankInstructions} onChange={(e) => setSettings({ ...settings, landbankInstructions: e.target.value })} className="vg-input !min-h-[68px] text-xs" />
-            </div>
-            <div>
-              <label className="block text-xs font-bold mb-1">Tourism Desk Hotline</label>
-              <input value={settings.tourismDeskHotline} onChange={(e) => setSettings({ ...settings, tourismDeskHotline: e.target.value })} className="vg-input text-xs" />
-            </div>
-            <div>
-              <label className="block text-xs font-bold mb-1">Official QR Ph Image (Optional)</label>
-              <input
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                onChange={(e) => setQrFile(e.target.files?.[0] ?? null)}
-                className="block w-full text-xs file:mr-2 file:rounded-xl file:border-0 file:bg-[#433458] file:px-3 file:py-2 file:text-xs file:font-bold file:text-white cursor-pointer"
-              />
-            </div>
-          </div>
-
-          <ProgressButton type="submit" disabled={!canMutate} progress={qrProgress} className="px-6 bg-[#BF1F46] text-white text-xs">
-            Save Treasury Settings
-          </ProgressButton>
-        </form>
-      )}
-
-      {/* TAB 10: AUDIT LOG */}
-      {tab === 'audit' && (
-        <div className="space-y-2">
-          {auditLogs.map((log) => (
-            <div key={log.id} className="vg-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div>
-                <span className="font-mono font-extrabold text-[#BF1F46]">{log.action}</span>
-                <span className="text-[var(--vg-ink-muted)]"> · {log.targetType} ({log.targetId})</span>
-                {log.actor && <p className="text-[11px] text-[var(--vg-ink-muted)]">By {log.actor.fullName} ({log.actor.email})</p>}
-              </div>
-              <span className="text-[11px] text-[var(--vg-ink-muted)]">{new Date(log.createdAt).toLocaleString()}</span>
-            </div>
-          ))}
-        </div>
-      )}
+      </div>
     </div>
   );
 }

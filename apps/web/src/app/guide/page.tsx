@@ -84,12 +84,12 @@ export default function GuideCockpitPage() {
   if (!allowed) {
     return (
       <div className="max-w-lg mx-auto px-4 py-16 text-center space-y-4">
-        <QrCode className="w-10 h-10 text-[#BF1F46] mx-auto" />
+        <QrCode className="w-10 h-10 text-[#BE123C] mx-auto" />
         <h1 className="text-2xl font-extrabold">DOT-IX Tour Guide Cockpit</h1>
         <p className="text-sm text-[var(--vg-ink-muted)]">
           Sign in with an accredited Tour Guide or City Tourism Admin account to verify tourist QR vouchers.
         </p>
-        <Link href="/login?next=/guide" className="min-h-[48px] px-5 rounded-2xl bg-[#BF1F46] text-white font-extrabold text-sm inline-flex items-center">
+        <Link href="/login?next=/guide" className="min-h-[48px] px-5 rounded-2xl vg-btn-primary text-sm inline-flex items-center">
           Guide Sign In
         </Link>
       </div>
@@ -100,7 +100,7 @@ export default function GuideCockpitPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 vg-reveal">
-      <header className="vg-card rounded-3xl p-5 bg-gradient-to-r from-[#433458] to-[#261B35] text-white space-y-3">
+      <header className="rounded-3xl p-5 bg-gradient-to-r from-[#1E162B] to-[#2D223B] text-white space-y-3 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#FECB00]">
@@ -111,13 +111,13 @@ export default function GuideCockpitPage() {
             </h1>
           </div>
           <div className="text-right">
-            <p className="text-2xl font-extrabold text-[#69EBFE]">
+            <p className="text-2xl font-extrabold text-[#69EBFE] tabular-nums">
               {stats.checkedInPax} / {stats.totalPax} pax
             </p>
             <p className="text-xs text-white/80">Checked In ({stats.checkedInPct}%)</p>
           </div>
         </div>
-        <div className="h-3 rounded-full bg-white/15 overflow-hidden">
+        <div className="h-2.5 rounded-full bg-white/15 overflow-hidden">
           <div
             className="h-full bg-[#FECB00] transition-all duration-300"
             style={{ width: `${stats.checkedInPct}%` }}
@@ -133,7 +133,7 @@ export default function GuideCockpitPage() {
 
       <section className="space-y-3">
         <h2 className="text-lg font-extrabold flex items-center gap-2">
-          <Users className="w-5 h-5 text-[#BF1F46]" /> Assigned Tour Manifest ({manifest?.bookings.length ?? 0})
+          <Users className="w-5 h-5 text-[#BE123C]" /> Assigned Tour Manifest ({manifest?.bookings.length ?? 0})
         </h2>
         {(manifest?.bookings ?? []).length === 0 ? (
           <div className="vg-card rounded-3xl p-6 text-center text-xs text-[var(--vg-ink-muted)]">
@@ -147,10 +147,10 @@ export default function GuideCockpitPage() {
                 <article key={b.id} className="vg-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono font-extrabold text-[#BF1F46] dark:text-[#FECB00]">
+                      <span className="text-xs font-mono font-extrabold text-[#BE123C] dark:text-[#FECB00]">
                         {b.bookingReference}
                       </span>
-                      <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${isChecked ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+                      <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${isChecked ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}`}>
                         {isChecked ? 'CHECKED IN' : 'AWAITING ARRIVAL'}
                       </span>
                     </div>
@@ -166,12 +166,12 @@ export default function GuideCockpitPage() {
                     <a
                       href={`tel:${b.userPhone}`}
                       aria-label={`Call ${b.userName}`}
-                      className="min-w-[44px] min-h-[44px] rounded-xl border border-[var(--vg-border-strong)] flex items-center justify-center"
+                      className="min-w-[44px] min-h-[44px] rounded-xl vg-btn-secondary flex items-center justify-center"
                     >
                       <Phone className="w-4 h-4" />
                     </a>
                     {isChecked ? (
-                      <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#0B875B] px-3">
+                      <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#076846] px-3">
                         <CheckCircle2 className="w-4 h-4" /> Verified
                       </span>
                     ) : (
@@ -179,9 +179,9 @@ export default function GuideCockpitPage() {
                         type="button"
                         disabled={checkingIn}
                         onClick={() => void performCheckIn({ bookingReference: b.bookingReference })}
-                        className="min-h-[44px] px-4 rounded-xl bg-[#0B875B] text-white text-xs font-extrabold cursor-pointer"
+                        className="min-h-[44px] px-4 rounded-xl vg-btn-secondary text-xs inline-flex items-center gap-1.5 cursor-pointer"
                       >
-                        Manual Check-In
+                        <CheckCircle2 className="w-4 h-4 text-[#076846]" /> Manual Check-In
                       </button>
                     )}
                   </div>

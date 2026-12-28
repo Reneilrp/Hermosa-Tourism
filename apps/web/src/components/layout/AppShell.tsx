@@ -101,11 +101,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const portalLink =
     user?.role === 'admin'
-      ? { href: '/admin', label: 'Admin Command Center', icon: ShieldCheck }
+      ? { href: '/admin', label: 'Admin Console', icon: ShieldCheck }
       : user?.role === 'merchant'
         ? { href: '/merchant', label: 'Merchant Hub', icon: Store }
         : user?.role === 'guide'
-          ? { href: '/guide', label: 'Tour Guide Cockpit', icon: QrCode }
+          ? { href: '/guide', label: 'Guide Cockpit', icon: QrCode }
           : null;
 
   const desktopLinks = [
@@ -160,14 +160,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-[100dvh] flex flex-col">
       {/* Offline Banner */}
       {!isOnline && (
-        <div className="bg-[#433458] text-[#FECB00] px-4 py-2 text-xs font-bold flex items-center justify-center gap-2 z-50">
+        <div className="bg-slate-900 text-amber-300 px-4 py-2 text-xs font-bold flex items-center justify-center gap-2 z-50">
           <WifiOff className="w-3.5 h-3.5 shrink-0" />
           <span>{t(locale, 'offlineBanner')}</span>
         </div>
       )}
 
       {/* Desktop Top Navigation Bar */}
-      <header className="hidden lg:block sticky top-0 z-40 backdrop-blur-xl bg-[var(--vg-surface)]/88 border-b border-[var(--vg-border)]">
+      <header className="hidden lg:block sticky top-0 z-40 backdrop-blur-xl bg-[var(--vg-surface)]/92 border-b border-[var(--vg-border)]">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
           <Link href="/" className="shrink-0">
             <BrandWordmark subtitle="Zamboanga & BARMM" />
@@ -183,7 +183,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   href={item.href}
                   className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
                     active
-                      ? 'bg-[#BF1F46] text-white shadow-sm'
+                      ? 'bg-[#BE123C] text-white shadow-xs'
                       : 'text-[var(--vg-ink)] hover:bg-[var(--vg-surface)]'
                   }`}
                 >
@@ -195,22 +195,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
 
           <div className="flex items-center gap-2">
-            {/* Live Prayer Pill */}
+            {/* Calm Prayer Telemetry Pill */}
             <Link
               href="/qibla"
-              className="hidden xl:inline-flex items-center gap-1.5 rounded-full bg-[#433458] text-white px-3 py-1.5 text-[11px] font-bold"
+              className="hidden xl:inline-flex items-center gap-1.5 rounded-full bg-[var(--vg-surface-tint)] border border-[var(--vg-border)] text-[var(--vg-ink)] px-3 py-1.5 text-[11px] font-bold hover:border-[var(--vg-border-strong)]"
               title="Dynamic MWL Prayer Times & Qibla Compass"
             >
-              <Moon className="w-3 h-3 text-[#FECB00]" />
+              <Moon className="w-3 h-3 text-[#076846] dark:text-emerald-400" />
               <span>{prayers.nextPrayer.name}</span>
-              <span className="text-[#69EBFE]">{prayers.nextPrayer.time}</span>
+              <span className="text-[var(--vg-ink-muted)] tabular-nums">{prayers.nextPrayer.time}</span>
             </Link>
 
             <button
               type="button"
               onClick={() => setCmdOpen(true)}
               aria-label="Open quick search"
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--vg-border-strong)] bg-[var(--vg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--vg-ink-muted)] hover:border-[#BF1F46] cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--vg-border-strong)] bg-[var(--vg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--vg-ink-muted)] hover:border-[var(--vg-ink)] cursor-pointer"
             >
               <Search className="w-3.5 h-3.5" />
               <span className="hidden xl:inline">⌘K</span>
@@ -220,17 +220,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={toggleTheme}
               aria-label="Toggle dark mode"
-              className="w-9 h-9 rounded-full border border-[var(--vg-border)] flex items-center justify-center hover:bg-[var(--vg-surface-tint)] cursor-pointer"
+              className="w-9 h-9 rounded-full border border-[var(--vg-border)] bg-[var(--vg-surface)] flex items-center justify-center hover:bg-[var(--vg-surface-tint)] cursor-pointer"
             >
-              {theme === 'dark' ? <Sun className="w-4 h-4 text-[#FECB00]" /> : <Moon className="w-4 h-4 text-[#433458]" />}
+              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[var(--vg-ink)]" />}
             </button>
 
             {portalLink && (
               <Link
                 href={isPortalArea ? '/explore' : portalLink.href}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#433458] text-white px-3.5 py-2 text-xs font-extrabold hover:bg-[#2D223B]"
+                className="inline-flex items-center gap-1.5 rounded-full vg-btn-secondary px-3.5 py-2 text-xs"
               >
-                <portalLink.icon className="w-3.5 h-3.5 text-[#FECB00]" />
+                <portalLink.icon className="w-3.5 h-3.5 text-[#BE123C] dark:text-amber-400" />
                 <span>{isPortalArea ? 'View as Tourist' : portalLink.label}</span>
               </Link>
             )}
@@ -238,9 +238,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {user ? (
               <Link
                 href="/profile"
-                className="inline-flex items-center gap-2 rounded-full bg-[var(--vg-surface-tint)] border border-[var(--vg-border-strong)] pl-2 pr-3 py-1.5 text-xs font-bold"
+                className="inline-flex items-center gap-2 rounded-full bg-[var(--vg-surface)] border border-[var(--vg-border-strong)] pl-2 pr-3 py-1.5 text-xs font-bold hover:bg-[var(--vg-surface-tint)]"
               >
-                <span className="w-6 h-6 rounded-full bg-[#BF1F46] text-white flex items-center justify-center text-[11px] font-extrabold">
+                <span className="w-6 h-6 rounded-full bg-slate-900 dark:bg-slate-700 text-white flex items-center justify-center text-[11px] font-extrabold">
                   {user.fullName.slice(0, 1).toUpperCase()}
                 </span>
                 <span className="max-w-[96px] truncate">{user.fullName.split(' ')[0]}</span>
@@ -248,7 +248,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             ) : (
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#BF1F46] hover:bg-[#8E1632] text-white px-4 py-2 text-xs font-extrabold shadow-sm"
+                className="inline-flex items-center gap-1.5 rounded-full vg-btn-primary px-4 py-2 text-xs"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 <span>{t(locale, 'signIn')}</span>
@@ -259,7 +259,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Mobile & Tablet Top Capsule Header */}
-      <header className="lg:hidden sticky top-0 z-40 pt-safe-top px-3 pb-2 backdrop-blur-xl bg-[var(--vg-bg)]/88 border-b border-[var(--vg-border)]">
+      <header className="lg:hidden sticky top-0 z-40 pt-safe-top px-3 pb-2 backdrop-blur-xl bg-[var(--vg-surface)]/92 border-b border-[var(--vg-border)]">
         <div className="flex items-center justify-between gap-2">
           <Link href="/" className="shrink-0">
             <BrandWordmark />
@@ -268,11 +268,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-1.5">
             <Link
               href="/qibla"
-              className="inline-flex items-center gap-1 rounded-full bg-[#433458] text-white px-2.5 py-1.5 text-[11px] font-bold min-h-[36px]"
+              className="inline-flex items-center gap-1 rounded-full bg-[var(--vg-surface-tint)] border border-[var(--vg-border)] text-[var(--vg-ink)] px-2.5 py-1.5 text-[11px] font-bold min-h-[36px]"
             >
-              <Moon className="w-3 h-3 text-[#FECB00]" />
+              <Moon className="w-3 h-3 text-[#076846] dark:text-emerald-400" />
               <span>{prayers.nextPrayer.name}</span>
-              <span className="text-[#69EBFE]">{prayers.nextPrayer.time}</span>
+              <span className="text-[var(--vg-ink-muted)] tabular-nums">{prayers.nextPrayer.time}</span>
             </Link>
 
             <button
@@ -289,7 +289,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => setInstallOpen(true)}
                 aria-label="Install app"
-                className="min-w-[40px] min-h-[40px] rounded-full bg-[#BF1F46] text-white flex items-center justify-center cursor-pointer"
+                className="min-w-[40px] min-h-[40px] rounded-full bg-[var(--vg-surface)] border border-[var(--vg-border)] text-[var(--vg-ink)] flex items-center justify-center cursor-pointer"
               >
                 <Download className="w-4 h-4" />
               </button>
@@ -298,8 +298,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      {/* Main Content Viewport */}
-      <main className={`flex-1 ${showMobileDock ? 'pb-24 lg:pb-10' : 'pb-safe-bottom'}`}>
+      {/* Main Content Viewport — generous safe-area clearance above floating mobile dock */}
+      <main
+        className={`flex-1 ${showMobileDock ? 'lg:pb-10' : 'pb-safe-bottom'}`}
+        style={showMobileDock ? { paddingBottom: 'calc(6.5rem + env(safe-area-inset-bottom, 0px))' } : undefined}
+      >
         {children}
       </main>
 
@@ -309,7 +312,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           aria-label="Mobile Bottom Navigation"
           className="lg:hidden fixed bottom-0 left-0 right-0 z-40 px-3 pb-[max(0.65rem,env(safe-area-inset-bottom,0.65rem))] pointer-events-none"
         >
-          <div className="pointer-events-auto mx-auto max-w-md rounded-full bg-[var(--vg-surface)]/92 backdrop-blur-xl border border-[var(--vg-border-strong)] shadow-[0_10px_30px_-8px_rgba(67,52,88,0.35)] px-2 py-1.5 grid grid-cols-5 items-center">
+          <div className="pointer-events-auto mx-auto max-w-md rounded-full bg-[var(--vg-surface)]/95 backdrop-blur-xl border border-[var(--vg-border-strong)] shadow-[0_8px_24px_-8px_rgba(15,23,42,0.22)] px-2 py-1.5 grid grid-cols-5 items-center">
             {mobileTabs.map((item) => {
               const active = pathname === item.href || (item.href !== '/' && pathname.startsWith(`${item.href}/`));
               const Icon = item.icon;
@@ -319,7 +322,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   href={item.href}
                   onClick={() => triggerHaptic(8)}
                   className={`flex flex-col items-center justify-center gap-0.5 min-h-[48px] rounded-full transition-transform active:scale-95 ${
-                    active ? 'text-[#BF1F46] dark:text-[#FECB00] font-extrabold' : 'text-[var(--vg-ink-muted)] font-semibold'
+                    active ? 'text-[#BE123C] dark:text-[#FECB00] font-extrabold' : 'text-[var(--vg-ink-muted)] font-semibold'
                   }`}
                 >
                   <Icon className="w-5 h-5" />
@@ -358,9 +361,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             }`}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mx-auto h-1.5 w-11 rounded-full bg-[var(--vg-border-strong)]" />
+            {/* iOS/Mobile 36x4px drag grabber */}
+            <div className="mx-auto h-1 w-9 rounded-full bg-[var(--vg-border-strong)]" />
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-extrabold">VintaGo Hub & Settings</h2>
+              <h2 className="text-base font-extrabold">VintaGo Hub &amp; Settings</h2>
               <button
                 type="button"
                 onClick={() => setMoreOpen(false)}
@@ -375,10 +379,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 href={isPortalArea ? '/explore' : portalLink.href}
                 onClick={() => setMoreOpen(false)}
-                className="w-full flex items-center justify-between rounded-2xl bg-[#433458] text-white px-4 py-3.5 text-sm font-extrabold"
+                className="w-full flex items-center justify-between rounded-2xl vg-btn-secondary px-4 py-3.5 text-sm"
               >
                 <span className="flex items-center gap-2.5">
-                  <portalLink.icon className="w-5 h-5 text-[#FECB00]" />
+                  <portalLink.icon className="w-5 h-5 text-[#BE123C]" />
                   {isPortalArea ? 'View as Tourist' : `Return to ${portalLink.label}`}
                 </span>
                 <span>→</span>
@@ -400,14 +404,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     onClick={() => setMoreOpen(false)}
                     className="flex items-center gap-2.5 rounded-2xl bg-[var(--vg-surface-tint)] border border-[var(--vg-border)] px-3.5 py-3 text-xs font-bold min-h-[48px]"
                   >
-                    <Icon className="w-4 h-4 text-[#BF1F46] shrink-0" />
+                    <Icon className="w-4 h-4 text-[#BE123C] shrink-0" />
                     <span className="leading-tight">{link.label}</span>
                   </Link>
                 );
               })}
             </div>
 
-            {/* BIMP-EAGA Language & Currency Controls */}
+            {/* Unified BIMP-EAGA Controls (single consistent active pill token) */}
             <div className="rounded-2xl bg-[var(--vg-surface-tint)] border border-[var(--vg-border)] p-3.5 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-[var(--vg-ink-muted)]">Language</span>
@@ -418,7 +422,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       type="button"
                       onClick={() => setLocale(loc)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold min-h-[36px] cursor-pointer ${
-                        locale === loc ? 'bg-[#BF1F46] text-white' : 'bg-[var(--vg-surface)] border border-[var(--vg-border)]'
+                        locale === loc ? 'bg-[#BE123C] text-white' : 'bg-[var(--vg-surface)] border border-[var(--vg-border)] text-[var(--vg-ink)]'
                       }`}
                     >
                       {loc === 'en' ? 'EN' : loc === 'ms' ? 'MY/ID' : 'العربية'}
@@ -435,7 +439,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       type="button"
                       onClick={() => setCurrency(c)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold min-h-[36px] cursor-pointer ${
-                        currency === c ? 'bg-[#433458] text-[#FECB00]' : 'bg-[var(--vg-surface)] border border-[var(--vg-border)]'
+                        currency === c ? 'bg-[#BE123C] text-white' : 'bg-[var(--vg-surface)] border border-[var(--vg-border)] text-[var(--vg-ink)]'
                       }`}
                     >
                       {c}
@@ -450,7 +454,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   onClick={toggleTheme}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--vg-surface)] border border-[var(--vg-border)] text-xs font-bold min-h-[36px] cursor-pointer"
                 >
-                  {theme === 'dark' ? <Sun className="w-3.5 h-3.5 text-[#FECB00]" /> : <Moon className="w-3.5 h-3.5" />}
+                  {theme === 'dark' ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5" />}
                   {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
                 </button>
               </div>
@@ -463,9 +467,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   setMoreOpen(false);
                   setInstallOpen(true);
                 }}
-                className="w-full min-h-[48px] rounded-2xl border border-[#BF1F46] text-[#BF1F46] font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full min-h-[48px] rounded-xl vg-btn-secondary text-sm flex items-center justify-center gap-2 cursor-pointer"
               >
-                <Download className="w-4 h-4" />
+                <Download className="w-4 h-4 text-[#BE123C]" />
                 {t(locale, 'installApp')}
               </button>
             )}
@@ -476,7 +480,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <Link
                     href="/profile"
                     onClick={() => setMoreOpen(false)}
-                    className="flex-1 min-h-[48px] rounded-2xl bg-[var(--vg-surface-tint)] border border-[var(--vg-border)] flex items-center justify-center gap-2 text-xs font-bold"
+                    className="flex-1 min-h-[48px] rounded-xl vg-btn-secondary flex items-center justify-center gap-2 text-xs"
                   >
                     <UserIcon className="w-4 h-4" /> Profile
                   </Link>
@@ -487,7 +491,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       setMoreOpen(false);
                       router.push('/explore');
                     }}
-                    className="flex-1 min-h-[48px] rounded-2xl bg-rose-600 text-white flex items-center justify-center gap-2 text-xs font-bold cursor-pointer"
+                    className="flex-1 min-h-[48px] rounded-xl vg-btn-ghost border border-[var(--vg-border-strong)] flex items-center justify-center gap-2 text-xs cursor-pointer"
                   >
                     <LogOut className="w-4 h-4" /> {t(locale, 'signOut')}
                   </button>
@@ -496,7 +500,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link
                   href="/login"
                   onClick={() => setMoreOpen(false)}
-                  className="w-full min-h-[48px] rounded-2xl bg-[#BF1F46] text-white flex items-center justify-center gap-2 text-sm font-extrabold"
+                  className="w-full min-h-[48px] rounded-xl vg-btn-primary flex items-center justify-center gap-2 text-sm"
                 >
                   <LogIn className="w-4 h-4" /> {t(locale, 'signIn')} / Register
                 </Link>

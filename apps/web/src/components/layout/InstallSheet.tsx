@@ -36,10 +36,10 @@ export function InstallSheet({
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto h-1.5 w-11 rounded-full bg-[var(--vg-border-strong)]" />
+        <div className="mx-auto h-1 w-9 rounded-full bg-[var(--vg-border-strong)]" />
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <Smartphone className="w-5 h-5 text-[#BF1F46]" />
+            <Smartphone className="w-5 h-5 text-[#BE123C]" />
             <h2 className="text-lg font-extrabold">
               Install VintaGo on {os === 'ios' ? 'iPhone / iPad' : 'Android'}
             </h2>
@@ -55,19 +55,19 @@ export function InstallSheet({
         </div>
 
         <p className="text-sm text-[var(--vg-ink-muted)]">
-          Pin VintaGo to your Home Screen for instant 1-tap Halal discovery, offline ZAMBASULTA POI directory, Qibla compass, and offline QR tour vouchers.
+          Pin VintaGo to your Home Screen for instant 1-tap Halal discovery, offline ZAMBASULTA directory, Qibla compass, and offline QR tour vouchers.
         </p>
 
         {os === 'ios' ? (
           <ol className="space-y-2.5 text-sm">
             <li className="flex items-center gap-3 rounded-2xl bg-[var(--vg-surface-tint)] border border-[var(--vg-border)] p-3.5">
-              <Share className="w-5 h-5 shrink-0 text-[#BF1F46]" />
+              <Share className="w-5 h-5 shrink-0 text-[#BE123C]" />
               <span>
                 1. Tap the <strong>Share</strong> button in Safari&apos;s toolbar.
               </span>
             </li>
             <li className="flex items-center gap-3 rounded-2xl bg-[var(--vg-surface-tint)] border border-[var(--vg-border)] p-3.5">
-              <PlusSquare className="w-5 h-5 shrink-0 text-[#0B875B]" />
+              <PlusSquare className="w-5 h-5 shrink-0 text-[#076846]" />
               <span>
                 2. Scroll down and tap <strong>Add to Home Screen</strong>.
               </span>
@@ -77,7 +77,7 @@ export function InstallSheet({
           <button
             type="button"
             onClick={onInstallNative}
-            className="w-full min-h-[48px] rounded-xl bg-[#BF1F46] hover:bg-[#8E1632] text-white font-extrabold text-sm shadow-lg shadow-[#BF1F46]/25 cursor-pointer"
+            className="w-full min-h-[48px] rounded-xl vg-btn-primary text-sm cursor-pointer"
           >
             Install VintaGo App Now
           </button>

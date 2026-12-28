@@ -22,6 +22,7 @@ import {
 import { apiFetch, resolveAssetUrl } from '@/lib/api';
 import { saveGuestPass } from '@/lib/offlineSync';
 import { uploadImage } from '@/lib/upload';
+import { normalizePackageInclusion, type PackageInclusionItem } from '@/lib/uiFormatters';
 import { ACTIVE_V1_PAYMENT_CHANNELS, isMutationAllowedOffline } from '@/lib/workflowHelpers';
 import { ProgressButton } from '@/components/ui/ProgressButton';
 import { useToast } from '@/components/ui/ToastProvider';
@@ -37,8 +38,16 @@ interface PackageDetail {
   priceUnit: string;
   duration: string;
   isPrayerAligned: boolean;
-  inclusions: string[];
-  prayerItinerary: Array<{ day?: string; time?: string; activity?: string; prayer?: string; title?: string; detail?: string }>;
+  inclusions: PackageInclusionItem[];
+  prayerItinerary: Array<{
+    day?: string | null;
+    time?: string | null;
+    location?: string | null;
+    activity?: string | null;
+    prayer?: string | null;
+    title?: string | null;
+    detail?: string | null;
+  }>;
 }
 
 interface PaymentChannelsConfig {
@@ -207,18 +216,22 @@ export default function PackageDetailPage() {
     return (
       <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
         <h1 className="text-2xl font-extrabold">Tour package not found</h1>
-        <Link href="/packages" className="inline-flex items-center gap-2 min-h-[48px] px-5 rounded-2xl bg-[#BF1F46] text-white font-extrabold text-sm">
+        <Link href="/packages" className="inline-flex items-center gap-2 min-h-[48px] px-5 rounded-2xl vg-btn-primary text-sm">
           <ArrowLeft className="w-4 h-4" /> Back to Packages
         </Link>
       </div>
     );
   }
 
+  const normalizedInclusions = (Array.isArray(pkg.inclusions) ? pkg.inclusions : [])
+    .map(normalizePackageInclusion)
+    .filter(Boolean);
+
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-20 space-y-6 vg-reveal">
       <Link
         href="/packages"
-        className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full bg-[var(--vg-surface)] border border-[var(--vg-border)] text-xs font-extrabold"
+        className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full vg-btn-secondary text-xs"
       >
         <ArrowLeft className="w-4 h-4" /> All Packages
       </Link>
@@ -228,11 +241,11 @@ export default function PackageDetailPage() {
         <div className="lg:col-span-3 space-y-5">
           <section className="vg-card rounded-3xl p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-[#BF1F46] dark:text-[#FECB00]">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-[#BE123C] dark:text-[#FECB00]">
                 {pkg.codeLabel} · {pkg.duration}
               </span>
               {pkg.isPrayerAligned && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-800 px-3 py-1 text-xs font-extrabold">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 px-3 py-1 text-xs font-bold">
                   <Moon className="w-3.5 h-3.5" /> Prayer-Aligned
                 </span>
               )}
@@ -243,9 +256,9 @@ export default function PackageDetailPage() {
             <div className="pt-2 border-t border-[var(--vg-border)] space-y-2">
               <h2 className="text-xs font-extrabold uppercase tracking-wider text-[var(--vg-ink-muted)]">Inclusions</h2>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-semibold">
-                {(Array.isArray(pkg.inclusions) ? pkg.inclusions : []).map((inc, idx) => (
+                {normalizedInclusions.map((inc, idx) => (
                   <li key={idx} className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#0B875B] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#076846] shrink-0 mt-0.5" />
                     <span>{inc}</span>
                   </li>
                 ))}
@@ -257,28 +270,31 @@ export default function PackageDetailPage() {
           {Array.isArray(pkg.prayerItinerary) && pkg.prayerItinerary.length > 0 && (
             <section className="vg-card rounded-3xl p-6 space-y-4">
               <h2 className="text-lg font-extrabold flex items-center gap-2">
-                <Clock className="w-5 h-5 text-[#BF1F46]" /> Curated Timeline
+                <Clock className="w-5 h-5 text-[#BE123C]" /> Curated Timeline
               </h2>
               <div className="space-y-3">
-                {pkg.prayerItinerary.map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="rounded-2xl bg-[var(--vg-surface-tint)] border border-[var(--vg-border)] p-4 flex gap-3"
-                  >
-                    <span className="w-7 h-7 rounded-full bg-[#433458] text-[#FECB00] text-xs font-extrabold flex items-center justify-center shrink-0">
-                      {idx + 1}
-                    </span>
-                    <div className="space-y-0.5">
-                      <p className="text-xs font-extrabold text-[#BF1F46] dark:text-[#FECB00]">
-                        {[item.day, item.time].filter(Boolean).join(' · ')}
-                      </p>
-                      <p className="text-sm font-extrabold">{item.activity ?? item.title}</p>
-                      {(item.prayer || item.detail) && (
-                        <p className="text-xs text-[var(--vg-ink-muted)]">{item.prayer ?? item.detail}</p>
-                      )}
+                {pkg.prayerItinerary.map((item, idx) => {
+                  const metaLine = [item.day, item.time, item.prayer].filter(Boolean).join(' · ');
+                  const heading = item.location || item.title || item.activity || `Stop ${idx + 1}`;
+                  const detail = item.location ? (item.activity || item.detail) : item.detail;
+                  return (
+                    <div
+                      key={idx}
+                      className="rounded-2xl bg-[var(--vg-surface-tint)] border border-[var(--vg-border)] p-4 flex gap-3"
+                    >
+                      <span className="w-7 h-7 rounded-full bg-[var(--vg-accent-tint)] border border-[#FECDD3] dark:border-[#BE123C]/40 text-[#BE123C] dark:text-[#FECB00] text-xs font-extrabold flex items-center justify-center shrink-0">
+                        {idx + 1}
+                      </span>
+                      <div className="space-y-0.5">
+                        {metaLine && (
+                          <p className="text-xs font-extrabold text-[#BE123C] dark:text-[#FECB00]">{metaLine}</p>
+                        )}
+                        <p className="text-sm font-extrabold">{heading}</p>
+                        {detail && <p className="text-xs text-[var(--vg-ink-muted)]">{detail}</p>}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </section>
           )}
@@ -287,27 +303,27 @@ export default function PackageDetailPage() {
           {pkg.pricePhp > 0 && channels && (
             <section className="vg-card rounded-3xl p-6 space-y-4">
               <h2 className="text-base font-extrabold flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-[#0B875B]" /> Official Treasury Receiving Channels (₱0 Gateway Fee)
+                <ShieldCheck className="w-5 h-5 text-[#076846]" /> Official Treasury Receiving Channels (₱0 Gateway Fee)
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div className="rounded-2xl bg-[var(--vg-surface-tint)] border border-[var(--vg-border)] p-3.5 space-y-1">
-                  <p className="font-extrabold text-[#0284C7]">GCash Official</p>
+                  <p className="font-extrabold text-[#0369A1]">GCash Official</p>
                   <p className="font-bold">{channels.gcash.accountName}</p>
                   <p className="font-mono font-extrabold text-sm">{channels.gcash.number}</p>
                 </div>
                 <div className="rounded-2xl bg-[var(--vg-surface-tint)] border border-[var(--vg-border)] p-3.5 space-y-1">
-                  <p className="font-extrabold text-[#0B875B]">Maya Official</p>
+                  <p className="font-extrabold text-[#076846]">Maya Official</p>
                   <p className="font-bold">{channels.maya.accountName}</p>
                   <p className="font-mono font-extrabold text-sm">{channels.maya.number}</p>
                 </div>
                 <div className="sm:col-span-2 rounded-2xl bg-[var(--vg-surface-tint)] border border-[var(--vg-border)] p-3.5 space-y-1">
-                  <p className="font-extrabold text-[#433458] dark:text-[#FECB00]">LandBank / Official SOA</p>
+                  <p className="font-extrabold text-[var(--vg-ink)]">LandBank / Official SOA</p>
                   <p className="font-bold">{channels.landbank.accountName} · Acct: {channels.landbank.accountNumber}</p>
                   <p className="text-[var(--vg-ink-muted)]">{channels.landbank.instructions}</p>
                 </div>
               </div>
               {channels.qrPhImageUrl && (
-                <div className="flex items-center gap-4 rounded-2xl bg-white text-[#433458] p-3 border border-[var(--vg-border)]">
+                <div className="flex items-center gap-4 rounded-2xl bg-white text-[#0F172A] p-3 border border-[var(--vg-border)]">
                   <img
                     src={resolveAssetUrl(channels.qrPhImageUrl)}
                     alt="Official Zamboanga Tourism QR Ph"
@@ -315,7 +331,7 @@ export default function PackageDetailPage() {
                   />
                   <div className="text-xs space-y-1">
                     <p className="font-extrabold">Scan Treasury QR Ph</p>
-                    <p className="text-[#433458]/80">Supported by GCash, Maya, LandBank, BDO, BPI, and UnionBank.</p>
+                    <p className="text-slate-600">Supported by GCash, Maya, LandBank, BDO, BPI, and UnionBank.</p>
                   </div>
                 </div>
               )}
@@ -329,11 +345,11 @@ export default function PackageDetailPage() {
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--vg-border)]">
               <div>
                 <p className="text-xs font-bold text-[var(--vg-ink-muted)]">Estimated Total ({paxCount} pax)</p>
-                <p className="text-2xl font-extrabold text-[#BF1F46] dark:text-[#FECB00]">
+                <p className="text-2xl font-extrabold text-[#BE123C] dark:text-[#FECB00]">
                   {totals.totalAmountPaid === 0 ? 'FREE' : convertCurrency(totals.totalAmountPaid, currency).formatted}
                 </p>
               </div>
-              <span className="rounded-full bg-emerald-100 text-emerald-800 px-3 py-1 text-[11px] font-extrabold">
+              <span className="rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 px-3 py-1 text-[11px] font-extrabold">
                 ₱0 Platform Fee
               </span>
             </div>
@@ -366,7 +382,7 @@ export default function PackageDetailPage() {
                 <div>
                   <label className="block text-xs font-bold mb-1" htmlFor="bk-date">Travel Date</label>
                   <div className="relative">
-                    <Calendar className="w-4 h-4 text-[#BF1F46] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Calendar className="w-4 h-4 text-[#BE123C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input id="bk-date" type="date" required value={travelDate} onChange={(e) => setTravelDate(e.target.value)} className="vg-input pl-9" />
                   </div>
                 </div>
@@ -404,7 +420,7 @@ export default function PackageDetailPage() {
               {pkg.pricePhp > 0 && (
                 <div className="space-y-2 pt-1">
                   <p className="text-xs font-extrabold flex items-center gap-1.5">
-                    <CreditCard className="w-4 h-4 text-[#BF1F46]" /> Payment Channel (Manual Treasury Verification)
+                    <CreditCard className="w-4 h-4 text-[#BE123C]" /> Payment Channel (Manual Treasury Verification)
                   </p>
                   <div className="space-y-2">
                     {ACTIVE_V1_PAYMENT_CHANNELS.map((ch) => (
@@ -412,7 +428,7 @@ export default function PackageDetailPage() {
                         key={ch.id}
                         className={`flex items-start gap-2.5 rounded-2xl border p-3 cursor-pointer ${
                           paymentChannel === ch.id
-                            ? 'border-[#BF1F46] bg-[var(--vg-surface-tint)]'
+                            ? 'border-[#BE123C] bg-[var(--vg-accent-tint)]'
                             : 'border-[var(--vg-border)]'
                         }`}
                       >
@@ -422,7 +438,7 @@ export default function PackageDetailPage() {
                           value={ch.id}
                           checked={paymentChannel === ch.id}
                           onChange={() => setPaymentChannel(ch.id)}
-                          className="mt-1 accent-[#BF1F46]"
+                          className="mt-1 accent-[#BE123C]"
                         />
                         <div className="text-xs">
                           <p className="font-extrabold">{ch.label}</p>
@@ -435,7 +451,7 @@ export default function PackageDetailPage() {
                   {/* Optional Immediate Proof Attachment */}
                   <div className="rounded-2xl bg-[var(--vg-surface-tint)] border border-[var(--vg-border)] p-3.5 space-y-2">
                     <p className="text-xs font-extrabold flex items-center gap-1.5">
-                      <Upload className="w-3.5 h-3.5 text-[#0B875B]" /> Already paid? Attach receipt now (optional)
+                      <Upload className="w-3.5 h-3.5 text-[#076846]" /> Already paid? Attach receipt now (optional)
                     </p>
                     <input
                       type="text"
@@ -449,7 +465,7 @@ export default function PackageDetailPage() {
                       type="file"
                       accept="image/png,image/jpeg,image/webp"
                       onChange={(e) => setProofFile(e.target.files?.[0] ?? null)}
-                      className="block w-full text-xs file:mr-3 file:rounded-xl file:border-0 file:bg-[#433458] file:px-3 file:py-2 file:text-xs file:font-bold file:text-white cursor-pointer"
+                      className="block w-full text-xs file:mr-3 file:rounded-xl file:border file:border-[var(--vg-border-strong)] file:bg-[var(--vg-surface)] file:px-3 file:py-2 file:text-xs file:font-bold file:text-[var(--vg-ink)] cursor-pointer"
                     />
                     <p className="text-[11px] text-[var(--vg-ink-muted)]">
                       You can also book now and upload your receipt later from your booking pass link.
@@ -476,7 +492,7 @@ export default function PackageDetailPage() {
               disabled={!canBook || submitting}
               progress={uploadProgress}
               progressLabel="Uploading receipt…"
-              className="w-full bg-[#BF1F46] hover:bg-[#8E1632] text-white text-sm"
+              className="w-full vg-btn-primary text-sm"
             >
               {submitting
                 ? 'Creating Booking…'

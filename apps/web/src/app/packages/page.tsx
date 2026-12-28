@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, Award, CheckCircle2, Clock, Moon, QrCode, ShieldCheck, Star, Users } from 'lucide-react';
 import { convertCurrency } from '@vintago/shared';
 import { apiFetch } from '@/lib/api';
+import { normalizePackageInclusion, type PackageInclusionItem } from '@/lib/uiFormatters';
 import { usePreferences } from '@/components/layout/PreferencesContext';
 
 interface TourPackageItem {
@@ -20,7 +21,7 @@ interface TourPackageItem {
   priceUnit: string;
   duration: string;
   isPrayerAligned: boolean;
-  inclusions: string[];
+  inclusions: PackageInclusionItem[];
   idealFor?: string | null;
   comparisonGuide?: string | null;
   comparisonTickets?: string | null;
@@ -65,8 +66,8 @@ export default function PackagesPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8 vg-reveal">
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-2 max-w-2xl">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#433458] text-[#FECB00] px-3 py-1 text-xs font-extrabold">
-            <ShieldCheck className="w-3.5 h-3.5" /> Official DOT Region IX &amp; Zamboanga LGU Tours
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--vg-surface)] border border-[var(--vg-border)] text-[var(--vg-ink)] px-3 py-1 text-xs font-extrabold">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#076846]" /> Official DOT Region IX &amp; Zamboanga LGU Tours
           </span>
           <h1 className="text-3xl font-extrabold">Verified Halal &amp; Heritage Tour Packages</h1>
           <p className="text-sm text-[var(--vg-ink-muted)]">
@@ -76,9 +77,9 @@ export default function PackagesPage() {
 
         <Link
           href="/passes"
-          className="min-h-[48px] px-5 rounded-2xl bg-[#433458] text-white font-extrabold text-sm inline-flex items-center justify-center gap-2 shrink-0"
+          className="min-h-[48px] px-5 rounded-2xl vg-btn-secondary text-sm inline-flex items-center justify-center gap-2 shrink-0"
         >
-          <QrCode className="w-4 h-4 text-[#FECB00]" /> Open My QR Vouchers
+          <QrCode className="w-4 h-4 text-[#BE123C]" /> Open My QR Vouchers
         </Link>
       </header>
 
@@ -93,11 +94,13 @@ export default function PackagesPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           {packages.map((pkg) => {
             const priceText = pkg.pricePhp === 0 ? 'FREE' : convertCurrency(pkg.pricePhp, currency).formatted;
-            const inclusions = Array.isArray(pkg.inclusions) ? pkg.inclusions : [];
+            const inclusions = (Array.isArray(pkg.inclusions) ? pkg.inclusions : [])
+              .map(normalizePackageInclusion)
+              .filter(Boolean);
             return (
               <article
                 key={pkg.id}
-                className="vg-card rounded-3xl p-6 flex flex-col justify-between gap-5 border-2 border-[var(--vg-border)] hover:border-[#BF1F46] transition-colors"
+                className="vg-card rounded-3xl p-6 flex flex-col justify-between gap-5 hover:border-[#BE123C]/50 transition-colors"
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-2">
@@ -121,7 +124,7 @@ export default function PackagesPage() {
 
                   <div className="rounded-2xl bg-[var(--vg-surface-tint)] border border-[var(--vg-border)] p-4 flex items-baseline justify-between gap-2">
                     <div>
-                      <span className="text-2xl font-extrabold text-[#BF1F46] dark:text-[#FECB00]">{priceText}</span>
+                      <span className="text-2xl font-extrabold text-[#BE123C] dark:text-[#FECB00]">{priceText}</span>
                       {pkg.pricePhp > 0 && (
                         <span className="text-xs font-bold text-[var(--vg-ink-muted)] ml-1">{pkg.priceUnit}</span>
                       )}
@@ -132,7 +135,7 @@ export default function PackagesPage() {
                   </div>
 
                   {pkg.isPrayerAligned && (
-                    <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 px-3 py-1 text-xs font-extrabold">
+                    <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 px-3 py-1 text-xs font-bold">
                       <Moon className="w-3.5 h-3.5" /> Prayer-Time Aligned Schedule
                     </div>
                   )}
@@ -140,7 +143,7 @@ export default function PackagesPage() {
                   <ul className="space-y-2 text-xs font-semibold">
                     {inclusions.slice(0, 5).map((inc, i) => (
                       <li key={i} className="flex items-start gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-[#0B875B] shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-4 h-4 text-[#076846] shrink-0 mt-0.5" />
                         <span>{inc}</span>
                       </li>
                     ))}
@@ -155,7 +158,7 @@ export default function PackagesPage() {
 
                 <Link
                   href={`/packages/${pkg.packageCode}`}
-                  className="w-full min-h-[48px] rounded-2xl bg-[#BF1F46] hover:bg-[#8E1632] text-white font-extrabold text-sm inline-flex items-center justify-center gap-2"
+                  className="w-full min-h-[48px] rounded-2xl vg-btn-primary text-sm inline-flex items-center justify-center gap-2"
                 >
                   <span>{pkg.pricePhp === 0 ? 'Claim Free DIY Pass' : 'View Itinerary & Book'}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -215,15 +218,15 @@ export default function PackagesPage() {
       {guides.length > 0 && (
         <section className="space-y-3">
           <h2 className="text-lg font-extrabold flex items-center gap-2">
-            <Award className="w-5 h-5 text-[#BF1F46]" /> Accredited DOT Region IX Tour Guides
+            <Award className="w-5 h-5 text-[#BE123C]" /> Accredited DOT Region IX Tour Guides
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {guides.map((g) => (
               <div key={g.id} className="vg-card rounded-2xl p-4 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-mono font-bold text-[#0B875B]">{g.accreditationNumber}</span>
+                  <span className="text-[11px] font-mono font-bold text-[#076846]">{g.accreditationNumber}</span>
                   <span className="inline-flex items-center gap-1 text-xs font-extrabold">
-                    <Star className="w-3.5 h-3.5 fill-[#FECB00] text-[#FECB00]" /> {g.rating.toFixed(1)}
+                    <Star className="w-3.5 h-3.5 fill-[#D97706] text-[#D97706]" /> {g.rating.toFixed(1)}
                   </span>
                 </div>
                 <h3 className="text-sm font-extrabold">{g.name}</h3>

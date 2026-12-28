@@ -119,8 +119,8 @@ export function QrCameraScanner({ onDecodedPayload, onManualReference, busy = fa
           type="button"
           onClick={() => (cameraActive ? stopCamera() : void startCamera())}
           disabled={busy}
-          className={`min-h-[44px] px-4 rounded-2xl text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer ${
-            cameraActive ? 'bg-rose-600 text-white' : 'bg-[#BF1F46] text-white'
+          className={`min-h-[44px] px-4 rounded-2xl text-xs inline-flex items-center gap-1.5 cursor-pointer ${
+            cameraActive ? 'vg-btn-destructive' : 'vg-btn-primary'
           }`}
         >
           {cameraActive ? <CameraOff className="w-4 h-4" /> : <Camera className="w-4 h-4" />}
@@ -143,8 +143,8 @@ export function QrCameraScanner({ onDecodedPayload, onManualReference, busy = fa
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
         {/* iOS Safari Native Camera Photo Fallback */}
-        <label className="min-h-[48px] rounded-2xl border border-[var(--vg-border-strong)] bg-[var(--vg-surface-tint)] px-4 flex items-center justify-center gap-2 text-xs font-extrabold cursor-pointer">
-          <ImageUp className="w-4 h-4 text-[#433458] dark:text-[#FECB00]" />
+        <label className="min-h-[48px] rounded-2xl vg-btn-secondary px-4 flex items-center justify-center gap-2 text-xs cursor-pointer">
+          <ImageUp className="w-4 h-4 text-[#BE123C] dark:text-[#FECB00]" />
           <span>Snap QR Photo (iOS Fallback)</span>
           <input
             type="file"
@@ -178,7 +178,7 @@ export function QrCameraScanner({ onDecodedPayload, onManualReference, busy = fa
           <button
             type="submit"
             disabled={busy || !manualRef.trim()}
-            className="min-h-[48px] px-4 rounded-2xl bg-[#433458] text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+            className="min-h-[48px] px-4 rounded-2xl vg-btn-secondary text-xs cursor-pointer disabled:opacity-50"
           >
             Check In
           </button>

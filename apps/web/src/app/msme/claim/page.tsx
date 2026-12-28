@@ -45,7 +45,7 @@ function MsmeClaimInner() {
   return (
     <div className="max-w-lg mx-auto px-4 py-12 space-y-5 vg-reveal">
       <div className="vg-card rounded-3xl p-6 space-y-4">
-        <div className="w-12 h-12 rounded-2xl bg-[#433458] text-[#FECB00] flex items-center justify-center">
+        <div className="w-12 h-12 rounded-2xl bg-[var(--vg-accent-tint)] border border-[#FECDD3] dark:border-[#BE123C]/40 text-[#BE123C] dark:text-[#FECB00] flex items-center justify-center">
           <Store className="w-6 h-6" />
         </div>
         <div>
@@ -60,7 +60,7 @@ function MsmeClaimInner() {
             <p className="text-xs font-bold">Sign in or create an account first so we can link ownership to you.</p>
             <Link
               href={`/login?next=${encodeURIComponent(`/msme/claim${claimToken ? `?token=${claimToken}` : ''}`)}`}
-              className="w-full min-h-[48px] rounded-2xl bg-[#BF1F46] text-white font-extrabold text-sm flex items-center justify-center gap-2"
+              className="w-full min-h-[48px] rounded-2xl vg-btn-primary text-sm flex items-center justify-center gap-2"
             >
               <LogIn className="w-4 h-4" /> Sign In to Claim Listing
             </Link>
@@ -70,7 +70,7 @@ function MsmeClaimInner() {
             <div>
               <label htmlFor="claim-tok" className="block text-xs font-bold mb-1">Single-Use Claim Token</label>
               <div className="relative">
-                <KeyRound className="w-4 h-4 text-[#BF1F46] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <KeyRound className="w-4 h-4 text-[#BE123C] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   id="claim-tok"
                   required
@@ -85,7 +85,7 @@ function MsmeClaimInner() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full min-h-[48px] rounded-2xl bg-[#BF1F46] hover:bg-[#8E1632] text-white font-extrabold text-sm cursor-pointer disabled:opacity-50"
+              className="w-full min-h-[48px] rounded-2xl vg-btn-primary text-sm cursor-pointer disabled:opacity-50"
             >
               {submitting ? 'Linking Ownership…' : 'Claim Establishment & Open Merchant Hub'}
             </button>

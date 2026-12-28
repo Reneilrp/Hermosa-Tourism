@@ -67,9 +67,12 @@ export async function buildServer(opts: BuildServerOptions): Promise<FastifyInst
     contentSecurityPolicy: false,
   });
 
+  const rateLimitMax = Number(
+    process.env.RATE_LIMIT_MAX || (process.env.NODE_ENV === 'production' ? 300 : 1200)
+  );
   await app.register(rateLimit, {
     global: true,
-    max: process.env.NODE_ENV === 'test' ? 1000 : 180,
+    max: Number.isFinite(rateLimitMax) && rateLimitMax > 0 ? rateLimitMax : 300,
     timeWindow: '1 minute',
     ...(opts.redis ? { redis: opts.redis } : {}),
   });

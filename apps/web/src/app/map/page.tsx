@@ -39,10 +39,10 @@ export default function MapPage() {
 
   return (
     <div className="relative">
-      {/* Top Floating Category Pills over Map */}
-      <div className="absolute top-3 left-3 right-28 z-20 flex gap-1.5 overflow-x-auto no-scrollbar">
+      {/* Top Floating Category Pills — full width, zero collision with Near Me */}
+      <div className="absolute top-3 left-3 right-3 z-20 flex gap-1.5 overflow-x-auto no-scrollbar">
         {[
-          { id: 'all', label: 'All (29)' },
+          { id: 'all', label: `All (${pois.length})` },
           { id: 'dining', label: 'Halal Dining' },
           { id: 'worship', label: 'Mosques' },
           { id: 'church', label: 'Shrines' },
@@ -53,9 +53,9 @@ export default function MapPage() {
             key={c.id}
             type="button"
             onClick={() => setCategory(c.id)}
-            className={`shrink-0 min-h-[38px] px-3.5 rounded-full text-xs font-extrabold shadow-md cursor-pointer ${
+            className={`shrink-0 min-h-[38px] px-3.5 rounded-full text-xs font-bold shadow-sm cursor-pointer ${
               category === c.id
-                ? 'bg-[#BF1F46] text-white'
+                ? 'bg-[#BE123C] text-white'
                 : 'bg-[var(--vg-surface)]/95 text-[var(--vg-ink)] border border-[var(--vg-border-strong)]'
             }`}
           >

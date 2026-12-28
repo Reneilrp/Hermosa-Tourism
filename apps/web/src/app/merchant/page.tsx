@@ -112,16 +112,16 @@ export default function MerchantHubPage() {
   if (!allowed) {
     return (
       <div className="max-w-lg mx-auto px-4 py-16 text-center space-y-4">
-        <Store className="w-10 h-10 text-[#BF1F46] mx-auto" />
+        <Store className="w-10 h-10 text-[#BE123C] mx-auto" />
         <h1 className="text-2xl font-extrabold">Merchant Hub Access Required</h1>
         <p className="text-sm text-[var(--vg-ink-muted)]">
           Sign in with a verified Merchant account or claim an approved MSME listing to manage your storefront.
         </p>
         <div className="flex justify-center gap-2">
-          <Link href="/login?next=/merchant" className="min-h-[48px] px-5 rounded-2xl bg-[#BF1F46] text-white font-extrabold text-sm inline-flex items-center">
+          <Link href="/login?next=/merchant" className="min-h-[48px] px-5 rounded-2xl vg-btn-primary text-sm inline-flex items-center">
             Merchant Sign In
           </Link>
-          <Link href="/msme/register" className="min-h-[48px] px-5 rounded-2xl border border-[var(--vg-border-strong)] font-extrabold text-sm inline-flex items-center">
+          <Link href="/msme/register" className="min-h-[48px] px-5 rounded-2xl vg-btn-secondary text-sm inline-flex items-center">
             Apply as MSME
           </Link>
         </div>
@@ -298,10 +298,10 @@ export default function MerchantHubPage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 vg-reveal">
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5 vg-reveal">
+      <header className="flex flex-col md:flex-row md:items-end justify-between gap-3">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#BF1F46] dark:text-[#FECB00]">
+          <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#BE123C] dark:text-[#FECB00]">
             <Store className="w-4 h-4" /> VintaGo Merchant Partner Hub
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold mt-0.5">
@@ -325,9 +325,9 @@ export default function MerchantHubPage() {
           {activePoi && (
             <Link
               href={`/places/${activePoi.customId}`}
-              className="min-h-[44px] px-4 rounded-2xl bg-[#433458] text-white text-xs font-extrabold inline-flex items-center gap-1.5"
+              className="min-h-[44px] px-4 rounded-xl vg-btn-secondary text-xs inline-flex items-center gap-1.5"
             >
-              <ExternalLink className="w-3.5 h-3.5 text-[#FECB00]" /> Live Public Page
+              <ExternalLink className="w-3.5 h-3.5 text-[#BE123C]" /> Live Public Page
             </Link>
           )}
         </div>
@@ -338,59 +338,72 @@ export default function MerchantHubPage() {
           <p className="text-base font-extrabold">No establishments linked to your merchant account yet</p>
           <p className="text-xs text-[var(--vg-ink-muted)]">Apply via MSME self-declaration or paste an approved claim token.</p>
           <div className="flex justify-center gap-2">
-            <Link href="/msme/register" className="min-h-[44px] px-4 rounded-xl bg-[#BF1F46] text-white text-xs font-extrabold inline-flex items-center">
+            <Link href="/msme/register" className="min-h-[44px] px-4 rounded-xl vg-btn-primary text-xs inline-flex items-center">
               Register Business
             </Link>
-            <Link href="/msme/claim" className="min-h-[44px] px-4 rounded-xl border border-[var(--vg-border-strong)] text-xs font-extrabold inline-flex items-center">
+            <Link href="/msme/claim" className="min-h-[44px] px-4 rounded-xl vg-btn-secondary text-xs inline-flex items-center">
               Claim Approved POI
             </Link>
           </div>
         </div>
       ) : (
         <>
-          {/* KPI Strip + Live Toggles */}
-          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="vg-card rounded-3xl p-4 space-y-1">
-              <p className="text-[11px] font-bold text-[var(--vg-ink-muted)]">Halal Trust Tier</p>
-              <HalalBadge tier={activePoi.tier} />
-              <p className="text-xs text-[var(--vg-ink-muted)] pt-1">{activePoi.province}</p>
-            </div>
-            <div className="vg-card rounded-3xl p-4 space-y-1">
-              <p className="text-[11px] font-bold text-[var(--vg-ink-muted)]">Traveler Rating</p>
-              <p className="text-2xl font-extrabold flex items-center gap-1.5">
-                <Star className="w-5 h-5 fill-[#FECB00] text-[#FECB00]" /> {activePoi.rating.toFixed(1)}
-              </p>
-              <p className="text-xs text-[#0B875B] font-bold">{activePoi.reviewCount} verified reviews</p>
-            </div>
+          {/* Compact 2-Column Live Toggle Strip with Explicit Visual Switch Controls */}
+          <section className="grid grid-cols-2 gap-2.5 sm:gap-4">
             <button
               type="button"
+              role="switch"
+              aria-checked={activePoi.isOpen}
               onClick={() => void toggleStatus('isOpen')}
               disabled={!canMutate}
-              className={`vg-card rounded-3xl p-4 text-left transition-all cursor-pointer border-2 ${
-                activePoi.isOpen ? 'border-emerald-500' : 'border-rose-400'
+              className={`vg-card rounded-2xl px-3.5 py-3 text-left transition-colors cursor-pointer flex items-center justify-between gap-2 ${
+                activePoi.isOpen ? 'border-emerald-300 dark:border-emerald-800' : 'border-red-300 dark:border-red-800'
               }`}
             >
-              <p className="text-[11px] font-bold text-[var(--vg-ink-muted)]">Live Store Status (Tap to Toggle)</p>
-              <p className={`text-lg font-extrabold mt-1 ${activePoi.isOpen ? 'text-[#0B875B]' : 'text-rose-600'}`}>
-                {activePoi.isOpen ? '● OPEN NOW' : '○ CLOSED'}
-              </p>
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold text-[var(--vg-ink-muted)] truncate">Store Status</p>
+                <p className={`text-sm font-extrabold mt-0.5 ${activePoi.isOpen ? 'text-[#076846] dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>
+                  {activePoi.isOpen ? 'Open Now' : 'Closed'}
+                </p>
+              </div>
+              <span
+                aria-hidden="true"
+                className={`w-11 h-6 rounded-full p-0.5 transition-colors shrink-0 flex items-center ${
+                  activePoi.isOpen ? 'bg-[#076846] justify-end' : 'bg-slate-300 dark:bg-slate-700 justify-start'
+                }`}
+              >
+                <span className="w-5 h-5 rounded-full bg-white shadow-xs" />
+              </span>
             </button>
+
             <button
               type="button"
+              role="switch"
+              aria-checked={activePoi.isJumuahBreak}
               onClick={() => void toggleStatus('isJumuahBreak')}
               disabled={!canMutate}
-              className={`vg-card rounded-3xl p-4 text-left transition-all cursor-pointer border-2 ${
-                activePoi.isJumuahBreak ? 'border-[#FECB00]' : 'border-[var(--vg-border)]'
+              className={`vg-card rounded-2xl px-3.5 py-3 text-left transition-colors cursor-pointer flex items-center justify-between gap-2 ${
+                activePoi.isJumuahBreak ? 'border-amber-300 dark:border-amber-700' : ''
               }`}
             >
-              <p className="text-[11px] font-bold text-[var(--vg-ink-muted)]">Friday Jumu&apos;ah Break</p>
-              <p className="text-lg font-extrabold mt-1 text-[#433458] dark:text-[#FECB00]">
-                {activePoi.isJumuahBreak ? '🕌 On Prayer Break' : 'Regular Hours'}
-              </p>
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold text-[var(--vg-ink-muted)] truncate">Jumu&apos;ah Break</p>
+                <p className={`text-sm font-extrabold mt-0.5 truncate ${activePoi.isJumuahBreak ? 'text-amber-700 dark:text-amber-300' : 'text-[var(--vg-ink)]'}`}>
+                  {activePoi.isJumuahBreak ? 'On Break' : 'Regular'}
+                </p>
+              </div>
+              <span
+                aria-hidden="true"
+                className={`w-11 h-6 rounded-full p-0.5 transition-colors shrink-0 flex items-center ${
+                  activePoi.isJumuahBreak ? 'bg-[#D97706] justify-end' : 'bg-slate-300 dark:bg-slate-700 justify-start'
+                }`}
+              >
+                <span className="w-5 h-5 rounded-full bg-white shadow-xs" />
+              </span>
             </button>
           </section>
 
-          {/* Sub-Tab Bar */}
+          {/* Sub-Tab Bar (pinned right under compact toggle strip so Menu & Suppliers stay above the fold) */}
           <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
             {[
               { id: 'overview', label: 'Overview' },
@@ -403,10 +416,10 @@ export default function MerchantHubPage() {
                 key={item.id}
                 type="button"
                 onClick={() => setTab(item.id as typeof tab)}
-                className={`shrink-0 min-h-[44px] px-4 rounded-full text-xs font-extrabold cursor-pointer ${
+                className={`shrink-0 min-h-[42px] px-4 rounded-full text-xs font-extrabold cursor-pointer ${
                   tab === item.id
-                    ? 'bg-[#BF1F46] text-white'
-                    : 'bg-[var(--vg-surface)] border border-[var(--vg-border-strong)]'
+                    ? 'bg-[#BE123C] text-white'
+                    : 'bg-[var(--vg-surface)] border border-[var(--vg-border-strong)] text-[var(--vg-ink)]'
                 }`}
               >
                 {item.label}
@@ -415,31 +428,48 @@ export default function MerchantHubPage() {
           </div>
 
           {tab === 'overview' && (
-            <section className="vg-card rounded-3xl p-6 space-y-3 text-sm">
-              <h2 className="text-lg font-extrabold">Establishment Profile</h2>
-              <p className="text-xs text-[var(--vg-ink-muted)]">{activePoi.address}</p>
-              <p className="font-semibold">Operating Hours: {activePoi.operatingHours || 'Not set'}</p>
-              <p className="font-semibold">Cuisine / Specialty: {activePoi.cuisine || 'Not set'}</p>
-              <p className="text-xs text-[var(--vg-ink-muted)]">
-                Changes made in Menu, Suppliers, Photos, and Live Status publish immediately to Zamboanga &amp; BIMP-EAGA travelers.
-              </p>
-            </section>
+            <div className="space-y-4">
+              <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="vg-card rounded-2xl p-4 space-y-1.5">
+                  <p className="text-[11px] font-bold text-[var(--vg-ink-muted)]">Halal Trust Tier</p>
+                  <HalalBadge tier={activePoi.tier} />
+                  <p className="text-xs text-[var(--vg-ink-muted)] pt-0.5">{activePoi.province}</p>
+                </div>
+                <div className="vg-card rounded-2xl p-4 space-y-1">
+                  <p className="text-[11px] font-bold text-[var(--vg-ink-muted)]">Traveler Rating</p>
+                  <p className="text-2xl font-extrabold flex items-center gap-1.5">
+                    <Star className="w-5 h-5 fill-[#D97706] text-[#D97706]" /> {activePoi.rating.toFixed(1)}
+                  </p>
+                  <p className="text-xs text-[#076846] font-bold">{activePoi.reviewCount} verified reviews</p>
+                </div>
+              </section>
+
+              <section className="vg-card rounded-3xl p-6 space-y-3 text-sm">
+                <h2 className="text-lg font-extrabold">Establishment Profile</h2>
+                <p className="text-xs text-[var(--vg-ink-muted)]">{activePoi.address}</p>
+                <p className="font-semibold">Operating Hours: {activePoi.operatingHours || 'Not set'}</p>
+                <p className="font-semibold">Cuisine / Specialty: {activePoi.cuisine || 'Not set'}</p>
+                <p className="text-xs text-[var(--vg-ink-muted)]">
+                  Changes made in Menu, Suppliers, Photos, and Live Status publish immediately to Zamboanga &amp; BIMP-EAGA travelers.
+                </p>
+              </section>
+            </div>
           )}
 
           {tab === 'menu' && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
               <form onSubmit={addDish} className="vg-card rounded-3xl p-5 space-y-3">
                 <h2 className="text-base font-extrabold flex items-center gap-2">
-                  <Plus className="w-4 h-4 text-[#BF1F46]" /> Add Signature Dish
+                  <Plus className="w-4 h-4 text-[#BE123C]" /> Add Signature Dish
                 </h2>
                 <input required value={dishName} onChange={(e) => setDishName(e.target.value)} className="vg-input text-xs" placeholder="Dish name (e.g. Beef Tiula Itum)" />
                 <input required type="number" min={0} value={dishPrice} onChange={(e) => setDishPrice(e.target.value)} className="vg-input text-xs" placeholder="Price (PHP)" />
                 <textarea rows={2} value={dishDesc} onChange={(e) => setDishDesc(e.target.value)} className="vg-input !min-h-[68px] text-xs" placeholder="Short description…" />
                 <label className="flex items-center gap-2 text-xs font-bold cursor-pointer">
-                  <input type="checkbox" checked={dishSpecialty} onChange={(e) => setDishSpecialty(e.target.checked)} className="accent-[#BF1F46]" />
+                  <input type="checkbox" checked={dishSpecialty} onChange={(e) => setDishSpecialty(e.target.checked)} className="accent-[#BE123C]" />
                   Feature as House Specialty
                 </label>
-                <button type="submit" disabled={!canMutate} className="w-full min-h-[48px] rounded-2xl bg-[#BF1F46] text-white font-extrabold text-xs cursor-pointer">
+                <button type="submit" disabled={!canMutate} className="w-full min-h-[48px] rounded-2xl vg-btn-primary text-xs cursor-pointer">
                   Publish Dish
                 </button>
               </form>
@@ -449,9 +479,9 @@ export default function MerchantHubPage() {
                   <div key={dish.id} className="vg-card rounded-2xl p-4 flex items-center justify-between gap-3">
                     <div>
                       <p className="text-sm font-extrabold flex items-center gap-2">
-                        <Utensils className="w-3.5 h-3.5 text-[#BF1F46]" /> {dish.name}
+                        <Utensils className="w-3.5 h-3.5 text-[#BE123C]" /> {dish.name}
                       </p>
-                      <p className="text-xs font-extrabold text-[#0B875B]">₱{dish.pricePhp.toLocaleString()}</p>
+                      <p className="text-xs font-extrabold text-[#076846]">₱{dish.pricePhp.toLocaleString()}</p>
                       {dish.description && <p className="text-xs text-[var(--vg-ink-muted)] mt-0.5">{dish.description}</p>}
                     </div>
                     <div className="flex items-center gap-2">
@@ -474,7 +504,9 @@ export default function MerchantHubPage() {
                           pushToast({ message: `${dish.name} marked ${nextAvail ? 'Available' : 'Sold Out'}.` });
                         }}
                         className={`min-h-[40px] px-3 rounded-xl text-[11px] font-extrabold cursor-pointer ${
-                          dish.isAvailable ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                          dish.isAvailable
+                            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                            : 'bg-amber-50 text-amber-800 border border-amber-200'
                         }`}
                       >
                         {dish.isAvailable ? 'Available' : 'Sold Out'}
@@ -491,13 +523,13 @@ export default function MerchantHubPage() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
               <form onSubmit={addSupplier} className="vg-card rounded-3xl p-5 space-y-3">
                 <h2 className="text-base font-extrabold flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#0B875B]" /> Add Halal Supplier
+                  <ShieldCheck className="w-4 h-4 text-[#076846]" /> Add Halal Supplier
                 </h2>
                 <input required value={supName} onChange={(e) => setSupName(e.target.value)} className="vg-input text-xs" placeholder="Supplier name" />
                 <input required value={supCat} onChange={(e) => setSupCat(e.target.value)} className="vg-input text-xs" placeholder="Ingredient category" />
                 <input value={supCert} onChange={(e) => setSupCert(e.target.value)} className="vg-input text-xs" placeholder="NCMF / Halal Cert No. (optional)" />
                 <input value={supLoc} onChange={(e) => setSupLoc(e.target.value)} className="vg-input text-xs" placeholder="Location" />
-                <button type="submit" disabled={!canMutate} className="w-full min-h-[48px] rounded-2xl bg-[#0B875B] text-white font-extrabold text-xs cursor-pointer">
+                <button type="submit" disabled={!canMutate} className="w-full min-h-[48px] rounded-2xl vg-btn-primary text-xs cursor-pointer">
                   Save Traceability Record
                 </button>
               </form>
@@ -506,7 +538,7 @@ export default function MerchantHubPage() {
                 {activePoi.suppliers.map((sup) => (
                   <div key={sup.id} className="vg-card rounded-2xl p-4 flex items-center justify-between gap-3">
                     <div>
-                      <p className="text-xs font-extrabold text-[#0B875B]">{sup.ingredientCategory}</p>
+                      <p className="text-xs font-extrabold text-[#076846]">{sup.ingredientCategory}</p>
                       <p className="text-sm font-extrabold">{sup.supplierName}</p>
                       <p className="text-xs text-[var(--vg-ink-muted)]">
                         {[sup.halalCertNumber, sup.location].filter(Boolean).join(' · ')}
@@ -533,10 +565,10 @@ export default function MerchantHubPage() {
                     required
                     accept="image/png,image/jpeg,image/webp"
                     onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)}
-                    className="block w-full text-xs file:mr-2 file:rounded-xl file:border-0 file:bg-[#433458] file:px-3 file:py-2 file:text-xs file:font-bold file:text-white cursor-pointer"
+                    className="block w-full text-xs file:mr-2 file:rounded-xl file:border file:border-[var(--vg-border-strong)] file:bg-[var(--vg-surface)] file:px-3 file:py-2 file:text-xs file:font-bold file:text-[var(--vg-ink)] cursor-pointer"
                   />
                 </div>
-                <ProgressButton type="submit" disabled={!canMutate || !photoFile} progress={photoProgress} className="px-5 bg-[#BF1F46] text-white text-xs shrink-0">
+                <ProgressButton type="submit" disabled={!canMutate || !photoFile} progress={photoProgress} className="px-5 vg-btn-primary text-xs shrink-0">
                   <Camera className="w-4 h-4" /> Upload
                 </ProgressButton>
               </form>
@@ -544,14 +576,14 @@ export default function MerchantHubPage() {
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                 {activePoi.photos.map((photo) => (
                   <div key={photo.id} className="vg-card rounded-2xl overflow-hidden">
-                    <div className="aspect-[4/3] bg-[#433458]">
+                    <div className="aspect-[4/3] bg-slate-900">
                       <img src={resolveAssetUrl(photo.url)} alt={photo.title} className="w-full h-full object-cover" />
                     </div>
                     <div className="p-2.5 flex items-center justify-between gap-2 text-xs">
                       <span className="font-bold truncate">{photo.title}</span>
                       <div className="flex items-center gap-1 shrink-0">
                         {photo.isCover ? (
-                          <span className="text-[10px] font-extrabold text-[#0B875B]">Cover</span>
+                          <span className="text-[10px] font-extrabold text-[#076846]">Cover</span>
                         ) : (
                           <button
                             type="button"
@@ -567,7 +599,7 @@ export default function MerchantHubPage() {
                               );
                               pushToast({ message: 'Cover photo updated.', tone: 'success' });
                             }}
-                            className="text-[10px] font-extrabold text-[#BF1F46] underline cursor-pointer px-1"
+                            className="text-[10px] font-extrabold text-[#BE123C] underline cursor-pointer px-1"
                           >
                             Set Cover
                           </button>
@@ -595,7 +627,7 @@ export default function MerchantHubPage() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
               <form onSubmit={submitCert} className="vg-card rounded-3xl p-5 space-y-3">
                 <h2 className="text-base font-extrabold flex items-center gap-2">
-                  <FileBadge className="w-4 h-4 text-[#BF1F46]" /> Submit Halal Certificate
+                  <FileBadge className="w-4 h-4 text-[#BE123C]" /> Submit Halal Certificate
                 </h2>
                 <input required value={certBody} onChange={(e) => setCertBody(e.target.value)} className="vg-input text-xs" placeholder="Certifying Body (NCMF, IDCP, HDIP)" />
                 <input required value={certNumber} onChange={(e) => setCertNumber(e.target.value)} className="vg-input text-xs" placeholder="Certificate Number" />
@@ -604,9 +636,9 @@ export default function MerchantHubPage() {
                   type="file"
                   accept="image/png,image/jpeg,image/webp"
                   onChange={(e) => setCertFile(e.target.files?.[0] ?? null)}
-                  className="block w-full text-xs file:mr-2 file:rounded-xl file:border-0 file:bg-[#433458] file:px-3 file:py-2 file:text-xs file:font-bold file:text-white cursor-pointer"
+                  className="block w-full text-xs file:mr-2 file:rounded-xl file:border file:border-[var(--vg-border-strong)] file:bg-[var(--vg-surface)] file:px-3 file:py-2 file:text-xs file:font-bold file:text-[var(--vg-ink)] cursor-pointer"
                 />
-                <ProgressButton type="submit" disabled={!canMutate} progress={certProgress} className="w-full bg-[#433458] text-white text-xs">
+                <ProgressButton type="submit" disabled={!canMutate} progress={certProgress} className="w-full vg-btn-primary text-xs">
                   Submit for Admin Audit
                 </ProgressButton>
               </form>
@@ -619,7 +651,7 @@ export default function MerchantHubPage() {
                       <p className="text-xs font-mono text-[var(--vg-ink-muted)]">{c.certNumber}</p>
                     </div>
                     <span className="inline-flex items-center gap-1 rounded-full bg-[var(--vg-surface-tint)] border border-[var(--vg-border)] px-3 py-1 text-xs font-extrabold uppercase">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#0B875B]" /> {c.status.replace('_', ' ')}
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#076846]" /> {c.status.replace('_', ' ')}
                     </span>
                   </div>
                 ))}

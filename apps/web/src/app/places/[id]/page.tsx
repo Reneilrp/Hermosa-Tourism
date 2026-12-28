@@ -25,6 +25,7 @@ import { t } from '@/lib/i18n';
 import type { OfflinePoiSummary } from '@/lib/offlineSync';
 import { OptimisticToggleGuard } from '@/lib/optimisticToggle';
 import { triggerHaptic } from '@/lib/platform';
+import { formatPoiLocation } from '@/lib/uiFormatters';
 import { HalalBadge } from '@/components/ui/HalalBadge';
 import { useToast } from '@/components/ui/ToastProvider';
 import { usePreferences } from '@/components/layout/PreferencesContext';
@@ -257,40 +258,40 @@ export default function PlaceDetailPage() {
       <div className="flex items-center justify-between gap-2">
         <Link
           href="/explore"
-          className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full bg-[var(--vg-surface)] border border-[var(--vg-border)] text-xs font-extrabold"
+          className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full vg-btn-secondary text-xs"
         >
           <ArrowLeft className="w-4 h-4" /> Back to Explore
         </Link>
         <Link
           href="/map"
-          className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full bg-[#433458] text-white text-xs font-extrabold"
+          className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full vg-btn-secondary text-xs"
         >
-          <MapPin className="w-3.5 h-3.5 text-[#FECB00]" /> View on Map
+          <MapPin className="w-3.5 h-3.5 text-[#BE123C]" /> View on Map
         </Link>
       </div>
 
       {/* Photo-First Hero Gallery */}
       <section className="space-y-3">
-        <div className="relative aspect-[4/3] sm:aspect-[16/9] rounded-[24px] overflow-hidden bg-[#433458] shadow-xl">
+        <div className="relative aspect-[4/3] sm:aspect-[16/9] rounded-[24px] overflow-hidden bg-slate-900 shadow-lg">
           <img src={heroPhoto} alt={poi.name} className="w-full h-full object-cover" />
-          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
-          <div className="absolute top-4 left-4 flex flex-wrap gap-2">
-            <HalalBadge tier={poi.tier} />
+          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/88 via-black/50 to-transparent" />
+          <div className="absolute top-3.5 left-3.5 right-16 flex flex-wrap gap-1.5">
+            <HalalBadge tier={poi.tier} category={poi.category} />
             {poi.ra9593Compliant && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#433458]/90 text-[#FECB00] px-3 py-1 text-xs font-extrabold">
-                <ShieldCheck className="w-3.5 h-3.5" /> DOT / LGU Accredited
+              <span className="inline-flex items-center gap-1 rounded-full bg-slate-900/90 text-amber-300 px-2.5 py-0.5 text-[11px] font-extrabold">
+                <ShieldCheck className="w-3 h-3" /> DOT / LGU
               </span>
             )}
             {poi.isJumuahBreak ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 text-[#433458] px-3 py-1 text-xs font-extrabold">
-                Jumu&apos;ah Prayer Break
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 text-slate-900 px-2.5 py-0.5 text-[11px] font-extrabold">
+                Jumu&apos;ah Break
               </span>
             ) : poi.isOpen === false ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-rose-700 text-white px-3 py-1 text-xs font-extrabold">
-                Currently Closed
+              <span className="inline-flex items-center gap-1 rounded-full bg-red-700 text-white px-2.5 py-0.5 text-[11px] font-extrabold">
+                Closed
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 text-white px-3 py-1 text-xs font-extrabold">
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-700 text-white px-2.5 py-0.5 text-[11px] font-extrabold">
                 Open Today
               </span>
             )}
@@ -300,16 +301,16 @@ export default function PlaceDetailPage() {
             onClick={() => void toggleFavorite()}
             aria-label={isFav ? `Remove ${poi.name} from saved` : `Save ${poi.name}`}
             aria-pressed={isFav}
-            className="absolute top-4 right-4 min-w-[48px] min-h-[48px] rounded-full bg-black/50 backdrop-blur-md text-white flex items-center justify-center active:scale-90 transition-transform cursor-pointer"
+            className="absolute top-3.5 right-3.5 min-w-[44px] min-h-[44px] rounded-full bg-black/55 backdrop-blur-md text-white flex items-center justify-center active:scale-90 transition-transform cursor-pointer"
           >
-            <Heart className={`w-5 h-5 ${isFav ? 'fill-[#BF1F46] text-[#BF1F46]' : 'text-white'}`} />
+            <Heart className={`w-5 h-5 ${isFav ? 'fill-[#BE123C] text-[#BE123C]' : 'text-white'}`} />
           </button>
           <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3 text-white">
-            <div>
-              <p className="text-xs font-bold text-[#FECB00]">
-                {poi.cityMunicipality}, {poi.province} · {poi.region}
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-amber-300 drop-shadow-xs">
+                {formatPoiLocation(poi.cityMunicipality, poi.province, poi.region)}
               </p>
-              <h1 className="text-2xl sm:text-3xl font-extrabold leading-tight">{poi.name}</h1>
+              <h1 className="text-2xl sm:text-3xl font-extrabold leading-tight drop-shadow-xs">{poi.name}</h1>
             </div>
             <div className="shrink-0 rounded-2xl bg-black/55 backdrop-blur-md px-3 py-2 text-right">
               <div className="inline-flex items-center gap-1 text-sm font-extrabold">
@@ -629,30 +630,30 @@ export default function PlaceDetailPage() {
                 href={directionsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full min-h-[48px] rounded-2xl bg-[#BF1F46] hover:bg-[#8E1632] text-white font-extrabold text-sm flex items-center justify-center gap-2"
+                className="w-full min-h-[48px] rounded-xl vg-btn-primary text-sm flex items-center justify-center gap-2"
               >
                 <Navigation className="w-4 h-4" /> {t(locale, 'directions')}
               </a>
               {poi.phone && (
                 <a
                   href={`tel:${poi.phone}`}
-                  className="w-full min-h-[48px] rounded-2xl bg-[#433458] text-white font-extrabold text-sm flex items-center justify-center gap-2"
+                  className="w-full min-h-[48px] rounded-xl vg-btn-secondary text-sm flex items-center justify-center gap-2"
                 >
-                  <Phone className="w-4 h-4 text-[#FECB00]" /> {poi.phone}
+                  <Phone className="w-4 h-4 text-[#BE123C]" /> {poi.phone}
                 </a>
               )}
               <button
                 type="button"
                 onClick={() => void handleShare()}
-                className="w-full min-h-[48px] rounded-2xl border border-[var(--vg-border-strong)] font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full min-h-[48px] rounded-xl vg-btn-secondary text-sm flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Share2 className="w-4 h-4" /> {t(locale, 'share')}
               </button>
             </div>
           </div>
 
-          <div className="vg-card rounded-3xl p-5 bg-gradient-to-br from-[#433458] to-[#261B35] text-white space-y-3">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#FECB00]">
+          <div className="vg-card rounded-3xl p-5 space-y-3">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#BE123C] dark:text-[#FECB00]">
               <Sparkles className="w-3.5 h-3.5" /> Pair With Accredited Tours
             </span>
             <p className="text-sm font-bold leading-snug">
@@ -661,15 +662,15 @@ export default function PlaceDetailPage() {
             <div className="flex flex-col gap-2">
               <Link
                 href="/packages"
-                className="min-h-[44px] rounded-xl bg-[#FECB00] text-[#433458] font-extrabold text-xs flex items-center justify-center"
+                className="min-h-[44px] rounded-xl vg-btn-secondary text-xs flex items-center justify-center"
               >
                 Browse Official Tour Packages
               </Link>
               <Link
                 href="/concierge"
-                className="min-h-[44px] rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs flex items-center justify-center"
+                className="min-h-[44px] rounded-xl vg-btn-ghost text-xs flex items-center justify-center"
               >
-                Plan Route with VintaGo AI
+                Plan Route with VintaGo AI →
               </Link>
             </div>
           </div>
@@ -678,7 +679,7 @@ export default function PlaceDetailPage() {
 
       {/* Mobile Sticky Thumb-Zone CTA Dock (replaces bottom tab nav on /places/[id]) */}
       <div
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[var(--vg-surface)]/95 backdrop-blur-xl border-t border-[var(--vg-border-strong)] px-4 pt-3 shadow-[0_-8px_24px_-8px_rgba(67,52,88,0.2)]"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[var(--vg-surface)]/95 backdrop-blur-xl border-t border-[var(--vg-border-strong)] px-4 pt-3 shadow-[0_-8px_24px_-8px_rgba(15,23,42,0.14)]"
         style={{ paddingBottom: 'max(0.85rem, env(safe-area-inset-bottom, 0.85rem))' }}
       >
         <div className="max-w-lg mx-auto flex items-center gap-2">
@@ -686,7 +687,7 @@ export default function PlaceDetailPage() {
             href={directionsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 min-h-[48px] rounded-2xl bg-[#BF1F46] text-white font-extrabold text-sm flex items-center justify-center gap-2 active:scale-95 transition-transform"
+            className="flex-1 min-h-[48px] rounded-xl vg-btn-primary text-sm flex items-center justify-center gap-2 active:scale-95 transition-transform"
           >
             <Navigation className="w-4 h-4" /> {t(locale, 'directions')}
           </a>
@@ -694,24 +695,24 @@ export default function PlaceDetailPage() {
             <a
               href={`tel:${poi.phone}`}
               aria-label={`Call ${poi.name}`}
-              className="min-w-[48px] min-h-[48px] rounded-2xl bg-[#433458] text-white flex items-center justify-center active:scale-95 transition-transform"
+              className="min-w-[48px] min-h-[48px] rounded-xl vg-btn-secondary flex items-center justify-center active:scale-95 transition-transform"
             >
-              <Phone className="w-5 h-5 text-[#FECB00]" />
+              <Phone className="w-5 h-5 text-[var(--vg-ink)]" />
             </a>
           )}
           <button
             type="button"
             onClick={() => void toggleFavorite()}
             aria-label={isFav ? 'Remove from saved' : 'Save place'}
-            className="min-w-[48px] min-h-[48px] rounded-2xl border border-[var(--vg-border-strong)] bg-[var(--vg-surface-tint)] flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
+            className="min-w-[48px] min-h-[48px] rounded-xl vg-btn-secondary flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
           >
-            <Heart className={`w-5 h-5 ${isFav ? 'fill-[#BF1F46] text-[#BF1F46]' : 'text-[var(--vg-ink)]'}`} />
+            <Heart className={`w-5 h-5 ${isFav ? 'fill-[#BE123C] text-[#BE123C]' : 'text-[var(--vg-ink)]'}`} />
           </button>
           <button
             type="button"
             onClick={() => void handleShare()}
             aria-label="Share place"
-            className="min-w-[48px] min-h-[48px] rounded-2xl border border-[var(--vg-border-strong)] bg-[var(--vg-surface-tint)] flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
+            className="min-w-[48px] min-h-[48px] rounded-xl vg-btn-secondary flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
           >
             <Share2 className="w-5 h-5 text-[var(--vg-ink)]" />
           </button>

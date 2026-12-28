@@ -1,37 +1,45 @@
 @import "tailwindcss";
 
 :root {
-  --vg-bg: #FFF0F8;
+  /* 60% Calm Neutral Canvas & Surfaces */
+  --vg-bg: #F8F9FA;
   --vg-surface: #FFFFFF;
-  --vg-surface-tint: #FFF7FC;
+  --vg-surface-tint: #F1F5F9;
+  --vg-accent-tint: #FFF1F2;
   --vg-input-bg: #FFFFFF;
-  --vg-border: #FFDEF6;
-  --vg-border-strong: #F8CCDE;
-  --vg-ink: #433458;
-  --vg-ink-muted: #64557A;
-  --vg-crimson: #BF1F46;
-  --vg-crimson-dark: #8E1632;
-  --vg-indigo: #433458;
-  --vg-indigo-dark: #2D223B;
-  --vg-gold: #FECB00;
+
+  /* 30% Structural Neutrals */
+  --vg-border: #E2E8F0;
+  --vg-border-strong: #CBD5E1;
+  --vg-ink: #0F172A;
+  --vg-ink-muted: #475569;
+
+  /* 7% Brand Primary & 3% Semantic Accents */
+  --vg-crimson: #BE123C;
+  --vg-crimson-dark: #9F1239;
+  --vg-indigo: #2D223B;
+  --vg-indigo-dark: #1E162B;
+  --vg-gold: #D97706;
+  --vg-gold-bright: #FECB00;
   --vg-aqua: #69EBFE;
   --vg-tier1: #076846;
   --vg-tier2: #1F6B2E;
-  --vg-tier3: #BF1F46;
+  --vg-tier3: #BE123C;
   --vg-tier4: #0369A1;
 }
 
 .dark {
-  --vg-bg: #150F1E;
-  --vg-surface: #21182E;
-  --vg-surface-tint: #2A1F3A;
-  --vg-input-bg: #120D1A;
-  --vg-border: #382A4D;
-  --vg-border-strong: #4F3C6B;
-  --vg-ink: #FAF2FA;
-  --vg-ink-muted: #C7B9D9;
-  --vg-crimson: #E83B64;
-  --vg-crimson-dark: #BF1F46;
+  --vg-bg: #121118;
+  --vg-surface: #1C1A26;
+  --vg-surface-tint: #252233;
+  --vg-accent-tint: #331926;
+  --vg-input-bg: #14121C;
+  --vg-border: #2E2A3F;
+  --vg-border-strong: #433E5B;
+  --vg-ink: #F8FAFC;
+  --vg-ink-muted: #CBD5E1;
+  --vg-crimson: #E11D48;
+  --vg-crimson-dark: #BE123C;
 }
 
 html,
@@ -62,7 +70,7 @@ textarea {
 @layer components {
   .vg-input {
     width: 100%;
-    border-radius: 0.875rem;
+    border-radius: 0.75rem;
     border: 1px solid var(--vg-border-strong);
     background-color: var(--vg-input-bg);
     color: var(--vg-ink);
@@ -74,13 +82,65 @@ textarea {
 
   .vg-input:focus {
     border-color: var(--vg-crimson);
-    box-shadow: 0 0 0 3px rgba(191, 31, 70, 0.16);
+    box-shadow: 0 0 0 3px rgba(190, 18, 60, 0.14);
   }
 
   .vg-card {
     background-color: var(--vg-surface);
     border: 1px solid var(--vg-border);
-    box-shadow: 0 8px 26px -12px rgba(67, 52, 88, 0.16);
+    box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.08);
+  }
+
+  /* Unified 4-Tier Button Hierarchy */
+  .vg-btn-primary {
+    background-color: var(--vg-crimson);
+    color: #FFFFFF;
+    font-weight: 700;
+    transition: background-color 150ms ease, transform 120ms ease;
+  }
+  .vg-btn-primary:hover {
+    background-color: var(--vg-crimson-dark);
+  }
+
+  .vg-btn-secondary {
+    background-color: var(--vg-surface);
+    color: var(--vg-ink);
+    border: 1px solid var(--vg-border-strong);
+    font-weight: 700;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+  }
+  .vg-btn-secondary:hover {
+    background-color: var(--vg-surface-tint);
+    border-color: #94A3B8;
+  }
+
+  .vg-btn-ghost {
+    background-color: transparent;
+    color: var(--vg-ink-muted);
+    font-weight: 600;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  .vg-btn-ghost:hover {
+    background-color: var(--vg-surface-tint);
+    color: var(--vg-ink);
+  }
+
+  .vg-btn-destructive {
+    background-color: transparent;
+    color: #B91C1C;
+    border: 1px solid #DC2626;
+    font-weight: 700;
+    transition: background-color 150ms ease, transform 120ms ease;
+  }
+  .vg-btn-destructive:hover {
+    background-color: #FEF2F2;
+  }
+  .dark .vg-btn-destructive {
+    color: #FCA5A5;
+    border-color: #EF4444;
+  }
+  .dark .vg-btn-destructive:hover {
+    background-color: rgba(239, 68, 68, 0.14);
   }
 }
 
@@ -110,7 +170,7 @@ textarea {
 }
 
 .vg-skeleton {
-  background: linear-gradient(90deg, rgba(67, 52, 88, 0.08) 25%, rgba(191, 31, 70, 0.1) 50%, rgba(67, 52, 88, 0.08) 75%);
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.06) 25%, rgba(15, 23, 42, 0.11) 50%, rgba(15, 23, 42, 0.06) 75%);
   background-size: 200% 100%;
   animation: vg-shimmer 1.4s ease-in-out infinite;
 }

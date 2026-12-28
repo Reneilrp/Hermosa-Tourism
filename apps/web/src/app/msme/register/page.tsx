@@ -109,10 +109,10 @@ export default function MsmeRegisterPage() {
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-6 vg-reveal">
       <header className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#433458] text-[#FECB00] px-3 py-1 text-xs font-extrabold">
-            <Building2 className="w-3.5 h-3.5" /> Free LGU &amp; MSME Onboarding
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--vg-surface)] border border-[var(--vg-border)] text-[var(--vg-ink)] px-3 py-1 text-xs font-extrabold">
+            <Building2 className="w-3.5 h-3.5 text-[#076846]" /> Free LGU &amp; MSME Onboarding
           </span>
-          <Link href="/msme/claim" className="text-xs font-extrabold text-[#BF1F46] underline">
+          <Link href="/msme/claim" className="text-xs font-extrabold text-[#BE123C] underline">
             Already approved? Claim Merchant Hub →
           </Link>
         </div>
@@ -213,13 +213,13 @@ export default function MsmeRegisterPage() {
 
         <div>
           <label className="block text-xs font-bold mb-1 flex items-center gap-1.5">
-            <Upload className="w-3.5 h-3.5 text-[#BF1F46]" /> Storefront or Kitchen Photo (Optional)
+            <Upload className="w-3.5 h-3.5 text-[#BE123C]" /> Storefront or Kitchen Photo (Optional)
           </label>
           <input
             type="file"
             accept="image/png,image/jpeg,image/webp"
             onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)}
-            className="block w-full text-xs file:mr-3 file:rounded-xl file:border-0 file:bg-[#433458] file:px-3 file:py-2 file:text-xs file:font-bold file:text-white cursor-pointer"
+            className="block w-full text-xs file:mr-3 file:rounded-xl file:border file:border-[var(--vg-border-strong)] file:bg-[var(--vg-surface)] file:px-3 file:py-2 file:text-xs file:font-bold file:text-[var(--vg-ink)] cursor-pointer"
           />
         </div>
 
@@ -228,7 +228,7 @@ export default function MsmeRegisterPage() {
           disabled={!isOnline || submitting}
           progress={uploadPct}
           progressLabel="Uploading photo…"
-          className="w-full bg-[#BF1F46] hover:bg-[#8E1632] text-white text-sm"
+          className="w-full vg-btn-primary text-sm"
         >
           <ShieldCheck className="w-4 h-4" />
           {submitting ? 'Submitting Declaration…' : 'Submit Halal Self-Declaration'}

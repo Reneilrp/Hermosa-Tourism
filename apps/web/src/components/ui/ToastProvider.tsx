@@ -47,11 +47,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             key={item.id}
             className={`pointer-events-auto w-full max-w-md flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm font-semibold shadow-xl border ${
               item.tone === 'error'
-                ? 'bg-rose-950 text-rose-50 border-rose-700'
-                : 'bg-[#433458] text-white border-[#FECB00]/35'
+                ? 'bg-red-950 text-red-50 border-red-700'
+                : 'bg-slate-900 text-white border-slate-700'
             }`}
           >
-            <span className="truncate">{item.message}</span>
+            <span className="leading-snug break-words">{item.message}</span>
             <div className="flex items-center gap-2 shrink-0">
               {item.onUndo && (
                 <button
@@ -60,7 +60,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                     item.onUndo?.();
                     dismiss(item.id);
                   }}
-                  className="rounded-full bg-[#FECB00] text-[#433458] px-3 py-1 text-xs font-extrabold cursor-pointer"
+                  className="rounded-full bg-white text-slate-900 px-3 py-1 text-xs font-extrabold cursor-pointer"
                 >
                   {item.undoLabel ?? 'Undo'}
                 </button>
