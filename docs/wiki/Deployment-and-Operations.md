@@ -4,6 +4,16 @@ VintaGo v2 is engineered to run smoothly on a **single 1 GB–2 GB RAM Ubuntu 24
 
 ---
 
+## 0. Git Branching Model (`Reneilrp/Hermosa-Tourism`)
+
+| Branch / Tag | Role | Policy |
+| :--- | :--- | :--- |
+| **`master`** *(default)* | **Production** | Stable, tested production release branch deployed to VPS. Promote tested changes from `main` via fast-forward or PR. |
+| **`main`** | **Development** | Primary active development & integration branch. Run `pnpm test && pnpm typecheck && pnpm build` before promoting to `master`. |
+| **`backup/legacy-laravel-expo-stack`** & tag **`v1-legacy-laravel-expo`** | **Legacy Archive** | Frozen snapshot of the previous Laravel 11 + Vite React + Expo React Native stack (local sibling worktree `../Hermosa-Tourism-Legacy`). |
+
+---
+
 ## 1. Production Infrastructure Files (`deploy/`)
 
 | File | Purpose |
