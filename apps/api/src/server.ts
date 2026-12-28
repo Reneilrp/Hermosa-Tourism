@@ -6,6 +6,7 @@ import type { PrismaClient } from '@prisma/client';
 import { Redis } from 'ioredis';
 import { authPlugin } from './plugins/auth.js';
 import { registerUploadRoutes } from './lib/uploads.js';
+import { registerAuthRoutes } from './routes/v1/auth.js';
 
 export interface BuildServerOptions {
   prisma: PrismaClient;
@@ -66,6 +67,7 @@ export async function buildServer(opts: BuildServerOptions): Promise<FastifyInst
 
   await app.register(authPlugin);
   await registerUploadRoutes(app);
+  await registerAuthRoutes(app, { googleExchange: opts.googleExchange });
 
   // Health Check (both /health and /api/v1/health)
   const healthHandler = async () => {
